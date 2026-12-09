@@ -1,28 +1,28 @@
 "use client";
 
-import { useState } from "react";
 import Editor from "@monaco-editor/react";
-import { useAutoSaveCode } from "@/features/workspace/hooks/use-auto-save-code";
 
 export default function RustMonacoEditor({
-  starterCode,
+  code,
+  onChange,
 }: {
-  starterCode: string;
+  code: string;
+  onChange: (code: string) => void;
 }) {
-  return <EditorWithStarterCode key={starterCode} starterCode={starterCode} />;
-}
-
-function EditorWithStarterCode({ starterCode }: { starterCode: string }) {
-  const [value, setValue] = useState(starterCode);
-  useAutoSaveCode(value);
-
   return (
     <Editor
-      height="300px"
+      height="100%"
       language="rust"
       theme="vs-dark"
-      value={value}
-      onChange={(value) => setValue(value ?? starterCode)}
+      value={code}
+      onChange={(value) => onChange(value ?? "")}
+      options={{
+        minimap: { enabled: false },
+        scrollBeyondLastLine: false,
+        fontFamily: "var(--font-geist-mono)",
+        fontSize: 14,
+        automaticLayout: true,
+      }}
     />
   );
 }

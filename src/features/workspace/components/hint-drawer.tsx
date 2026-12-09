@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 
 import type { HintsJson } from "@/features/workspace/types/workspace.types";
 
@@ -12,11 +13,10 @@ export default function HintDrawer({ hints }: { hints: HintsJson }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <button className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-semibold hover:bg-zinc-100">
-          Show hints
-        </button>
+        <Button type="button" variant="outline" size="sm">Show hints</Button>
       </DialogTrigger>
       <DialogContent>
+        <h2 className="text-lg font-bold">Hints</h2>
         <ScrollArea className="max-h-64">
           <ul className="space-y-2 text-sm text-zinc-600">
             {hints.map((hint, index) => (

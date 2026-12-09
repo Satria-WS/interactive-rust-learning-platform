@@ -331,11 +331,11 @@ export type ActionResponse<T = null> = {
 - [X] **Step 2.4:** Implement and verify the Next.js 16 route guard in `src/proxy.ts` for `/learn`, `/workspace`, and `/admin/*`; confirm anonymous requests redirect to login and non-admins cannot access admin routes.
 
 #### [PHASE 3] Core Feature Development (Repeat per Feature)
-- [ ] **Step 3.1 (`rust-runner`):** Build `src/lib/rust-runner.ts` (HTTP client to Rust Playground API) with a 12-second `AbortController` timeout & compiler `stdout`/`stderr` parsing.
-- [ ] **Step 3.2 (`curriculum` & `progress`):** Build curriculum & progress read queries scoped to `userId` (`get-courses-with-progress.ts`, `get-lesson-by-slug.ts`, `get-user-stats.ts`, `get-recent-submissions.ts`) and roadmap UI components.
-- [ ] **Step 3.3 (`workspace` backend):** Build workspace actions (`run-rust-code.ts`, `submit-lesson-solution.ts`, `save-draft-code.ts`, `reset-lesson-code.ts`) with XP & daily streak calculation.
-- [ ] **Step 3.4 (`workspace` frontend):** Build 3-Pane Workspace UI (`instruction-pane`, `rust-monaco-editor`, `terminal-output-pane`, `hint-drawer`) using `react-resizable-panels`.
-- [ ] **Step 3.5 (`admin-studio`):** Build `admin-studio` CMS (`create-course.ts`, `upsert-lesson.ts`, `delete-lesson.ts`, `get-admin-curriculum.ts`) to create/manage courses, modules, and test cases.
+- [X] **Step 3.1 (`rust-runner`):** Build `src/lib/rust-runner.ts` (HTTP client to Rust Playground API) with a 12-second `AbortController` timeout & compiler `stdout`/`stderr` parsing.
+- [X] **Step 3.2 (`curriculum` & `progress`):** Build curriculum & progress read queries scoped to `userId` (`get-courses-with-progress.ts`, `get-lesson-by-slug.ts`, `get-user-stats.ts`, `get-recent-submissions.ts`) and roadmap UI components.
+- [X] **Step 3.3 (`workspace` backend):** Build workspace actions (`run-rust-code.ts`, `submit-lesson-solution.ts`, `save-draft-code.ts`, `reset-lesson-code.ts`) with XP & daily streak calculation.
+- [X] **Step 3.4 (`workspace` frontend):** Build 3-Pane Workspace UI (`instruction-pane`, `rust-monaco-editor`, `terminal-output-pane`, `hint-drawer`) using `react-resizable-panels`.
+- [X] **Step 3.5 (`admin-studio`):** Build `admin-studio` CMS (`create-course.ts`, `upsert-lesson.ts`, `delete-lesson.ts`, `get-admin-curriculum.ts`) to create/manage courses, modules, and test cases.
 
 #### [PHASE 4] Resilience, UX Polish & Local Build Verification
 - [ ] **Step 4.1:** Add `loading.tsx` (skeleton loaders) and `error.tsx` for `/learn` and `/workspace`.

@@ -53,27 +53,35 @@ export async function upsertLesson(
     };
   }
 
-  try {
-    const { id, moduleId, ...lessonData } = parsed.data;
-    if (id) {
-      await db.lesson.update({
+  const { id, moduleId, ...lessonData } = parsed.data;
+  const oldLesson = id
+    ? await db.lesson.findUnique({
         where: { id },
-        data: { ...lessonData, module: { connect: { id: moduleId } } },
-      });
-    } else {
-      await db.lesson.create({
-        data: { ...lessonData, module: { connect: { id: moduleId } } },
-      });
-    }
-    revalidatePath("/learn");
-    return {
-      success: true,
-      message: "Lesson saved.",
-    };
-  } catch {
-    return {
-      success: false,
-      message: "Failed to save lesson.",
-    };
+        select: { slug: true },
+      })
+    : null;
+
+  if (id && !oldLesson) {
+    return { success: false, message: "Lesson not found." };
   }
+
+  if (id) {
+    await db.lesson.update({
+      where: { id },
+      data: { ...lessonData, module: { connect: { id: moduleId } } },
+    });
+  } else {
+    await db.lesson.create({
+      data: { ...lessonData, module: { connect: { id: moduleId } } },
+    });
+  }
+
+  revalidatePath("/admin/courses");
+  revalidatePath("/learn");
+  if (oldLesson) revalidatePath(`/workspace/${oldLesson.slug}`);
+  revalidatePath(`/workspace/${lessonData.slug}`);
+  return {
+    success: true,
+    message: "Lesson saved.",
+  };
 }

@@ -16,7 +16,7 @@ export async function resetLessonCode(
   if (!session) redirect("/login");
 
   const input = {
-    code: String(formData.get("code") ?? ""),
+    lessonSlug: String(formData.get("lessonSlug") ?? ""),
   };
   const parsed = resetLessonCodeSchema.safeParse(input);
   if (!parsed.success) {
@@ -28,7 +28,13 @@ export async function resetLessonCode(
   }
 
   const userId = session.user.id;
-  const lesson = await db.lesson.findUnique({ where: { slug: "hello-rust" } });
+  const lesson = await db.lesson.findFirst({
+    where: {
+      slug: parsed.data.lessonSlug,
+      module: { course: { isPublished: true } },
+    },
+    select: { id: true, starterCode: true },
+  });
   if (!lesson) {
     return {
       success: false,
@@ -38,11 +44,11 @@ export async function resetLessonCode(
 
   await db.userLessonProgress.upsert({
     where: { userId_lessonId: { userId, lessonId: lesson.id } },
-    update: { savedCode: parsed.data.code },
+    update: { savedCode: lesson.starterCode },
     create: {
       userId,
       lessonId: lesson.id,
-      savedCode: parsed.data.code,
+      savedCode: lesson.starterCode,
     },
   });
 

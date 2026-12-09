@@ -1,53 +1,254 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
+import { Loader2, Play, RotateCcw, Send } from "lucide-react";
+import {
+  Panel,
+  PanelGroup,
+  PanelResizeHandle,
+} from "react-resizable-panels";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ScrollArea } from "@/components/ui/scroll-area";
-
+import { runRustCode } from "@/features/workspace/actions/run-rust-code";
 import { submitLessonSolution } from "@/features/workspace/actions/submit-lesson-solution";
-import type { ActionResponse } from "@/types/action-response";
+import { useAutoSaveCode } from "@/features/workspace/hooks/use-auto-save-code";
+import InstructionPane from "@/features/workspace/components/instruction-pane";
+import RustMonacoEditor from "@/features/workspace/components/rust-monaco-editor";
+import TerminalOutputPane from "@/features/workspace/components/terminal-output-pane";
+import type { RustExecutionResult } from "@/features/workspace/types/workspace.types";
+
+const viewportQuery = "(max-width: 1023px)";
+
+function subscribeToViewport(callback: () => void) {
+  const mediaQuery = window.matchMedia(viewportQuery);
+  mediaQuery.addEventListener("change", callback);
+  return () => mediaQuery.removeEventListener("change", callback);
+}
+
+function getIsMobileViewport() {
+  return window.matchMedia(viewportQuery).matches;
+}
+
+function getServerViewport() {
+  return false;
+}
+
+type PendingAction = "run" | "submit" | "reset" | null;
 
 export default function WorkspaceShell({
   lesson,
 }: {
   lesson: {
-    id: string;
     slug: string;
     title: string;
-    lessonType: string;
+    courseTitle: string;
     contentMarkdown: string;
     starterCode: string;
+    initialCode: string;
+    hints: string[];
     xpReward: number;
-    orderIndex: number;
+    status: string | null;
+    attemptsCount: number;
   };
 }) {
   const router = useRouter();
-  const [response, setResponse] = useState<ActionResponse | null>(null);
-  const [running, setRunning] = useState(false);
+  const isMobile = useSyncExternalStore(
+    subscribeToViewport,
+    getIsMobileViewport,
+    getServerViewport,
+  );
+  const [code, setCode] = useState(lesson.initialCode);
+  const [pendingAction, setPendingAction] = useState<PendingAction>(null);
+  const [output, setOutput] = useState<RustExecutionResult | null>(null);
+  const [outputMode, setOutputMode] = useState<"run" | "submit" | null>(null);
+  const [message, setMessage] = useState("");
+  const autosave = useAutoSaveCode(code, lesson.slug);
 
-  async function handleSubmit(formData: FormData) {
-    setRunning(true);
-    const result = await submitLessonSolution(null, formData);
-    setResponse(result);
-    if (result.success) router.push("/learn");
-    setRunning(false);
+  function getFormData() {
+    const formData = new FormData();
+    formData.set("lessonSlug", lesson.slug);
+    formData.set("code", code);
+    return formData;
+  }
+
+  async function handleRun() {
+    setPendingAction("run");
+    setOutputMode("run");
+    setMessage("");
+    try {
+      const response = await runRustCode(null, getFormData());
+      setMessage(response.message);
+      setOutput(
+        response.data ?? {
+          stdout: "",
+          stderr: response.message,
+          success: false,
+          executionTimeMs: 0,
+        },
+      );
+    } catch (error) {
+      console.error("Could not run lesson code.", error);
+      setMessage("Could not reach the Rust runner. Please try again.");
+      setOutput({
+        stdout: "",
+        stderr: "The Rust runner request failed.",
+        success: false,
+        executionTimeMs: 0,
+      });
+    } finally {
+      setPendingAction(null);
+    }
+  }
+
+  async function handleSubmit() {
+    setPendingAction("submit");
+    setOutputMode("submit");
+    setMessage("");
+    try {
+      const response = await submitLessonSolution(null, getFormData());
+      setMessage(response.message);
+      setOutput(response.data ?? null);
+    } catch (error) {
+      console.error("Could not submit lesson solution.", error);
+      setMessage("Could not submit this solution. Please try again.");
+      setOutput({
+        stdout: "",
+        stderr: "The submission request failed.",
+        success: false,
+        executionTimeMs: 0,
+      });
+    } finally {
+      setPendingAction(null);
+    }
+  }
+
+  async function handleReset() {
+    setPendingAction("reset");
+    setMessage("");
+    try {
+      const response = await autosave.reset();
+      setMessage(response.message);
+      if (response.success) {
+        setCode(lesson.starterCode);
+        setOutput(null);
+        setOutputMode(null);
+      }
+    } catch (error) {
+      console.error("Could not reset lesson code.", error);
+      setMessage("Could not reset the code. Please try again.");
+    } finally {
+      setPendingAction(null);
+    }
+  }
+
+  function renderEditor() {
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 px-3 py-2">
+          <div className="flex items-center gap-3 text-xs text-zinc-600" aria-live="polite">
+            <span>
+              {autosave.status === "saving"
+                ? "Saving draft…"
+                : autosave.status === "saved"
+                  ? "Draft saved"
+                  : autosave.status === "error"
+                    ? "Draft save failed"
+                    : "Draft autosave"}
+            </span>
+            {lesson.attemptsCount > 0 && (
+              <span>{lesson.attemptsCount} previous attempts</span>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={pendingAction !== null}
+              onClick={handleReset}
+            >
+              {pendingAction === "reset" ? (
+                <Loader2 className="animate-spin" aria-hidden="true" />
+              ) : (
+                <RotateCcw aria-hidden="true" />
+              )}
+              Reset
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              disabled={pendingAction !== null}
+              onClick={handleRun}
+            >
+              {pendingAction === "run" ? (
+                <Loader2 className="animate-spin" aria-hidden="true" />
+              ) : (
+                <Play aria-hidden="true" />
+              )}
+              Run
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={pendingAction !== null}
+              onClick={handleSubmit}
+            >
+              {pendingAction === "submit" ? (
+                <Loader2 className="animate-spin" aria-hidden="true" />
+              ) : (
+                <Send aria-hidden="true" />
+              )}
+              Submit
+            </Button>
+          </div>
+        </div>
+        <div className="min-h-0 flex-1">
+          <RustMonacoEditor code={code} onChange={setCode} />
+        </div>
+        <div className="flex min-h-10 items-center justify-between gap-4 border-t border-zinc-200 px-3 py-2">
+          <p role="status" className="text-sm text-zinc-700" aria-live="polite">
+            {message ||
+              (lesson.status === "COMPLETED"
+                ? "Lesson completed"
+                : `Complete the tests to earn ${lesson.xpReward} XP`)}
+          </p>
+          {lesson.status === "COMPLETED" && (
+            <span className="shrink-0 text-xs font-semibold text-zinc-600">
+              Already completed
+            </span>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  function renderOutput() {
+    return <TerminalOutputPane result={output} mode={outputMode} />;
+  }
+
+  function renderResizeHandle() {
+    return (
+      <PanelResizeHandle
+        className="z-10 h-2 w-full bg-zinc-200 transition-colors hover:bg-orange-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-700 lg:h-full lg:w-2"
+        hitAreaMargins={{ coarse: 15, fine: 5 }}
+      />
+    );
   }
 
   return (
     <div className="flex min-h-screen flex-col bg-zinc-50">
-      <header className="flex items-center justify-between border-b border-zinc-200 bg-white px-6 py-4">
-        <div>
-          <h1 className="text-xl font-bold">{lesson.title}</h1>
-          <p className="text-sm text-zinc-600">Earn {lesson.xpReward} XP on completion</p>
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 bg-white px-4 py-3 sm:px-6">
+        <div className="min-w-0">
+          <p className="truncate text-xs text-zinc-600">{lesson.courseTitle}</p>
+          <h1 className="truncate text-lg font-bold">{lesson.title}</h1>
         </div>
-        <div className="flex gap-3">
+        <div className="flex items-center gap-3">
           <Button
             type="button"
             variant="outline"
+            size="sm"
             onClick={() => router.push("/learn")}
           >
             Exit
@@ -55,37 +256,28 @@ export default function WorkspaceShell({
         </div>
       </header>
 
-      <main className="flex-1">
-        <ScrollArea className="h-full">
-          <div className="mx-auto max-w-4xl px-6 py-10">
-            <Card>
-              <CardHeader>
-                <CardTitle>Instructions</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="whitespace-pre-wrap text-sm">
-                  {lesson.contentMarkdown}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </ScrollArea>
+      <main className="flex flex-1">
+        <PanelGroup
+          autoSaveId={`workspace-${lesson.slug}`}
+          direction={isMobile ? "vertical" : "horizontal"}
+          className="h-[calc(100vh-4.5rem)] min-h-[42rem] flex-1 lg:min-h-0"
+        >
+          <Panel defaultSize={24} minSize={17}>
+            <InstructionPane
+              contentMarkdown={lesson.contentMarkdown}
+              hints={lesson.hints}
+            />
+          </Panel>
+          {renderResizeHandle()}
+          <Panel defaultSize={52} minSize={30}>
+            {renderEditor()}
+          </Panel>
+          {renderResizeHandle()}
+          <Panel defaultSize={24} minSize={17}>
+            {renderOutput()}
+          </Panel>
+        </PanelGroup>
       </main>
-
-      <footer className="border-t border-zinc-200 bg-white px-6 py-4">
-        <form action={handleSubmit}>
-          <input type="hidden" name="code" value={lesson.starterCode} />
-          <div className="flex items-center gap-3">
-            <Button type="submit" disabled={running}>
-              {running && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Submit
-            </Button>
-            <span className="text-sm text-zinc-600">
-              {response?.success ? "Passed" : "Failed"}
-            </span>
-          </div>
-        </form>
-      </footer>
     </div>
   );
 }

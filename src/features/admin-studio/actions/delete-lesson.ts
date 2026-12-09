@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { deleteLessonSchema } from "@/features/admin-studio/schemas/admin-curriculum-schema";
 import type { ActionResponse } from "@/types/action-response";
 
 export async function deleteLesson(
@@ -22,25 +23,31 @@ export async function deleteLesson(
     };
   }
 
-  const id = String(formData.get("id") ?? "");
-  if (!id) {
+  const parsed = deleteLessonSchema.safeParse({
+    id: String(formData.get("id") ?? ""),
+  });
+  if (!parsed.success) {
     return {
       success: false,
-      message: "Lesson id is required.",
+      message: "Please correct the highlighted fields.",
+      errors: parsed.error.flatten().fieldErrors,
     };
   }
 
-  try {
-    await db.lesson.delete({ where: { id } });
-    revalidatePath("/learn");
-    return {
-      success: true,
-      message: "Lesson deleted.",
-    };
-  } catch {
-    return {
-      success: false,
-      message: "Failed to delete lesson.",
-    };
+  const lesson = await db.lesson.findUnique({
+    where: { id: parsed.data.id },
+    select: { slug: true },
+  });
+  if (!lesson) {
+    return { success: false, message: "Lesson not found." };
   }
+
+  await db.lesson.delete({ where: { id: parsed.data.id } });
+  revalidatePath("/admin/courses");
+  revalidatePath("/learn");
+  revalidatePath(`/workspace/${lesson.slug}`);
+  return {
+    success: true,
+    message: "Lesson deleted.",
+  };
 }

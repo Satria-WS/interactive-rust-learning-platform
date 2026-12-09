@@ -16,6 +16,7 @@ export async function saveDraftCode(
   if (!session) redirect("/login");
 
   const input = {
+    lessonSlug: String(formData.get("lessonSlug") ?? ""),
     code: String(formData.get("code") ?? ""),
   };
   const parsed = saveDraftCodeSchema.safeParse(input);
@@ -28,7 +29,13 @@ export async function saveDraftCode(
   }
 
   const userId = session.user.id;
-  const lesson = await db.lesson.findUnique({ where: { slug: "hello-rust" } });
+  const lesson = await db.lesson.findFirst({
+    where: {
+      slug: parsed.data.lessonSlug,
+      module: { course: { isPublished: true } },
+    },
+    select: { id: true },
+  });
   if (!lesson) {
     return {
       success: false,

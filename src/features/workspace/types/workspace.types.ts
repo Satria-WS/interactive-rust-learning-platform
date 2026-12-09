@@ -3,6 +3,14 @@ import type { Prisma } from "@prisma/client";
 export type RustExecutionResult = {
   stdout: string;
   stderr: string;
+  success: boolean;
+  executionTimeMs: number;
+};
+
+export type WorkspaceSubmissionResult = RustExecutionResult & {
+  passed: boolean;
+  xpEarned: number;
+  attemptsCount: number;
 };
 
 export type WorkspaceState = {

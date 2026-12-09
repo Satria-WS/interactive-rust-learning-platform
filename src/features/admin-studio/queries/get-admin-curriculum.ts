@@ -1,8 +1,10 @@
+import { headers } from "next/headers";
+
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 
 export async function getAdminCurriculum() {
-  const session = await auth.api.getSession();
+  const session = await auth.api.getSession({ headers: await headers() });
   if (!session) throw new Error("Unauthorized");
 
   if (session.user.role !== "ADMIN") {

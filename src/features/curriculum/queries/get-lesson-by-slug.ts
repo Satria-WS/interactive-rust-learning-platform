@@ -1,8 +1,11 @@
 import { db } from "@/lib/db";
 
 export async function getLessonBySlug(userId: string, slug: string) {
-  const lesson = await db.lesson.findUnique({
-    where: { slug },
+  const lesson = await db.lesson.findFirst({
+    where: {
+      slug,
+      module: { course: { isPublished: true } },
+    },
     select: {
       id: true,
       slug: true,
@@ -12,6 +15,15 @@ export async function getLessonBySlug(userId: string, slug: string) {
       starterCode: true,
       xpReward: true,
       orderIndex: true,
+      hintsJson: true,
+      lessonProgress: {
+        where: { userId },
+        select: {
+          savedCode: true,
+          status: true,
+          attemptsCount: true,
+        },
+      },
       module: {
         select: {
           id: true,
