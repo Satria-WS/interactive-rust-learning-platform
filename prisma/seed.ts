@@ -22,7 +22,7 @@ async function main() {
     },
   });
 
-  const module = await prisma.module.upsert({
+  const courseModule = await prisma.module.upsert({
     where: { id: "rust-fundamentals-module-1" },
     update: {
       courseId: course.id,
@@ -42,7 +42,7 @@ async function main() {
   await prisma.lesson.upsert({
     where: { slug: "hello-rust" },
     update: {
-      moduleId: module.id,
+      moduleId: courseModule.id,
       title: "Hello, Rust!",
       lessonType: "CODING",
       contentMarkdown:
@@ -56,7 +56,7 @@ async function main() {
       orderIndex: 1,
     },
     create: {
-      moduleId: module.id,
+      moduleId: courseModule.id,
       slug: "hello-rust",
       title: "Hello, Rust!",
       lessonType: "CODING",

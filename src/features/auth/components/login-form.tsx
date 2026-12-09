@@ -5,11 +5,12 @@ import { useActionState } from "react";
 
 import { login } from "@/features/auth/actions/login";
 
-export function LoginForm() {
+export function LoginForm({ next }: { next?: string }) {
   const [state, action, pending] = useActionState(login, null);
 
   return (
     <form action={action} className="space-y-5">
+      {next && <input type="hidden" name="next" value={next} />}
       <div>
         <label htmlFor="email" className="mb-2 block text-sm font-medium">Email</label>
         <input id="email" name="email" type="email" required className="w-full rounded-lg border border-zinc-300 px-3 py-2" />

@@ -1,31 +1,29 @@
-import { NextRequest, NextResponse } from "next/server";
-
 import { auth } from "@/lib/auth";
-import { db } from "@/lib/db";
-
-export async function proxy(request: NextRequest) {
-  const session = await auth.api.getSession({ headers: request.headers });
-  const pathname = request.nextUrl.pathname;
-
-  if (!session) {
-    const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("next", pathname);
-    return NextResponse.redirect(loginUrl);
-  }
-
-  if (pathname.startsWith("/admin")) {
-    const user = await db.user.findUnique({
-      where: { id: session.user.id },
-      select: { role: true },
-    });
-    if (user?.role !== "ADMIN") {
-      return NextResponse.redirect(new URL("/learn", request.url));
-    }
-  }
-
-  return NextResponse.next();
-}
+import { NextResponse, type NextRequest } from "next/server";
 
 export const config = {
   matcher: ["/learn/:path*", "/workspace/:path*", "/admin/:path*"],
 };
+
+export async function proxy(req: NextRequest) {
+  const session = await auth.api.getSession({
+    headers: req.headers,
+  });
+
+  const pathname = req.nextUrl.pathname;
+
+  if (!session) {
+    const loginUrl = new URL("/login", req.url);
+    loginUrl.searchParams.set("next", `${pathname}${req.nextUrl.search}`);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  if (
+    (pathname === "/admin" || pathname.startsWith("/admin/")) &&
+    session.user.role !== "ADMIN"
+  ) {
+    return NextResponse.redirect(new URL("/learn", req.url));
+  }
+
+  return NextResponse.next();
+}

@@ -7,6 +7,22 @@ import { auth } from "@/lib/auth";
 import { loginSchema } from "@/features/auth/schemas/auth-schema";
 import type { ActionResponse } from "@/types/action-response";
 
+function getSafeReturnPath(value: FormDataEntryValue | null): string {
+  if (
+    typeof value !== "string" ||
+    !value.startsWith("/") ||
+    value.startsWith("//") ||
+    value.includes("\\")
+  ) {
+    return "/learn";
+  }
+
+  const url = new URL(value, "http://localhost");
+  return url.origin === "http://localhost"
+    ? `${url.pathname}${url.search}${url.hash}`
+    : "/learn";
+}
+
 export async function login(
   _state: ActionResponse | null,
   formData: FormData,
@@ -37,5 +53,5 @@ export async function login(
     };
   }
 
-  redirect("/learn");
+  redirect(getSafeReturnPath(formData.get("next")));
 }

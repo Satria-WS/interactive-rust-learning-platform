@@ -1,0 +1,94 @@
+import { Prisma } from "@prisma/client";
+import { db } from "@/lib/db";
+
+export interface UserStats {
+  totalXp: number;
+  totalLessonsCompleted: number;
+  currentStreak: number;
+  longestStreak: number | null;
+  coursesProgress: Array<{
+    courseId: string;
+    courseTitle: string;
+    lessonsTotal: number;
+    lessonsCompleted: number;
+    completionPercentage: number;
+  }>;
+}
+
+export async function getUserStats(userId: string): Promise<UserStats> {
+  // Get user's total stats
+  const userLessonProgressCount = await db.userLessonProgress.count({
+    where: { userId, status: "COMPLETED" },
+  });
+
+  // Get submission logs to calculate longest streak
+  const recentSubmissions = await db.submissionLog.findMany({
+    where: { userId, isPassed: true },
+    orderBy: { createdAt: "asc" },
+    take: 100,
+  });
+
+  // Calculate streak from recent completed submissions
+  let currentStreak = 0;
+  let longestStreak = 0;
+  const oneDayMs = 24 * 60 * 60 * 1000;
+
+  for (let i = 0; i < recentSubmissions.length; i++) {
+    const daysDiff =
+      (recentSubmissions[i + 1]?.createdAt?.getTime() - recentSubmissions[i].createdAt.getTime()) /
+      oneDayMs;
+
+    if (daysDiff === 1) {
+      currentStreak++;
+      longestStreak = Math.max(longestStreak, currentStreak);
+    } else if (daysDiff > 1) {
+      break;
+    }
+  }
+
+  // Get courses progress
+  const courseProgress = await db.userLessonProgress.groupBy({
+    by: ["courseId"],
+    where: { userId },
+    _count: { id: true },
+    having: { _count: { id: { gte: 1 } } },
+  });
+
+  // Group completed lessons by course
+  const courseIdMap = new Map<string, number>();
+  for (const prog of courseProgress) {
+    if (progressStatusMap[prog.id] === "COMPLETED") {
+      courseIdMap.set(prog.courseId, (courseIdMap.get(prog.courseId) || 0) + 1);
+    }
+  }
+
+  const allCourses = await db.course.findMany({
+    where: { isPublished: true },
+    include: { modules: { orderBy: { orderIndex: "asc" } } },
+  });
+
+  const coursesProgress: UserStats["coursesProgress"] = [];
+  for (const course of allCourses) {
+    const lessonsInCourse = course.modules.flatMap((m) => m.lessons);
+    const completedCount = courseIdMap.get(course.id) || 0;
+    const totalLessons = lessonsInCourse.length;
+
+    coursesProgress.push({
+      courseId: course.id,
+      courseTitle: course.title,
+      lessonsTotal: totalLessons,
+      lessonsCompleted: completedCount,
+      completionPercentage: Math.round((completedCount / totalLessons) * 100),
+    });
+  }
+
+  return {
+    totalXp: userStats.totalXp,
+    totalLessonsCompleted: userLessonProgressCount,
+    currentStreak: currentStreak,
+    longestStreak: longestStreak,
+    coursesProgress,
+  };
+}
+
+const progressStatusMap: Record<string, number> = {};

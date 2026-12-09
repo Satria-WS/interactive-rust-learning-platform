@@ -1,17 +1,89 @@
-export const instant = false;
+import { notFound } from "next/navigation";
+import { headers } from "next/headers";
 
-export default function LearnPage() {
+import { auth } from "@/lib/auth";
+import { getCoursesWithProgress } from "@/features/curriculum/queries/get-courses-with-progress";
+import { getUserStats } from "@/features/progress/queries/get-user-stats";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+
+export default async function LearnPage() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) notFound();
+
+  const stats = await getUserStats(session.user.id);
+  const courses = await getCoursesWithProgress(session.user.id);
+
   return (
-    <main className="mx-auto max-w-6xl px-6 py-10">
-      <h1 className="text-3xl font-black">Learning roadmap</h1>
-      <section className="mt-8 rounded-2xl border border-zinc-200 bg-white p-6">
-        <p className="text-sm font-bold text-orange-700">BEGINNER</p>
-        <h2 className="mt-2 text-xl font-bold">Rust Fundamentals</h2>
-        <p className="mt-2 text-zinc-600">Your first course is ready.</p>
-        <a href="/workspace/hello-rust" className="mt-5 inline-block rounded-lg bg-orange-600 px-4 py-2 font-semibold text-white">
-          Open Hello, Rust!
-        </a>
-      </section>
+    <main className="mx-auto max-w-4xl px-6 py-10">
+      <h1 className="text-2xl font-bold">Learning roadmap</h1>
+      <p className="mt-2 text-sm text-zinc-600">
+        Continue your Rust journey.
+      </p>
+
+      <div className="mt-8 flex items-center gap-4">
+        <Card className="w-40">
+          <CardHeader>
+            <CardTitle>XP</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.totalXp}</div>
+          </CardContent>
+        </Card>
+        <Card className="w-40">
+          <CardHeader>
+            <CardTitle>Streak</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.currentStreak}</div>
+            <span className="text-sm text-zinc-600">days</span>
+          </CardContent>
+        </Card>
+        <Card className="w-40">
+          <CardHeader>
+            <CardTitle>Lessons</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.completedLessons}</div>
+            <span className="text-sm text-zinc-600">completed</span>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="mt-8 space-y-6">
+        {courses.map((course) => (
+          <Card key={course.id}>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle>{course.title}</CardTitle>
+                <Badge>{course.difficulty}</Badge>
+              </div>
+              <p className="text-sm text-zinc-600">{course.description}</p>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-semibold">
+                    {course.modules.length} modules ·{" "}
+                    {course.modules.flatMap((m) => m.lessons.length).length} lessons
+                  </p>
+                </div>
+                <Button
+                  asChild
+                  variant="default"
+                  size="sm"
+                  className="rounded-lg"
+                >
+                  <a href={`/workspace/${course.modules[0]?.lessons[0]?.slug}`}>
+                    Continue
+                  </a>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
     </main>
   );
 }
