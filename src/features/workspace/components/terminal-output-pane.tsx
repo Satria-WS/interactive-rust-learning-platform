@@ -5,7 +5,7 @@ import { CheckCircle2, Copy, Loader2, MinusCircle, XCircle } from "lucide-react"
 import RustErrorExplainer from "@/components/rust-error-explainer";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { countTestResults } from "@/lib/cargo-test";
+import { countTestResults, didAllTestsPass } from "@/lib/cargo-test";
 import type {
   RustExecutionResult,
   RustTestStatus,
@@ -95,6 +95,7 @@ export default function TerminalOutputPane({
   const testCounts = countTestResults(result.tests);
   const hasTests = result.tests.length > 0;
   const hasOutput = Boolean(result.stdout || result.stderr);
+  const submitPassed = didAllTestsPass(result.tests);
 
   async function copyOutput() {
     if (!result) return;
@@ -124,7 +125,13 @@ export default function TerminalOutputPane({
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
         <span>
           {mode === "submit" ? "Tests" : "Execution"}:{" "}
-          {result.success ? "Passed" : "Failed"}
+          {mode === "submit"
+            ? submitPassed
+              ? "Passed"
+              : "Failed"
+            : result.success
+              ? "Passed"
+              : "Failed"}
         </span>
         <span className="text-muted-foreground">{result.executionTimeMs} ms</span>
       </div>

@@ -59,6 +59,14 @@ function appendCrateDeclarations(
     : code;
 }
 
+export function ensureMainFunction(code: string): string {
+  if (/\bfn\s+main\s*\(/m.test(code)) {
+    return code;
+  }
+
+  return `${code}\n\nfn main() {\n    // Playground entry point\n}\n`;
+}
+
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -78,7 +86,9 @@ export async function executeRustCode(
   options: RustRunnerOptions,
 ): Promise<RustExecutionResult> {
   const startedAt = Date.now();
-  const effectiveCode = appendCrateDeclarations(code, options);
+  const effectiveCode = ensureMainFunction(
+    appendCrateDeclarations(code, options),
+  );
 
   const result =
     options.stdin.length > 0

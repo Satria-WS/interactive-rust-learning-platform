@@ -45,3 +45,10 @@ export function countTestResults(tests: RustTestResult[]) {
     { passed: 0, failed: 0, ignored: 0 },
   );
 }
+
+export function didAllTestsPass(tests: RustTestResult[]): boolean {
+  return (
+    tests.length > 0 &&
+    tests.every((test) => test.status === "passed")
+  );
+}

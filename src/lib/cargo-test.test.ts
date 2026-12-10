@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { countTestResults, parseCargoTestOutput } from "./cargo-test";
+import {
+  countTestResults,
+  didAllTestsPass,
+  parseCargoTestOutput,
+} from "./cargo-test";
 
 const CARGO_OUTPUT = `running 3 tests
 test tests::adds ... ok
@@ -61,5 +65,26 @@ describe("countTestResults", () => {
         { name: "d", status: "ignored" },
       ]),
     ).toEqual({ passed: 2, failed: 1, ignored: 1 });
+  });
+});
+
+describe("didAllTestsPass", () => {
+  it("returns true only when at least one test passed and none failed or were ignored", () => {
+    expect(
+      didAllTestsPass([
+        { name: "a", status: "passed" },
+        { name: "b", status: "passed" },
+      ]),
+    ).toBe(true);
+
+    expect(
+      didAllTestsPass([
+        { name: "a", status: "passed" },
+        { name: "b", status: "failed" },
+      ]),
+    ).toBe(false);
+
+    expect(didAllTestsPass([{ name: "a", status: "ignored" }])).toBe(false);
+    expect(didAllTestsPass([])).toBe(false);
   });
 });

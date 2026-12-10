@@ -9,6 +9,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { revalidateLearnerSurfaces } from "@/lib/revalidate";
 import { executeRustCode } from "@/lib/rust-runner";
+import { didAllTestsPass } from "@/lib/cargo-test";
 import {
   awardAchievements,
   describeAwards,
@@ -74,7 +75,7 @@ export async function submitLessonSolution(
     };
   }
 
-  const passed = result.success;
+  const passed = result.success && didAllTestsPass(result.tests);
   const now = new Date();
   const userId = session.user.id;
   const progress = await db.$transaction(async (transaction) => {

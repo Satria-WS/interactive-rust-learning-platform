@@ -1,7 +1,16 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { ArrowRight, BookOpen, Flame, Sparkles, Trophy } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  Flame,
+  RotateCcw,
+  Sparkles,
+  Trophy,
+  XCircle,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,6 +33,26 @@ export const metadata = {
   title: "Learn",
 };
 
+function formatRelativeTime(date: Date): string {
+  const elapsedSeconds = Math.max(
+    0,
+    Math.floor((Date.now() - date.getTime()) / 1000),
+  );
+  if (elapsedSeconds < 60) return "Just now";
+  if (elapsedSeconds < 60 * 60) {
+    const minutes = Math.floor(elapsedSeconds / 60);
+    return `${minutes} minute${minutes === 1 ? "" : "s"} ago`;
+  }
+  if (elapsedSeconds < 24 * 60 * 60) {
+    const hours = Math.floor(elapsedSeconds / (60 * 60));
+    return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+  }
+  const days = Math.floor(elapsedSeconds / (24 * 60 * 60));
+  if (days === 1) return "Yesterday";
+  if (days < 7) return `${days} days ago`;
+  return date.toLocaleDateString();
+}
+
 export default async function LearnPage() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) notFound();
@@ -31,7 +60,7 @@ export default async function LearnPage() {
   const [stats, courses, recentSubmissions] = await Promise.all([
     getUserStats(session.user.id),
     getCoursesWithProgress(session.user.id),
-    getRecentSubmissions(session.user.id, 8),
+    getRecentSubmissions(session.user.id, 3),
   ]);
 
   const allLessons = courses.flatMap((course) =>
@@ -260,32 +289,79 @@ export default async function LearnPage() {
 
       <section className="space-y-3" aria-labelledby="recent-heading">
         <h2 id="recent-heading" className="text-xl font-bold text-foreground">
-          Recent attempts
+          Recent submissions
         </h2>
         {recentSubmissions.length > 0 ? (
           <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
-            {recentSubmissions.map((submission) => (
-              <li
-                key={submission.id}
-                className="flex flex-wrap items-center justify-between gap-3 p-4"
-              >
-                <Link
-                  href={`/workspace/${submission.lesson.slug}`}
-                  className="font-medium text-foreground underline-offset-4 hover:underline"
+            {recentSubmissions.map((submission) => {
+              const completed =
+                submission.lesson.lessonProgress[0]?.status === "COMPLETED";
+              const passedOrCompleted = submission.isPassed || completed;
+              const testTotal =
+                submission.testCounts.passed +
+                submission.testCounts.failed +
+                submission.testCounts.ignored;
+
+              return (
+                <li
+                  key={submission.id}
+                  className="flex flex-wrap items-center justify-between gap-3 p-4"
                 >
-                  {submission.lesson.title}
-                </Link>
-                <span className="text-sm text-muted-foreground">
-                  {submission.isPassed ? "Passed" : "Needs another attempt"} ·{" "}
-                  {submission.createdAt.toLocaleString()}
-                </span>
-              </li>
-            ))}
+                  <div className="flex min-w-0 items-center gap-3">
+                    {passedOrCompleted ? (
+                      <CheckCircle2
+                        className="size-4 shrink-0 text-success"
+                        aria-label="Passed"
+                      />
+                    ) : (
+                      <XCircle
+                        className="size-4 shrink-0 text-danger"
+                        aria-label="Failed"
+                      />
+                    )}
+                    <div className="min-w-0">
+                      <Link
+                        href={`/workspace/${submission.lesson.slug}`}
+                        className="font-medium text-foreground underline-offset-4 hover:underline"
+                      >
+                        {submission.lesson.title}
+                      </Link>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        {completed && !submission.isPassed
+                          ? "Completed since"
+                          : testTotal > 0
+                            ? `${submission.testCounts.passed}/${testTotal} tests passed`
+                            : submission.isPassed
+                              ? "Passed"
+                              : "Needs another attempt"}
+                        {" · "}
+                        {formatRelativeTime(submission.createdAt)}
+                      </p>
+                    </div>
+                  </div>
+                  <Button asChild size="sm" variant="outline">
+                    <Link href={`/workspace/${submission.lesson.slug}`}>
+                      {passedOrCompleted ? (
+                        <>
+                          Review
+                          <ArrowRight aria-hidden="true" />
+                        </>
+                      ) : (
+                        <>
+                          <RotateCcw aria-hidden="true" />
+                          Retry
+                        </>
+                      )}
+                    </Link>
+                  </Button>
+                </li>
+              );
+            })}
           </ul>
         ) : (
           <EmptyState
             title="No attempts yet"
-            description="Run or submit a lesson and your attempts will appear here."
+            description="Submit a coding solution to see your attempt here. Running code does not create a submission."
           />
         )}
       </section>

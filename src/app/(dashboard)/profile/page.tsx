@@ -12,7 +12,6 @@ import { getUtcDay, millisecondsPerDay } from "@/lib/streak";
 import { getCoursesWithProgress } from "@/features/curriculum/queries/get-courses-with-progress";
 import { getAchievementCatalog } from "@/features/progress/queries/get-achievement-catalog";
 import { getUserStats } from "@/features/progress/queries/get-user-stats";
-import { getRecentSubmissions } from "@/features/progress/queries/get-recent-submissions";
 import { AchievementBadge } from "@/components/gamification/achievement-badge";
 
 export const instant = false;
@@ -34,10 +33,9 @@ export default async function ProfilePage() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) notFound();
 
-  const [stats, courses, submissions, achievementCatalog] = await Promise.all([
+  const [stats, courses, achievementCatalog] = await Promise.all([
     getUserStats(session.user.id),
     getCoursesWithProgress(session.user.id),
-    getRecentSubmissions(session.user.id, 5),
     getAchievementCatalog(session.user.id),
   ]);
 
@@ -293,36 +291,6 @@ export default async function ProfilePage() {
         )}
       </section>
 
-      <section aria-labelledby="profile-attempts">
-        <h2 id="profile-attempts" className="mb-4 text-xl font-bold">
-          Recent attempts
-        </h2>
-        {submissions.length > 0 ? (
-          <ul className="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white">
-            {submissions.map((submission) => (
-              <li
-                key={submission.id}
-                className="flex flex-wrap items-center justify-between gap-3 p-4"
-              >
-                <Link
-                  href={`/workspace/${submission.lesson.slug}`}
-                  className="font-medium underline-offset-4 hover:underline"
-                >
-                  {submission.lesson.title}
-                </Link>
-                <span className="text-sm text-zinc-600">
-                  {submission.isPassed ? "Passed" : "Needs another attempt"} ·{" "}
-                  {submission.createdAt.toLocaleString()}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-zinc-600">
-            Your lesson attempts will appear here.
-          </p>
-        )}
-      </section>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { didAllTestsPass } from "@/lib/cargo-test";
 import { DEFAULT_RUNNER_OPTIONS, executeRustCode } from "@/lib/rust-runner";
 import type { RustExecutionResult } from "@/features/workspace/types/workspace.types";
 import type { ActionResponse } from "@/types/action-response";
@@ -50,9 +51,10 @@ export async function runAdminTestHarness(
       true,
       DEFAULT_RUNNER_OPTIONS,
     );
+    const passed = result.success && didAllTestsPass(result.tests);
     return {
       success: true,
-      message: result.success
+      message: passed
         ? "Harness passed against the saved solution."
         : "Harness ran, but the saved solution did not pass every test.",
       data: result,
