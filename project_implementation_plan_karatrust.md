@@ -338,10 +338,10 @@ export type ActionResponse<T = null> = {
 - [X] **Step 3.5 (`admin-studio`):** Build `admin-studio` CMS (`create-course.ts`, `upsert-lesson.ts`, `delete-lesson.ts`, `get-admin-curriculum.ts`) to create/manage courses, modules, and test cases.
 
 #### [PHASE 4] Resilience, UX Polish & Local Build Verification
-- [ ] **Step 4.1:** Add `loading.tsx` (skeleton loaders) and `error.tsx` for `/learn` and `/workspace`.
-- [ ] **Step 4.2:** Add keyboard shortcuts in workspace (`Ctrl+Enter` to Run, `Ctrl+Shift+Enter` to Submit).
-- [ ] **Step 4.3:** Connect toast notifications (`sonner`) & confetti (`canvas-confetti`) when user passes lesson test cases.
-- [ ] **Step 4.4:** Verify end-to-end flow at `http://localhost:3000` (Register $\rightarrow$ Learn $\rightarrow$ Run $\rightarrow$ Submit $\rightarrow$ XP increases).
+- [X] **Step 4.1:** Add `loading.tsx` (skeleton loaders) and `error.tsx` for `/learn` and `/workspace`.
+- [X] **Step 4.2:** Add keyboard shortcuts in workspace (`Ctrl+Enter` to Run, `Ctrl+Shift+Enter` to Submit).
+- [X] **Step 4.3:** Connect toast notifications (`sonner`) & confetti (`canvas-confetti`) when user passes lesson test cases.
+- [X] **Step 4.4:** Verify end-to-end flow at `http://localhost:3000` (Register $\rightarrow$ Learn $\rightarrow$ Run $\rightarrow$ Submit $\rightarrow$ XP increases). *Verified with Playwright: register -> workspace -> Run -> Submit passed -> XP 10 on `/learn`; admin course/module/lesson creation also passed. Test data cleaned up.*
 - [X] **Step 4.5:** Run `npx tsc --noEmit` and `npm run build` locally to ensure zero errors.
 
 ---

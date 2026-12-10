@@ -1,14 +1,5 @@
 <!-- BEGIN:nextjs-agent-rules -->
 
-
-
-## Mandatory Rules
-- Use the folder structure map below as the sole reference for file locations.
-- DO NOT guess the paths of folders or files that are not included in this list.
-- If you need to locate a file that is not yet listed, use the `find` tool first; do not simply run `ls` on a guessed path.
-
-
-
 ## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
@@ -48,54 +39,67 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 # KaratRust — interactive Rust learning platform
 
-Single-repo Next.js 16.5.1 (App Router) full-stack app: structured lessons, an in-browser Rust editor, and an XP/daily-streak system, authenticated with Better Auth and backed by SQLite/Prisma. Student code is executed remotely through the official Rust Playground API.
+Single-repo Next.js 16.5.1 App Router full-stack app: structured lessons, an in-browser Monaco Rust editor, an XP/daily-streak system, and an admin curriculum studio. Auth is Better Auth (email/password) over SQLite via Prisma; student code is executed remotely through the Rust Playground API.
 
-## Code Layout
+Main parts:
 
-- `src/app/`: Next.js App Router pages, layouts, and API routes. Includes grouped routes for `(auth)`, `(dashboard)`, and `(public)`.
-- `src/components/`: Shared UI components and specialized feature components. `src/components/ui/` contains base components from Radix UI / Shadcn.
-- `src/features/`: Feature-specific modules organized by domain (e.g., `auth`, `workspace`, `admin-studio`). Each feature contains its own `actions/`, `components/`, `queries/`, `schemas/`, and `types/`.
-- `src/lib/`: Shared library code including database client (`db.ts`), Rust execution logic (`rust-runner.ts`), streak logic (`streak.ts`), and authentication.
-- `src/types/`: Global type definitions used across the application.
-- `prisma/`: Database schema and migrations.
+- Public landing (`/`) and static syllabus preview (`/syllabus`).
+- Auth routes (`/login`, `/register`) and `src/app/api/auth/[...all]` delegated to Better Auth.
+- Learner dashboard (`/learn`) with courses, progress, XP/streak stats, and recent submissions.
+- Workspace (`/workspace/[lessonSlug]`) with instruction pane, Monaco editor, terminal output, draft autosave, run, and submit.
+- Admin studio (`/admin/courses`) for authoring courses, modules, and lessons including hidden solution/test-harness code.
 
-## Dev environment
+## Commands
 
-- `npm install`, then `npm run dev` (starts on http://localhost:3000; there is no other dev port).
-- Copy `.env.example` to `.env` and set `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, and `RUST_RUNNER_URL`.
-- `.env` is secret-bearing and gitignored.
-- Initialize local data with `npx prisma db push`, then `npx tsx prisma/seed.ts`. The SQLite database is `prisma/dev.db` and must stay ignored.
-- Prisma schema is SQLite-only and DB-agnostic (no `@db.*` annotations), so SQLite → PostgreSQL migration needs no schema edits. `npx prisma db push` creates the local `dev.db`.
-- Typecheck: `npx tsc --noEmit`. Lint: `npm run lint` (ESLint 10 + `eslint-config-next/core-web-vitals` + `typescript`).
-- Target a file or directory with `npm run lint -- src/features/workspace/actions/ src/features/workspace/components/rust-monaco-editor.tsx`.
-- `npm run build` runs `next build` (Turbopack, Cache Components and Partial Prefetching on). `npm run start` serves the production build. There is no test suite; `npm test` is not defined and `npx tsc --noEmit` is the type gate.
-- After Prisma schema or generated-client changes, run `npx prisma generate`. On Windows, stop Node/dev processes if regeneration reports `EPERM` while renaming the generated engine.
+- Install: `npm install` (the `postinstall` script runs `prisma generate`).
+- Setup: copy `.env.example` to `.env`, then `npx prisma db push` and seed with `npx tsx prisma/seed.ts`.
+- Dev: `npm run dev` (http://localhost:3000).
+- Build/serve: `npm run build`, then `npm run start`.
+- Typecheck: `npx tsc --noEmit`.
+- Lint: `npm run lint` (ESLint 10 + `eslint-config-next/core-web-vitals` + `typescript`). Target paths with `npm run lint -- <path>`.
+- Tests: `npm run test:run` (Vitest, one-off) or `npm test` (watch). Run a single file with `npx vitest run src/lib/streak.test.ts`. Unit tests cover `src/lib/streak.ts` and the Zod schemas; there are no component/E2E tests committed. `npx tsc --noEmit` and targeted `npm run lint -- <path>` remain the type/lint gates.
+
+## Code layout
+
+- `src/app/`: thin App Router route groups — `(public)`, `(auth)`, `(dashboard)` — plus root layout/page, error/loading boundaries, and `api/auth/[...all]/route.ts`.
+- `src/features/`: domain behavior. Each feature owns `actions/`, `components/`, `queries/`, `schemas/`, and `types/` as needed:
+  - `auth`: login/register/logout actions, forms, Zod schemas.
+  - `curriculum`: read queries for courses-with-progress and a single lesson.
+  - `progress`: user stats and recent submissions queries.
+  - `workspace`: run/submit/draft/reset actions, autosave hook, Monaco editor, instruction/terminal panes, workspace shell.
+  - `admin-studio`: course/module/lesson CRUD actions, editor forms, admin curriculum query, schemas.
+- `src/components/ui/`: shared Radix UI / Tailwind primitives (button, card, dialog, tabs, etc.). There is no `src/components/shared/` directory.
+- `src/lib/`: `db.ts` (Prisma singleton), `auth.ts` (Better Auth config), `rust-runner.ts` (Playground HTTP boundary), `streak.ts` (UTC-day streak math), `utils.ts`.
+- `src/types/`: shared types such as `ActionResponse<T>`.
+- `src/proxy.ts`: route protection for `/learn`, `/workspace`, and `/admin`.
+- `prisma/`: `schema.prisma` (Better Auth tables + curriculum/progress models), `seed.ts`, and the ignored `dev.db`.
+- `project_implementation_plan_karatrust.md`: implementation roadmap; update its Track A checkboxes as work is completed.
 
 ## Conventions
 
-- One Next.js monolith. `src/app/` may import from `features/`, `components/`, `lib/`, `types/`. `src/features/` may import from `components/`, `lib/`, `types/` only — never from `src/app/` or sibling features. Move shared code to `components/shared/` or `lib/`.
-- kebab-case for files and directories, PascalCase for components and types, camelCase for functions, variables and Server Actions.
-- Reads live in `features/<name>/queries/`; writes live in `features/<name>/actions/` with a `use server` directive and a `revalidatePath()` call. Pages must never query the database directly.
-- Every Server Action returns `ActionResponse<T>` from `src/types/action-response.ts` (`success`, `message`, optional `data`, `errors`).
-- Validate all Server Action input with Zod on the server and scope every query/action to `userId` or `role`.
-- `src/lib/rust-runner.ts` is the only place code leaves the host: POST to `RUST_RUNNER_URL` with a 12s `AbortController` timeout. Never run `rustc`, `cargo` or `child_process` on the Next.js host.
-- `testHarnessCode` and `solutionCode` are never exposed to student queries or client components. Concatenate `userCode + testHarnessCode` only inside the server-side `submitLessonSolution`.
-- `runRustCode` executes code without tests; `submitLessonSolution` appends the hidden harness and executes with tests enabled, then records the submission, updates progress, and awards XP/streak state in a Prisma transaction.
-- Curriculum hierarchy is `Course -> Module -> Lesson`; learner state is split between `UserLessonProgress` and `SubmissionLog`, both scoped by user and lesson.
-- Dashboard pages obtain the Better Auth session with `headers()` and `auth.api.getSession()` and use `notFound()` or redirects for unauthorized/missing access. Admin actions must recheck `session.user.role === "ADMIN"` because proxy protection is not sufficient.
-- Prisma progress upserts and lookups use the `{ userId, lessonId }` compound key `userId_lessonId`.
-- Every mutation that changes rendered curriculum or progress should call `revalidatePath()` for the affected dashboard/admin routes.
-- Keep externally executed or time-sensitive work server-owned: Rust runner calls stay in `src/lib/rust-runner.ts`, and streak calculations stay in `src/lib/streak.ts`.
-- Reuse `src/components/ui/*` and `src/components/shared/*` — no duplicate buttons, inputs, cards, dialogs, tabs, badges or loaders.
-- Semantic theme tokens from `src/app/globals.css` only, never arbitrary hex in feature components. Orange is brand, Zinc is neutral, Green/Amber/Red/Blue are semantic. Geist Sans for text, Geist Mono for code, 4px spacing scale.
-- `src/lib/db.ts` holds the singleton Prisma client. `npm run postinstall` runs `prisma generate`.
+- Import boundaries: `src/app/` may import `features/`, `components/`, `lib/`, `types/`; features may import `components/`, `lib/`, `types/` but never `src/app/` or sibling features. Use the `@/*` alias for `src/`.
+- Naming: kebab-case files/directories, PascalCase components/types, camelCase functions/variables.
+- Reads live in `features/<name>/queries/`; writes live in `features/<name>/actions/` with `"use server"`. Pages call query modules and must not query Prisma directly.
+- Server Actions validate raw `FormData` through a Zod schema in `features/<name>/schemas/`, obtain the session with `auth.api.getSession({ headers: await headers() })`, then enforce authorization before DB/external work. Return `ActionResponse<T>` from `src/types/action-response.ts`; validation failures return `parsed.error.flatten().fieldErrors`.
+- Admin actions/queries must explicitly check `session.user.role === "ADMIN"` (not just rely on `src/proxy.ts`). Learner queries/actions are scoped to `session.user.id`.
+- Curriculum hierarchy is `Course -> Module -> Lesson`; learner state is `UserLessonProgress` and `SubmissionLog`. Progress upserts use the `userId_lessonId` compound unique key.
+- Mutations that affect other views call `revalidatePath()` (e.g. admin course writes revalidate `/admin/courses` and `/learn`).
+- Submissions that update logs, progress, XP, and streak together run inside `db.$transaction()`.
+- Keep Rust execution server-authoritative in `src/lib/rust-runner.ts`: POST to `RUST_RUNNER_URL` with a 12s `AbortController`. Never run `rustc`, `cargo`, or `child_process` on the host.
+- `runRustCode` executes user code without tests; only `submitLessonSolution` appends `lesson.testHarnessCode` and runs with tests. Student-facing queries must omit `solutionCode` and `testHarnessCode`.
+- Session-dependent pages/layouts declare `export const instant = false;` (Cache Components); follow the existing pattern when adding such routes.
+- Reuse `src/components/ui/*` rather than duplicating controls.
+- Style with semantic theme tokens from `src/app/globals.css`; no arbitrary hex in feature components. Geist Sans for text, Geist Mono for code. Orange is brand; Zinc neutral; Green/Amber/Red/Blue semantic.
+- `next.config.ts` enables `cacheComponents`, `partialPrefetching`, experimental agent feedback, and the Tailwind Turbopack CSS rule.
 
 ## Gotchas
 
-- **`npm run build` fails: middleware + proxy conflict.** Next 16.5.1 rejects having both `src/middleware.ts` and `src/proxy.ts`. Remove or relocate one before building.
-- **`npm run build` fails: TS1005 in three workspace actions.** `src/features/workspace/actions/{save-draft-code,reset-lesson-code,submit-lesson-solution}.ts` use `where: { userId lessonId: { ... } }` with no comma between `userId` and `lessonId`.
-- **`npm run lint` fails.** 9 errors: the 3 parsing errors above, `react-hooks/refs` and `react-hooks/set-state-in-effect` in `src/features/workspace/hooks/use-auto-save-code.ts`, `rust-monaco-editor.tsx` and `terminal-output-pane.tsx`, and `no-assign-module-variable` in `prisma/seed.ts`.
-- **`npx prisma generate` fails on Windows** with `EPERM` renaming `node_modules/.prisma/client/query_engine-windows.dll.node.tmp…`. `npx prisma db push` still succeeds; regenerate the client after touching the schema via another route or accept the existing generated client.
-- `.env` is secret-bearing and is not readable by inspection tooling — only `.env.example` is readable. Never commit it.
-- `tsconfig.tsbuildinfo` and `.next/` are generated and gitignored; do not hand-edit.
+- **Never add `src/middleware.ts`.** Next 16.5.1 rejects it alongside `src/proxy.ts`, which this app uses for auth redirects.
+- **`npx prisma generate` can fail on Windows** with `EPERM` renaming `node_modules/.prisma/client/query_engine-windows.dll.node.tmp…`; stop Node/dev processes and retry. `npx prisma db push` still works. Regenerate after schema changes.
+- **Seeding is manual.** There is no `db:seed` script; run `npx tsx prisma/seed.ts` after `npx prisma db push`.
+- `prisma/dev.db` and `prisma/migrations/` are gitignored, as are `.env*` (except `.env.example`). Never commit `.env`.
+- `.env` is secret-bearing and is not readable by inspection tooling — only `.env.example` is readable.
+- **Vitest stays on 3.x.** Vitest 5 requires `@types/node` >=22, but this repo uses `@types/node` ^20; installing Vitest 5 causes an npm peer-dependency conflict.
+- `npm run lint` currently reports 0 errors and 0 warnings.
+- `tsconfig.tsbuildinfo`, `.next/`, and `next-env.d.ts` are generated/gitignored; do not hand-edit.
 - `experimental.agentFeedback` is on, so `next dev` appends a block to AGENTS.md. Leave it alone.

@@ -1,5 +1,3 @@
-import { Card } from "@/components/ui/card";
-
 export default function WorkspaceLoading() {
   return (
     <div className="flex h-screen flex-col gap-3">

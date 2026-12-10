@@ -18,7 +18,7 @@ Dokumen ini adalah **checklist eksekusi**. Kerjakan dari atas ke bawah, jangan l
 - [X] XP, current/longest streak, recent submissions
 - [X] Admin CRUD course/module/lesson + test harness preview
 - [X] Landing page + syllabus
-- [ ] Verifikasi E2E manual: register -> learn -> run -> submit -> XP naik (lakukan di Step 1)
+- [X] Verifikasi E2E manual: register -> learn -> run -> submit -> XP naik (selesai di Step 1)
 
 ---
 
@@ -26,13 +26,15 @@ Dokumen ini adalah **checklist eksekusi**. Kerjakan dari atas ke bawah, jangan l
 
 **Tujuan:** memastikan baseline benar-benar jalan sebelum menambah fitur.
 
-- [ ] Jalankan `npx tsc --noEmit` dan `npm run lint -- src/app/(dashboard)/workspace/[lessonSlug]/loading.tsx`
-- [ ] Hapus import `Card` yang tidak dipakai di `loading.tsx` (satu-satunya warning lint)
-- [ ] Jalankan app: register -> buka lesson -> Run -> Submit -> cek XP/streak di `/learn`
-- [ ] Cek admin: login sebagai ADMIN -> buat course/module/lesson -> publish course
-- [ ] Catat hasil verifikasi di `project_implementation_plan_karatrust.md` Step 4.4
+- [X] Jalankan `npx tsc --noEmit` dan `npm run lint -- src/app/(dashboard)/workspace/[lessonSlug]/loading.tsx`
+- [X] Hapus import `Card` yang tidak dipakai di `loading.tsx` (satu-satunya warning lint)
+- [X] Jalankan app: register -> buka lesson -> Run -> Submit -> cek XP/streak di `/learn`
+- [X] Cek admin: login sebagai ADMIN -> buat course/module/lesson -> publish course
+- [X] Catat hasil verifikasi di `project_implementation_plan_karatrust.md` Step 4.4
 
 **Selesai jika:** `tsc` bersih, lint 0 error, flow utama berjalan.
+
+> **Hasil:** `tsc` bersih, lint 0 error/0 warning, E2E Playwright lulus (register -> workspace -> Run -> Submit lulus -> XP 10 terlihat, student diblok dari `/admin`), dan admin E2E lulus (login ADMIN -> buat course -> module -> lesson -> tampil di `/learn`). Data uji sudah dibersihkan.
 
 ---
 
@@ -40,13 +42,15 @@ Dokumen ini adalah **checklist eksekusi**. Kerjakan dari atas ke bawah, jangan l
 
 **Tujuan:** repo sekarang belum punya test runner; tambahkan agar step berikutnya bisa diverifikasi.
 
-- [ ] Install `vitest` (+ `@vitest/coverage-v8` bila perlu) dan tambahkan script `"test": "vitest"`, `"test:run": "vitest run"`
-- [ ] Tambah unit test untuk `src/lib/streak.ts` (`getActiveStreak`, `getNextStreak`)
-- [ ] Tambah unit test untuk schema Zod (`auth-schema`, `workspace-schema`, `admin-curriculum-schema`)
-- [ ] (Opsional) Install Playwright untuk flow register -> submit
-- [ ] Pastikan `npm run test:run` lulus
+- [X] Install `vitest` (+ `@vitest/coverage-v8` bila perlu) dan tambahkan script `"test": "vitest"`, `"test:run": "vitest run"`
+- [X] Tambah unit test untuk `src/lib/streak.ts` (`getActiveStreak`, `getNextStreak`)
+- [X] Tambah unit test untuk schema Zod (`auth-schema`, `workspace-schema`, `admin-curriculum-schema`)
+- [X] Verifikasi E2E sekali via Playwright headless (register -> run -> submit -> XP; admin CRUD) tanpa menambah test suite Playwright permanen
+- [X] Pastikan `npm run test:run` lulus
 
 **Selesai jika:** ada test runner, test streak + schema lulus, CI lokal bisa jalan.
+
+> **Hasil:** Vitest `^3.2.7` (dipilih 3.x karena Vitest 5 menuntut `@types/node` >=22, sedangkan repo memakai `@types/node` 20). 4 file test, 40 test lulus. Jalankan satu file: `npx vitest run src/lib/streak.test.ts`.
 
 ---
 
