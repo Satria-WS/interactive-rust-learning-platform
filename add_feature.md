@@ -190,12 +190,14 @@ Dokumen ini adalah **checklist eksekusi**. Kerjakan dari atas ke bawah, jangan l
 
 ## Step 12 — Learning path
 
-- [ ] Model `LearningPath` + `PathCourse`
-- [ ] Halaman `/paths` dan `/paths/[slug]`
-- [ ] Progress path dari progress course
-- [ ] Seed minimal satu path "Rust Developer"
+- [X] Model `LearningPath` + `PathCourse`
+- [X] Halaman `/paths` dan `/paths/[slug]`
+- [X] Progress path dari progress course
+- [X] Seed minimal satu path "Rust Developer"
 
 **Selesai jika:** path menampilkan urutan course dan progress total.
+
+> **Hasil:** `LearningPath` + `PathCourse` (urutan per path lewat `PathCourse.orderIndex`, unik per `[pathId, courseId]`). Query di `src/features/learning-path/queries/` menghitung progress total dari `UserLessonProgress` setiap lesson (tidak menyimpan counter terpisah); course yang belum publish tidak ikut dihitung/ditampilkan. Halaman `/paths` menampilkan daftar path + progress, `/paths/[slug]` menampilkan progress total (`x / y` lesson, `z / n` course, persen, estimasi menit) dan urutan course bernomor beserta progress per course. Seed "Rust Developer" berisi 3 course berurutan: Rust Fundamentals -> Rust Ownership & Borrowing -> Rust Concurrency (5 lesson, 43 menit). Diverifikasi E2E: 0% saat mulai, 40% setelah 2 lesson, 100% + "Path complete" setelah semua lesson; anonymous diarahkan ke `/login?next=/paths`. Unit test progress ditambahkan di `learning-path-progress.test.ts`.
 
 ---
 

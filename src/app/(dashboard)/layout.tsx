@@ -25,6 +25,9 @@ export default async function DashboardLayout({ children }: Readonly<{ children:
               <Link href="/learn" className="hover:text-orange-700">
                 Learn
               </Link>
+              <Link href="/paths" className="hover:text-orange-700">
+                Paths
+              </Link>
               <Link href="/courses" className="hover:text-orange-700">
                 Courses
               </Link>

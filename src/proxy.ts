@@ -2,7 +2,12 @@ import { auth } from "@/lib/auth";
 import { NextResponse, type NextRequest } from "next/server";
 
 export const config = {
-  matcher: ["/learn/:path*", "/workspace/:path*", "/admin/:path*"],
+  matcher: [
+    "/learn/:path*",
+    "/paths/:path*",
+    "/workspace/:path*",
+    "/admin/:path*",
+  ],
 };
 
 export async function proxy(req: NextRequest) {

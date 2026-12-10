@@ -101,16 +101,17 @@ model Verification {
 }
 
 model Course {
-  id          String     @id @default(cuid())
-  slug        String     @unique
+  id          String       @id @default(cuid())
+  slug        String       @unique
   title       String
   description String
   difficulty  Difficulty
   orderIndex  Int
-  isPublished Boolean    @default(false)
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  isPublished Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
   modules     Module[]
+  pathCourses PathCourse[]
 }
 
 model Module {
@@ -244,4 +245,30 @@ model UserDailyActivity {
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, date])
+}
+
+model LearningPath {
+  id          String       @id @default(cuid())
+  slug        String       @unique
+  title       String
+  description String
+  difficulty  Difficulty   @default(BEGINNER)
+  orderIndex  Int          @default(0)
+  isPublished Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  courses     PathCourse[]
+}
+
+model PathCourse {
+  id         String       @id @default(cuid())
+  pathId     String
+  courseId   String
+  orderIndex Int
+  createdAt  DateTime     @default(now())
+  path       LearningPath @relation(fields: [pathId], references: [id], onDelete: Cascade)
+  course     Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([pathId, courseId])
+  @@index([pathId, orderIndex])
 }
