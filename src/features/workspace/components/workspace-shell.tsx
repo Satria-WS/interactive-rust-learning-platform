@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useSyncExternalStore, useEffect } from "react";
+import { useCallback, useState, useSyncExternalStore, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Play, RotateCcw, Send } from "lucide-react";
 import Confetti from "canvas-confetti";
+import { toast } from "sonner";
 
 import {
   Panel,
@@ -68,30 +69,6 @@ export default function WorkspaceShell({
   const [message, setMessage] = useState("");
   const [showConfetti, setShowConfetti] = useState(false);
 
-  // Keyboard shortcuts: Ctrl+Enter to run, Ctrl+Shift+Enter to submit
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
-        event.preventDefault();
-        if (event.shiftKey) {
-          handleSubmit();
-        } else {
-          handleRun();
-        }
-      }
-    };
-
-    const handleKeyUp = () => {
-      setShowConfetti(false);
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("keyup", handleKeyUp);
-    };
-  }, [code, lesson.slug]);
-
   // Trigger confetti when tests pass
   useEffect(() => {
     if (showConfetti) {
@@ -136,14 +113,14 @@ export default function WorkspaceShell({
     }
   }, [showConfetti]);
 
-  function getFormData() {
+  const getFormData = useCallback(() => {
     const formData = new FormData();
     formData.set("lessonSlug", lesson.slug);
     formData.set("code", code);
     return formData;
-  }
+  }, [code, lesson.slug]);
 
-  async function handleRun() {
+  const handleRun = useCallback(async () => {
     setPendingAction("run");
     setOutputMode("run");
     setMessage("");
@@ -170,9 +147,9 @@ export default function WorkspaceShell({
     } finally {
       setPendingAction(null);
     }
-  }
+  }, [getFormData]);
 
-  async function handleSubmit() {
+  const handleSubmit = useCallback(async () => {
     setPendingAction("submit");
     setOutputMode("submit");
     setMessage("");
@@ -180,9 +157,17 @@ export default function WorkspaceShell({
       const response = await submitLessonSolution(null, getFormData());
       setMessage(response.message);
       setOutput(response.data ?? null);
+
+      if (response.data?.passed) {
+        toast.success(response.message);
+        setShowConfetti(true);
+      } else {
+        toast.error(response.message);
+      }
     } catch (error) {
       console.error("Could not submit lesson solution.", error);
       setMessage("Could not submit this solution. Please try again.");
+      toast.error("Could not submit this solution. Please try again.");
       setOutput({
         stdout: "",
         stderr: "The submission request failed.",
@@ -192,7 +177,26 @@ export default function WorkspaceShell({
     } finally {
       setPendingAction(null);
     }
-  }
+  }, [getFormData]);
+
+  // Keyboard shortcuts: Ctrl+Enter to run, Ctrl+Shift+Enter to submit
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        event.preventDefault();
+        if (event.shiftKey) {
+          void handleSubmit();
+        } else {
+          void handleRun();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [handleRun, handleSubmit]);
 
   async function handleReset() {
     setPendingAction("reset");

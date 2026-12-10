@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { Toaster } from "sonner";
 
 import { logout } from "@/features/auth/actions/logout";
 import { auth } from "@/lib/auth";
@@ -12,6 +13,7 @@ export default async function DashboardLayout({ children }: Readonly<{ children:
 
   return (
     <div className="min-h-screen bg-zinc-50">
+      <Toaster richColors position="top-right" />
       <header className="border-b border-zinc-200 bg-white">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <a href="/learn" className="font-black text-orange-700">KaratRust</a>
