@@ -101,7 +101,7 @@ export default function QuizLesson({
             <span className="text-sm text-zinc-600">
               {completed
                 ? "Completed"
-                : `${questions.length} questions · pass at ${lesson.quizPassingScore}%`}
+                : `${questions.length} questions · ${lesson.estimatedMinutes} min · ${lesson.xpReward} XP · pass at ${lesson.quizPassingScore}%`}
             </span>
           </div>
 

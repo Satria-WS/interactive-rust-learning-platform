@@ -40,7 +40,13 @@ export default async function WorkspacePage({
   };
 
   if (lesson.lessonType === "ARTICLE") {
-    return <ArticleLesson lesson={lessonView} navigation={navigation} />;
+    return (
+      <ArticleLesson
+        key={lesson.slug}
+        lesson={lessonView}
+        navigation={navigation}
+      />
+    );
   }
 
   if (lesson.lessonType === "QUIZ") {
@@ -49,6 +55,7 @@ export default async function WorkspacePage({
 
     return (
       <QuizLesson
+        key={lesson.slug}
         lesson={{
           ...lessonView,
           quizPassingScore: quiz.quizPassingScore,
@@ -62,6 +69,7 @@ export default async function WorkspacePage({
 
   return (
     <WorkspaceShell
+      key={lesson.slug}
       lesson={{
         ...lessonView,
         starterCode: lesson.starterCode,

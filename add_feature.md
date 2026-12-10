@@ -142,7 +142,7 @@ Dokumen ini adalah **checklist eksekusi**. Kerjakan dari atas ke bawah, jangan l
 
 **Selesai jika:** user bisa melihat dan mengelola akunnya sendiri.
 
-> **Hasil:** Profil menampilkan stats, progress course, dan attempts. Settings memakai `useActionState`; ubah password tidak lagi memaksa logout (cookie sesi tetap), revoke session dan update nama diverifikasi E2E. Hapus akun memakai `auth.api.deleteUser` dengan konfirmasi password.
+> **Hasil:** Profil menampilkan stats, progress course, dan attempts. Settings memakai `useActionState`; ubah password tidak lagi memaksa logout (cookie sesi tetap), revoke session, update nama, dan hapus akun diverifikasi E2E. Hapus akun memakai `auth.api.deleteUser` dengan konfirmasi password; `user.deleteUser.enabled` harus aktif di `src/lib/auth.ts`.
 
 ---
 
