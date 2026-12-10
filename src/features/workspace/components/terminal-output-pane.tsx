@@ -56,12 +56,13 @@ function errorHeading(stderr: string) {
 
 export default function TerminalOutputPane({
   result,
-  mode,
   status = "idle",
+  outcome = "idle",
 }: {
   result: RustExecutionResult | null;
   mode: "run" | "submit" | null;
   status?: PendingStatus;
+  outcome?: "idle" | "passed" | "failed";
 }) {
   const pending = status !== "idle";
 
@@ -95,7 +96,7 @@ export default function TerminalOutputPane({
   const testCounts = countTestResults(result.tests);
   const hasTests = result.tests.length > 0;
   const hasOutput = Boolean(result.stdout || result.stderr);
-  const submitPassed = didAllTestsPass(result.tests);
+  const testsPassed = didAllTestsPass(result.tests);
 
   async function copyOutput() {
     if (!result) return;
@@ -107,7 +108,16 @@ export default function TerminalOutputPane({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col p-3" aria-live="polite">
+    <div
+      className={`flex h-full min-h-0 flex-col p-3 ${
+        outcome === "passed"
+          ? "animate-[result-pop_450ms_ease-out]"
+          : outcome === "failed"
+            ? "animate-[result-shake_320ms_ease-out]"
+            : ""
+      }`}
+      aria-live="polite"
+    >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-bold">Output</h2>
         {hasOutput ? (
@@ -124,9 +134,9 @@ export default function TerminalOutputPane({
       </div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
         <span>
-          {mode === "submit" ? "Tests" : "Execution"}:{" "}
-          {mode === "submit"
-            ? submitPassed
+          {hasTests ? "Tests" : "Execution"}:{" "}
+          {hasTests
+            ? testsPassed
               ? "Passed"
               : "Failed"
             : result.success
@@ -163,6 +173,10 @@ export default function TerminalOutputPane({
                 <li
                   key={`${test.name}-${index}`}
                   className="flex items-start gap-2 text-sm"
+                  style={{
+                    animation: "test-row-in 280ms ease-out both",
+                    animationDelay: `${Math.min(index * 55, 275)}ms`,
+                  }}
                 >
                   {statusIcon(test.status)}
                   <span className="min-w-0 flex-1 break-all font-mono text-zinc-100">

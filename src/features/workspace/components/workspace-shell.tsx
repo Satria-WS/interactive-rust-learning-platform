@@ -50,6 +50,7 @@ import TerminalOutputPane from "@/features/workspace/components/terminal-output-
 import type { AchievementAward } from "@/lib/gamification";
 import type { LessonNavigation as LessonNavigationData } from "@/features/curriculum/queries/get-lesson-navigation";
 import type { RustExecutionResult } from "@/features/workspace/types/workspace.types";
+import { didAllTestsPass } from "@/lib/cargo-test";
 
 type PendingAction = "run" | "submit" | "reset" | null;
 type MobileTab = "instructions" | "code" | "output";
@@ -83,6 +84,7 @@ export default function WorkspaceShell({
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [output, setOutput] = useState<RustExecutionResult | null>(null);
   const [outputMode, setOutputMode] = useState<"run" | "submit" | null>(null);
+  const [outcome, setOutcome] = useState<"idle" | "passed" | "failed">("idle");
   const [message, setMessage] = useState("");
   const [passed, setPassed] = useState(false);
   const [xpEarned, setXpEarned] = useState(0);
@@ -95,22 +97,6 @@ export default function WorkspaceShell({
   });
 
   const completed = Boolean(passed || lesson.status === "COMPLETED");
-
-  useEffect(() => {
-    if (previewMode) return;
-    if (passed && xpEarned > 0 && !reducedMotion) {
-      const duration = 2200;
-      const end = Date.now() + duration;
-      const interval = window.setInterval(() => {
-        if (Date.now() > end) {
-          window.clearInterval(interval);
-          return;
-        }
-        Confetti({ particleCount: 24, spread: 70, origin: { y: 0.7 } });
-      }, 450);
-      return () => window.clearInterval(interval);
-    }
-  }, [passed, xpEarned, previewMode, reducedMotion]);
 
   useEffect(() => {
     const handlePageHide = () => {
@@ -147,11 +133,17 @@ export default function WorkspaceShell({
     setPendingAction("run");
     setOutputMode("run");
     setOutput(null);
+    setOutcome("idle");
     setMessage("");
     setActiveTab("output");
     try {
       const response = await runRustCode(null, getFormData());
       setMessage(response.message);
+      const runTestsPassed =
+        (response.data?.tests.length ?? 0) > 0
+          ? didAllTestsPass(response.data?.tests ?? [])
+          : response.data?.success;
+      setOutcome(runTestsPassed ? "passed" : "failed");
       setOutput(
         response.data ?? {
           stdout: "",
@@ -163,6 +155,7 @@ export default function WorkspaceShell({
       );
     } catch (error) {
       console.error("Could not run lesson code.", error);
+      setOutcome("failed");
       setMessage("Could not reach the Rust runner. Please try again.");
       setOutput({
         stdout: "",
@@ -181,6 +174,7 @@ export default function WorkspaceShell({
     setPendingAction("submit");
     setOutputMode("submit");
     setOutput(null);
+    setOutcome("idle");
     setMessage("");
     setActiveTab("output");
     try {
@@ -188,18 +182,28 @@ export default function WorkspaceShell({
       setMessage(response.message);
       setOutput(response.data ?? null);
       const didPass = Boolean(response.data?.passed);
+      setOutcome(didPass ? "passed" : "failed");
       setPassed(didPass);
       if (didPass) {
         setXpEarned(response.data?.xpEarned ?? 0);
         setAwardedBadges(response.data?.awardedBadges ?? []);
         setCompletionOpen(true);
         toast.success(response.message);
+        if (!reducedMotion) {
+          void Confetti({
+            particleCount: 90,
+            spread: 85,
+            origin: { y: 0.62 },
+            colors: ["#c2410c", "#22c55e", "#f59e0b", "#3b82f6"],
+          });
+        }
         router.refresh();
       } else {
         toast.error(response.message);
       }
     } catch (error) {
       console.error("Could not submit lesson solution.", error);
+      setOutcome("failed");
       setMessage("Could not submit this solution. Please try again.");
       toast.error("Could not submit this solution. Please try again.");
       setPassed(false);
@@ -213,7 +217,7 @@ export default function WorkspaceShell({
     } finally {
       setPendingAction(null);
     }
-  }, [getFormData, pendingAction, previewMode, router]);
+  }, [getFormData, pendingAction, previewMode, router, reducedMotion]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -252,6 +256,7 @@ export default function WorkspaceShell({
         setCode(lesson.starterCode);
         setOutput(null);
         setOutputMode(null);
+        setOutcome("idle");
         setPassed(false);
         toast.success("Code reset to the starter template.");
       }
@@ -436,6 +441,7 @@ export default function WorkspaceShell({
               result={output}
               mode={outputMode}
               status={pendingAction === "run" || pendingAction === "submit" ? pendingAction : "idle"}
+              outcome={outcome}
             />
           </Panel>
         </PanelGroup>
@@ -489,6 +495,7 @@ export default function WorkspaceShell({
               result={output}
               mode={outputMode}
               status={pendingAction === "run" || pendingAction === "submit" ? pendingAction : "idle"}
+              outcome={outcome}
             />
           </TabsContent>
         </Tabs>

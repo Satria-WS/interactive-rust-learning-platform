@@ -52,6 +52,25 @@ describe("TerminalOutputPane", () => {
     expect(html).toContain("Failed");
   });
 
+  it("shows test checklist results during run", () => {
+    const html = renderToStaticMarkup(
+      <TerminalOutputPane
+        mode="run"
+        result={makeResult({
+          success: true,
+          stdout: "test tests::greeting_is_correct ... ok",
+          tests: [
+            { name: "tests::greeting_is_correct", status: "passed" },
+          ],
+        })}
+      />,
+    );
+
+    expect(html).toContain("Tests:");
+    expect(html).toContain("Passed");
+    expect(html).toContain("tests::greeting_is_correct");
+  });
+
   it("links compiler error codes to rustc --explain", () => {
     const html = renderToStaticMarkup(
       <TerminalOutputPane

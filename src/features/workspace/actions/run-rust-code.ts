@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { executeRustCode } from "@/lib/rust-runner";
+import { didAllTestsPass } from "@/lib/cargo-test";
 import { readRunnerOptions } from "@/features/workspace/actions/runner-options";
 import { runRustCodeSchema } from "@/features/workspace/schemas/workspace-schema";
 import type { RustExecutionResult } from "@/features/workspace/types/workspace.types";
@@ -37,21 +38,33 @@ export async function runRustCode(
       slug: parsed.data.lessonSlug,
       module: { course: { isPublished: true } },
     },
-    select: { id: true },
+    select: { id: true, testHarnessCode: true },
   });
   if (!lesson) {
     return { success: false, message: "Lesson not found." };
   }
 
   try {
+    const hasHarness = lesson.testHarnessCode.trim().length > 0;
     const result = await executeRustCode(
-      parsed.data.code,
-      false,
+      hasHarness
+        ? `${parsed.data.code}\n${lesson.testHarnessCode}`
+        : parsed.data.code,
+      hasHarness,
       parsed.data.runner,
     );
+    const passed = hasHarness
+      ? result.success && didAllTestsPass(result.tests)
+      : result.success;
     return {
       success: true,
-      message: result.success ? "Code compiled successfully." : "Compilation failed.",
+      message: hasHarness
+        ? passed
+          ? "All tests passed."
+          : "Tests ran, but one or more tests failed."
+        : passed
+          ? "Code compiled successfully."
+          : "Compilation failed.",
       data: result,
     };
   } catch (error) {
