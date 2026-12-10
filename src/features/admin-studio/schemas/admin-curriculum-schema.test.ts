@@ -41,6 +41,27 @@ describe("adminLessonSchema", () => {
     expect(result.success).toBe(true);
   });
 
+  it("accepts an article lesson without code", () => {
+    const result = adminLessonSchema.safeParse({
+      ...validLesson,
+      lessonType: "ARTICLE",
+      starterCode: "",
+      solutionCode: "",
+      testHarnessCode: "",
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects a coding lesson without starter code", () => {
+    const result = adminLessonSchema.safeParse({
+      ...validLesson,
+      starterCode: "",
+    });
+
+    expect(result.success).toBe(false);
+  });
+
   it("rejects an unknown lesson type", () => {
     const result = adminLessonSchema.safeParse({
       ...validLesson,
@@ -50,13 +71,13 @@ describe("adminLessonSchema", () => {
     expect(result.success).toBe(false);
   });
 
-  it("rejects an empty hints array", () => {
+  it("accepts an empty hints array", () => {
     const result = adminLessonSchema.safeParse({
       ...validLesson,
       hintsJson: [],
     });
 
-    expect(result.success).toBe(false);
+    expect(result.success).toBe(true);
   });
 
   it("rejects a non-positive XP reward", () => {

@@ -21,6 +21,87 @@ describe("runRustCodeSchema", () => {
     expect(result.success).toBe(true);
   });
 
+  it("applies default runner options when they are omitted", () => {
+    const result = runRustCodeSchema.safeParse({
+      lessonSlug: "hello-rust",
+      code: "fn main() {}",
+    });
+
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    expect(result.data.runner).toEqual({
+      edition: "2021",
+      channel: "stable",
+      mode: "debug",
+      stdin: "",
+      crates: [],
+    });
+  });
+
+  it("accepts edition, channel, mode, stdin, and splits crates", () => {
+    const result = runRustCodeSchema.safeParse({
+      lessonSlug: "hello-rust",
+      code: "fn main() {}",
+      runner: {
+        edition: "2024",
+        channel: "nightly",
+        mode: "release",
+        stdin: "42\n",
+        crates: "rand, serde serde_json",
+      },
+    });
+
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    expect(result.data.runner).toEqual({
+      edition: "2024",
+      channel: "nightly",
+      mode: "release",
+      stdin: "42\n",
+      crates: ["rand", "serde", "serde_json"],
+    });
+  });
+
+  it("rejects unsupported edition, channel, and mode values", () => {
+    for (const runner of [
+      { edition: "2023", channel: "stable", mode: "debug" },
+      { edition: "2021", channel: "edge", mode: "debug" },
+      { edition: "2021", channel: "stable", mode: "fast" },
+    ]) {
+      expect(
+        runRustCodeSchema.safeParse({
+          lessonSlug: "hello-rust",
+          code: "fn main() {}",
+          runner,
+        }).success,
+      ).toBe(false);
+    }
+  });
+
+  it("rejects invalid crate names", () => {
+    const result = runRustCodeSchema.safeParse({
+      lessonSlug: "hello-rust",
+      code: "fn main() {}",
+      runner: { crates: "rand, ../../etc/passwd" },
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects more than ten crates", () => {
+    const result = runRustCodeSchema.safeParse({
+      lessonSlug: "hello-rust",
+      code: "fn main() {}",
+      runner: {
+        crates: Array.from({ length: 11 }, (_, index) => `crate${index}`).join(
+          ",",
+        ),
+      },
+    });
+
+    expect(result.success).toBe(false);
+  });
+
   it("rejects empty code", () => {
     const result = runRustCodeSchema.safeParse({
       lessonSlug: "hello-rust",

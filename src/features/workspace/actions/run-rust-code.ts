@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { executeRustCode } from "@/lib/rust-runner";
+import { readRunnerOptions } from "@/features/workspace/actions/runner-options";
 import { runRustCodeSchema } from "@/features/workspace/schemas/workspace-schema";
 import type { RustExecutionResult } from "@/features/workspace/types/workspace.types";
 import type { ActionResponse } from "@/types/action-response";
@@ -20,6 +21,7 @@ export async function runRustCode(
   const input = {
     lessonSlug: String(formData.get("lessonSlug") ?? ""),
     code: String(formData.get("code") ?? ""),
+    runner: readRunnerOptions(formData),
   };
   const parsed = runRustCodeSchema.safeParse(input);
   if (!parsed.success) {
@@ -42,7 +44,11 @@ export async function runRustCode(
   }
 
   try {
-    const result = await executeRustCode(parsed.data.code, false);
+    const result = await executeRustCode(
+      parsed.data.code,
+      false,
+      parsed.data.runner,
+    );
     return {
       success: true,
       message: result.success ? "Code compiled successfully." : "Compilation failed.",
@@ -58,6 +64,7 @@ export async function runRustCode(
         stderr: error instanceof Error ? error.message : "Unknown runner error.",
         success: false,
         executionTimeMs: 0,
+        tests: [],
       },
     };
   }

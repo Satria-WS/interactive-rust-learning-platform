@@ -1,23 +1,39 @@
 import { z } from "zod";
 
-export const hintsJsonSchema = z.array(z.string()).min(1);
+export const hintsJsonSchema = z.array(z.string());
 
-export const adminLessonSchema = z.object({
-  id: z.string().optional(),
-  moduleId: z.string().min(1),
-  slug: z.string().min(1),
-  title: z.string().min(1),
-  lessonType: z.enum(["CODING", "QUIZ", "ARTICLE"]),
-  contentMarkdown: z.string().min(1),
-  starterCode: z.string().min(1),
-  solutionCode: z.string().min(1),
-  testHarnessCode: z.string().min(1),
-  hintsJson: hintsJsonSchema,
-  xpReward: z.number().int().min(1),
-  estimatedMinutes: z.number().int().min(1),
-  quizPassingScore: z.number().int().min(1).max(100),
-  orderIndex: z.number().int().min(1),
-});
+export const adminLessonSchema = z
+  .object({
+    id: z.string().optional(),
+    moduleId: z.string().min(1),
+    slug: z.string().min(1),
+    title: z.string().min(1),
+    lessonType: z.enum(["CODING", "QUIZ", "ARTICLE"]),
+    contentMarkdown: z.string().min(1),
+    starterCode: z.string(),
+    solutionCode: z.string(),
+    testHarnessCode: z.string(),
+    hintsJson: hintsJsonSchema,
+    xpReward: z.number().int().min(1),
+    estimatedMinutes: z.number().int().min(1),
+    quizPassingScore: z.number().int().min(1).max(100),
+    orderIndex: z.number().int().min(1),
+  })
+  .superRefine((lesson, ctx) => {
+    if (lesson.lessonType !== "CODING") return;
+
+    const requiredFields = [
+      ["starterCode", "Starter code is required for coding lessons."],
+      ["solutionCode", "Solution code is required for coding lessons."],
+      ["testHarnessCode", "Test harness code is required for coding lessons."],
+    ] as const;
+
+    for (const [field, message] of requiredFields) {
+      if (lesson[field].trim().length === 0) {
+        ctx.addIssue({ code: "custom", path: [field], message });
+      }
+    }
+  });
 
 export const adminCourseSchema = z.object({
   slug: z.string().trim().min(1),

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 
-import { executeRustCode } from "@/lib/rust-runner";
+import { executeRustCode, DEFAULT_RUNNER_OPTIONS } from "@/lib/rust-runner";
 
 export default function TestHarnessPreview({
   code,
@@ -19,7 +19,7 @@ export default function TestHarnessPreview({
   async function handleRun() {
     setRunning(true);
     try {
-      const res = await executeRustCode(code, true);
+      const res = await executeRustCode(code, true, DEFAULT_RUNNER_OPTIONS);
       setResult({ stdout: res.stdout, stderr: res.stderr });
     } catch (error) {
       setResult({

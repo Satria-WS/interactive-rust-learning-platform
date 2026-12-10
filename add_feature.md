@@ -203,24 +203,28 @@ Dokumen ini adalah **checklist eksekusi**. Kerjakan dari atas ke bawah, jangan l
 
 ## Step 13 — Rust runner advanced
 
-- [ ] Tambah opsi edition `2015/2018/2021/2024`, channel `stable/beta/nightly`, mode `debug/release`
-- [ ] Dukung `stdin` dan `crates`
-- [ ] Parse hasil `cargo test` per-test (nama test lulus/gagal)
-- [ ] Simpan `testResultsJson` di `SubmissionLog`
-- [ ] Tampilkan hasil per-test di terminal pane
+- [X] Tambah opsi edition `2015/2018/2021/2024`, channel `stable/beta/nightly`, mode `debug/release`
+- [X] Dukung `stdin` dan `crates`
+- [X] Parse hasil `cargo test` per-test (nama test lulus/gagal)
+- [X] Simpan `testResultsJson` di `SubmissionLog`
+- [X] Tampilkan hasil per-test di terminal pane
 
 **Selesai jika:** runner tidak lagi hardcoded dan hasil test terbaca per-test.
+
+> **Hasil:** Opsi runner dipilih lewat dialog "Runner" di toolbar workspace dan ikut dikirim ke action run/submit (schema Zod `rustRunnerOptionsSchema`). `src/lib/rust-runner.ts` menerima `edition/channel/mode/stdin/crates`; stdin kosong memakai HTTP `/execute`, stdin tidak kosong memakai WebSocket Playground (`RUST_RUNNER_WS_URL`, default `wss://play.rust-lang.org/websocket`) karena HTTP API tidak menerima stdin. Crates divalidasi (maks 10) dan untuk edition 2015 runner menambahkan `extern crate` di akhir kode agar nomor baris kode user tidak bergeser. `src/lib/cargo-test.ts` mem-parse `test <name> ... ok/FAILED/ignored`; hasilnya disimpan ke kolom baru `SubmissionLog.testResultsJson` dan ditampilkan sebagai daftar per-test (ikon + status + hitungan) di terminal pane. Diverifikasi langsung ke Playground: edition 2024 + channel beta + release, edition 2018 + nightly, stdin lewat WebSocket, crate `rand` di edition 2015, dan parse 1 test lulus/1 gagal; round-trip `testResultsJson` di SQLite juga dicek.
 
 ---
 
 ## Step 14 — Clippy, error explainer, cheatsheet
 
-- [ ] Tampilkan link `rustc --explain <kode>` saat error compiler
-- [ ] Ringkasan error umum: borrow checker, lifetime, ownership
-- [ ] Halaman `/cheatsheet` dan `/glossary`
-- [ ] Tautkan dari instruction pane
+- [X] Tampilkan link `rustc --explain <kode>` saat error compiler
+- [X] Ringkasan error umum: borrow checker, lifetime, ownership
+- [X] Halaman `/cheatsheet` dan `/glossary`
+- [X] Tautkan dari instruction pane
 
 **Selesai jika:** user mendapat penjelasan error dan referensi Rust.
+
+> **Hasil:** `src/lib/rust-errors.ts` memuat kategori + ringkasan error umum (E0382, E0505, E0507, E0502, E0499, E0106, E0597, E0515, E0308, E0433) dan `extractRustErrorCodes`. `RustErrorExplainer` mendeteksi `error[E####]` di stderr lalu menampilkan link `rustc --explain E####` ke dokumentasi resmi + ringkasan dan tautan ke section cheatsheet yang relevan. `/cheatsheet` berisi syntax quick reference dan kartu error per kategori (ownership, borrow checker, lifetime, type mismatch, crates); `/glossary` berisi 25 istilah Rust dengan anchor per huruf. Keduanya halaman publik, dan instruction pane workspace sekarang menautkan Cheatsheet, Glossary, serta Common errors. Diverifikasi: kedua halaman 200 dan kontennya tampil, component test terminal pane memastikan link explainer muncul, `tsc` dan lint bersih.
 
 ---
 

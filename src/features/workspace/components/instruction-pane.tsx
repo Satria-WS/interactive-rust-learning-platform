@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import MarkdownContent from "@/components/markdown-content";
@@ -30,6 +32,27 @@ export default function InstructionPane({
           </ScrollArea>
         </CardContent>
       </Card>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+        <span className="font-semibold text-zinc-500">Rust reference</span>
+        <Link
+          href="/cheatsheet"
+          className="font-medium text-orange-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950"
+        >
+          Cheatsheet
+        </Link>
+        <Link
+          href="/glossary"
+          className="font-medium text-orange-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950"
+        >
+          Glossary
+        </Link>
+        <Link
+          href="/cheatsheet#common-errors"
+          className="font-medium text-orange-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950"
+        >
+          Common errors
+        </Link>
+      </div>
     </div>
   );
 }

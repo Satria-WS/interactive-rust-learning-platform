@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
+import type { Prisma } from "@prisma/client";
 
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -14,6 +15,7 @@ import {
   recordDailyActivity,
 } from "@/lib/gamification";
 import { getNextStreak } from "@/lib/streak";
+import { readRunnerOptions } from "@/features/workspace/actions/runner-options";
 import { submitLessonSolutionSchema } from "@/features/workspace/schemas/workspace-schema";
 import type {
   RustExecutionResult,
@@ -31,6 +33,7 @@ export async function submitLessonSolution(
   const input = {
     lessonSlug: String(formData.get("lessonSlug") ?? ""),
     code: String(formData.get("code") ?? ""),
+    runner: readRunnerOptions(formData),
   };
   const parsed = submitLessonSolutionSchema.safeParse(input);
   if (!parsed.success) {
@@ -60,6 +63,7 @@ export async function submitLessonSolution(
     result = await executeRustCode(
       `${parsed.data.code}\n${lesson.testHarnessCode}`,
       true,
+      parsed.data.runner,
     );
   } catch (error) {
     console.error("Rust lesson submission failed.", error);
@@ -97,6 +101,7 @@ export async function submitLessonSolution(
         stderr: result.stderr,
         isPassed: passed,
         executionTimeMs: result.executionTimeMs,
+        testResultsJson: result.tests as Prisma.InputJsonValue,
       },
     });
 

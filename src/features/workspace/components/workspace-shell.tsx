@@ -21,6 +21,10 @@ import InstructionPane from "@/features/workspace/components/instruction-pane";
 import LessonNavigation from "@/features/workspace/components/lesson-navigation";
 import type { LessonNavigation as LessonNavigationData } from "@/features/curriculum/queries/get-lesson-navigation";
 import RustMonacoEditor from "@/features/workspace/components/rust-monaco-editor";
+import RunnerSettings, {
+  defaultRunnerForm,
+  type RunnerFormState,
+} from "@/features/workspace/components/runner-settings";
 import TerminalOutputPane from "@/features/workspace/components/terminal-output-pane";
 import type { RustExecutionResult } from "@/features/workspace/types/workspace.types";
 
@@ -67,6 +71,7 @@ export default function WorkspaceShell({
     getServerViewport,
   );
   const [code, setCode] = useState(lesson.initialCode);
+  const [runner, setRunner] = useState<RunnerFormState>(defaultRunnerForm);
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [output, setOutput] = useState<RustExecutionResult | null>(null);
   const [outputMode, setOutputMode] = useState<"run" | "submit" | null>(null);
@@ -123,8 +128,13 @@ export default function WorkspaceShell({
     const formData = new FormData();
     formData.set("lessonSlug", lesson.slug);
     formData.set("code", code);
+    formData.set("edition", runner.edition);
+    formData.set("channel", runner.channel);
+    formData.set("mode", runner.mode);
+    formData.set("stdin", runner.stdin);
+    formData.set("crates", runner.crates);
     return formData;
-  }, [code, lesson.slug]);
+  }, [code, lesson.slug, runner]);
 
   const handleRun = useCallback(async () => {
     setPendingAction("run");
@@ -139,6 +149,7 @@ export default function WorkspaceShell({
           stderr: response.message,
           success: false,
           executionTimeMs: 0,
+          tests: [],
         },
       );
     } catch (error) {
@@ -149,6 +160,7 @@ export default function WorkspaceShell({
         stderr: "The Rust runner request failed.",
         success: false,
         executionTimeMs: 0,
+        tests: [],
       });
     } finally {
       setPendingAction(null);
@@ -182,6 +194,7 @@ export default function WorkspaceShell({
         stderr: "The submission request failed.",
         success: false,
         executionTimeMs: 0,
+        tests: [],
       });
     } finally {
       setPendingAction(null);
@@ -244,8 +257,12 @@ export default function WorkspaceShell({
             {lesson.attemptsCount > 0 && (
               <span>{lesson.attemptsCount} previous attempts</span>
             )}
+            <span className="hidden rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-mono text-[11px] text-zinc-600 sm:inline">
+              {runner.channel} · {runner.edition} · {runner.mode}
+            </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <RunnerSettings value={runner} onChange={setRunner} />
             <Button
               type="button"
               size="sm"
