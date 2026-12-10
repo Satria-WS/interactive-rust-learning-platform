@@ -4,6 +4,7 @@ import { CheckCircle2, Copy, Loader2, MinusCircle, XCircle } from "lucide-react"
 
 import RustErrorExplainer from "@/components/rust-error-explainer";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { countTestResults, didAllTestsPass } from "@/lib/cargo-test";
 import type {
@@ -19,10 +20,11 @@ function statusLabel(status: RustTestStatus): string {
   return "failed";
 }
 
-function statusClass(status: RustTestStatus): string {
-  if (status === "passed") return "text-green-400";
-  if (status === "ignored") return "text-zinc-400";
-  return "text-red-400";
+function formatTestName(name: string): string {
+  const lastSegment = name.split("::").at(-1) ?? name;
+  return lastSegment
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
 function statusIcon(status: RustTestStatus) {
@@ -132,68 +134,96 @@ export default function TerminalOutputPane({
           </Button>
         ) : null}
       </div>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-        <span>
-          {hasTests ? "Tests" : "Execution"}:{" "}
-          {hasTests
-            ? testsPassed
-              ? "Passed"
-              : "Failed"
-            : result.success
-              ? "Passed"
-              : "Failed"}
-        </span>
-        <span className="text-muted-foreground">{result.executionTimeMs} ms</span>
-      </div>
-
-      <div className="mb-2 max-h-40 shrink-0 overflow-y-auto">
-        <RustErrorExplainer stderr={result.stderr} />
-      </div>
-
-      <ScrollArea className="min-h-0 flex-1 rounded-lg bg-zinc-950 p-4">
-        {hasTests ? (
-          <section
-            aria-label="Test results"
-            className="mb-4 rounded-lg border border-zinc-700 p-3"
+      {hasTests ? (
+        <section aria-label="Test results" className="mb-3 space-y-3">
+          <div
+            className={`rounded-lg border p-4 ${
+              testsPassed
+                ? "border-success/30 bg-success-soft"
+                : "border-danger/30 bg-danger-soft"
+            }`}
           >
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">
-              <span>Test results</span>
-              <span
-                className={
-                  testCounts.failed > 0 ? "text-red-400" : "text-green-400"
-                }
-              >
-                {testCounts.passed} passed
-                {testCounts.failed > 0 ? ` · ${testCounts.failed} failed` : ""}
-                {testCounts.ignored > 0 ? ` · ${testCounts.ignored} ignored` : ""}
+            <div className="flex items-start gap-3">
+              {testsPassed ? (
+                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
+              ) : (
+                <XCircle className="mt-0.5 size-5 shrink-0 text-danger" aria-hidden="true" />
+              )}
+              <div className="min-w-0 flex-1">
+                <p className={`font-semibold ${testsPassed ? "text-success" : "text-danger"}`}>
+                  {testsPassed ? "All test cases passed" : "Some test cases failed"}
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {testCounts.passed}/{result.tests.length} test cases passed
+                  {testCounts.failed > 0 ? ` · ${testCounts.failed} failed` : ""}
+                  {testCounts.ignored > 0 ? ` · ${testCounts.ignored} ignored` : ""}
+                </p>
+              </div>
+              <span className="shrink-0 text-xs text-muted-foreground">
+                {result.executionTimeMs} ms
               </span>
             </div>
-            <ul className="space-y-1.5">
-              {result.tests.map((test, index) => (
-                <li
-                  key={`${test.name}-${index}`}
-                  className="flex items-start gap-2 text-sm"
-                  style={{
-                    animation: "test-row-in 280ms ease-out both",
-                    animationDelay: `${Math.min(index * 55, 275)}ms`,
-                  }}
-                >
-                  {statusIcon(test.status)}
-                  <span className="min-w-0 flex-1 break-all font-mono text-zinc-100">
-                    {test.name}
-                  </span>
-                  <span
-                    className={`shrink-0 text-xs font-semibold uppercase ${statusClass(test.status)}`}
-                  >
-                    {statusLabel(test.status)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
+            <Progress
+              value={(testCounts.passed / result.tests.length) * 100}
+              className={`mt-3 h-1.5 ${testsPassed ? "[&>div]:bg-success" : "[&>div]:bg-danger"}`}
+              aria-label={`${testCounts.passed} of ${result.tests.length} test cases passed`}
+            />
+          </div>
 
-        <pre className="whitespace-pre-wrap font-mono text-sm text-zinc-100">
+          <ul className="overflow-hidden rounded-lg border border-border bg-surface">
+            {result.tests.map((test, index) => (
+              <li
+                key={`${test.name}-${index}`}
+                className="flex items-center gap-3 border-b border-border px-3 py-3 last:border-b-0"
+                style={{
+                  animation: "test-row-in 280ms ease-out both",
+                  animationDelay: `${Math.min(index * 55, 275)}ms`,
+                }}
+              >
+                {statusIcon(test.status)}
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium text-foreground">
+                    Test Case {index + 1}
+                  </p>
+                  <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                    {formatTestName(test.name)}
+                  </p>
+                </div>
+                <span
+                  className={`shrink-0 rounded-full px-2 py-1 text-xs font-semibold ${
+                    test.status === "passed"
+                      ? "bg-success-soft text-success"
+                      : test.status === "ignored"
+                        ? "bg-surface-muted text-muted-foreground"
+                        : "bg-danger-soft text-danger"
+                  }`}
+                >
+                  {statusLabel(test.status)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+          <span>
+            Execution: {result.success ? "Passed" : "Failed"}
+          </span>
+          <span className="text-muted-foreground">{result.executionTimeMs} ms</span>
+        </div>
+      )}
+
+      <ScrollArea className="min-h-0 flex-1 rounded-lg bg-zinc-950 p-4">
+        {result.stderr ? (
+          <div className="mb-3">
+            <RustErrorExplainer stderr={result.stderr} />
+          </div>
+        ) : null}
+        <details className="group">
+          <summary className="cursor-pointer text-xs font-semibold text-zinc-400 hover:text-zinc-200">
+            View execution details
+          </summary>
+          <pre className="mt-3 whitespace-pre-wrap font-mono text-sm text-zinc-100">
           {result.stdout ? (
             <>
               <span className="mb-1 block font-sans text-xs font-semibold text-zinc-400">
@@ -219,7 +249,8 @@ export default function TerminalOutputPane({
             </>
           ) : null}
           {!hasOutput && !result.exitDetail && !hasTests ? "No output." : null}
-        </pre>
+          </pre>
+        </details>
       </ScrollArea>
     </div>
   );

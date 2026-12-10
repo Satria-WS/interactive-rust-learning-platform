@@ -41,15 +41,15 @@ describe("TerminalOutputPane", () => {
       />,
     );
 
-    expect(html).toContain("Test results");
-    expect(html).toContain("tests::adds");
-    expect(html).toContain("tests::fails");
-    expect(html).toContain("tests::ignored");
+    expect(html).toContain("Some test cases failed");
+    expect(html).toContain("1/3 test cases passed");
+    expect(html).toContain("Test Case 1");
+    expect(html).toContain("Adds");
+    expect(html).toContain("Fails");
+    expect(html).toContain("Ignored");
     expect(html).toContain("passed");
     expect(html).toContain("failed");
     expect(html).toContain("ignored");
-    expect(html).toContain("Tests:");
-    expect(html).toContain("Failed");
   });
 
   it("shows test checklist results during run", () => {
@@ -66,8 +66,8 @@ describe("TerminalOutputPane", () => {
       />,
     );
 
-    expect(html).toContain("Tests:");
-    expect(html).toContain("Passed");
+    expect(html).toContain("All test cases passed");
+    expect(html).toContain("1/1 test cases passed");
     expect(html).toContain("tests::greeting_is_correct");
   });
 
