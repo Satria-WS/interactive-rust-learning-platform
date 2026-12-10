@@ -30,6 +30,12 @@ export const auth = betterAuth({
   }),
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
+  session: {
+    // Keep learners signed in for 30 days. This value also sets the
+    // `Max-Age` of the persistent `better-auth.session_token` cookie.
+    expiresIn: 60 * 60 * 24 * 30,
+    updateAge: 60 * 60 * 24,
+  },
   emailAndPassword: {
     enabled: true,
     sendResetPassword: async ({ user, url }) => {

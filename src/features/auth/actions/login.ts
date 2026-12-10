@@ -43,7 +43,12 @@ export async function login(
 
   try {
     await auth.api.signInEmail({
-      body: parsed.data,
+      body: {
+        ...parsed.data,
+        // Always issue a persistent session cookie so a dev-server restart
+        // (or a normal browser restart) does not sign the learner out.
+        rememberMe: true,
+      },
       headers: await headers(),
     });
   } catch {

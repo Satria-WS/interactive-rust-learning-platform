@@ -156,7 +156,7 @@ Dokumen ini adalah **checklist eksekusi**. Kerjakan dari atas ke bawah, jangan l
 
 **Selesai jika:** user bisa reset password, verifikasi email, dan login OAuth.
 
-> **Hasil:** Email memakai Resend jika `RESEND_API_KEY` diisi; tanpa key, link dicetak ke console server (mode development). Reset password + login dengan password baru, verifikasi email, dan tombol resend diverifikasi E2E. OAuth GitHub/Google butuh `GITHUB_CLIENT_ID/SECRET` atau `GOOGLE_CLIENT_ID/SECRET`; tombol hanya muncul jika provider aktif dan belum diuji tanpa kredensial.
+> **Hasil:** Email memakai Resend jika `RESEND_API_KEY` diisi; tanpa key, link dicetak ke console server (mode development). Reset password + login dengan password baru, verifikasi email, dan tombol resend diverifikasi E2E. OAuth GitHub/Google butuh `GITHUB_CLIENT_ID/SECRET` atau `GOOGLE_CLIENT_ID/SECRET`; tombol hanya muncul jika provider aktif dan belum diuji tanpa kredensial. Session login sekarang berlaku **30 hari** (`session.expiresIn` = 2.592.000 detik) dan action login memakai `rememberMe: true`; cookie `better-auth.session_token` terverifikasi `Max-Age=2592000`, dan session tetap valid setelah dev server direstart.
 
 ---
 
