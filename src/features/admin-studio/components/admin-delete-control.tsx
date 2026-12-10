@@ -1,0 +1,77 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Loader2, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { deleteCourse } from "@/features/admin-studio/actions/delete-course";
+import { deleteModule } from "@/features/admin-studio/actions/delete-module";
+import type { ActionResponse } from "@/types/action-response";
+
+type Kind = "course" | "module";
+
+export function AdminDeleteControl({
+  kind,
+  id,
+  name,
+}: {
+  kind: Kind;
+  id: string;
+  name: string;
+}) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [pending, startTransition] = useTransition();
+
+  function handleDelete() {
+    const formData = new FormData();
+    formData.set("id", id);
+    startTransition(async () => {
+      const action = kind === "course" ? deleteCourse : deleteModule;
+      const result: ActionResponse = await action(null, formData);
+      if (result.success) {
+        toast.success(result.message);
+        setOpen(false);
+        router.refresh();
+      } else {
+        toast.error(result.message);
+      }
+    });
+  }
+
+  return (
+    <>
+      <Button
+        type="button"
+        size="sm"
+        variant="ghost"
+        className="text-danger hover:bg-danger-soft"
+        onClick={() => setOpen(true)}
+      >
+        {pending ? (
+          <Loader2 className="animate-spin" aria-hidden="true" />
+        ) : (
+          <Trash2 aria-hidden="true" />
+        )}
+        Delete {kind}
+      </Button>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={`Delete ${kind} "${name}"?`}
+        description={
+          kind === "course"
+            ? "This deletes the course, every module, every lesson, and all learner progress, submissions, and quiz attempts attached to those lessons. This cannot be undone."
+            : "This deletes the module, every lesson inside it, and all learner progress and submissions for those lessons. This cannot be undone."
+        }
+        confirmLabel={`Delete ${kind}`}
+        destructive
+        pending={pending}
+        onConfirm={handleDelete}
+      />
+    </>
+  );
+}

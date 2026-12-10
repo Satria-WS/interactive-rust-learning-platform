@@ -9,5 +9,5 @@ export async function logout(): Promise<never> {
   await auth.api.signOut({
     headers: await headers(),
   });
-  redirect("/");
+  redirect("/login?signedOut=1");
 }

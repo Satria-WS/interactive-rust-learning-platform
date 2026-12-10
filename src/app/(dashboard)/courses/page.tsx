@@ -1,15 +1,25 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { Search } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DifficultyBadge } from "@/components/ui/difficulty-badge";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Input } from "@/components/ui/input";
+import { PageContainer } from "@/components/ui/page-container";
+import { PageHeader } from "@/components/ui/page-header";
 import { Progress } from "@/components/ui/progress";
+import { Select } from "@/components/ui/select";
 import { auth } from "@/lib/auth";
 import { getCatalog } from "@/features/curriculum/queries/get-catalog";
 
 export const instant = false;
+
+export const metadata = {
+  title: "Courses",
+};
 
 const difficulties = ["BEGINNER", "INTERMEDIATE", "ADVANCED"] as const;
 type Difficulty = (typeof difficulties)[number];
@@ -44,103 +54,133 @@ export default async function CoursesPage({
   });
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-8 px-6 py-10">
-      <header>
-        <h1 className="text-2xl font-bold">Course catalog</h1>
-        <p className="mt-2 text-sm text-zinc-600">
-          Search published Rust courses and filter by difficulty.
-        </p>
-      </header>
+    <PageContainer size="wide" className="space-y-8 py-10">
+      <PageHeader
+        title="Course catalog"
+        description="Search published Rust courses and filter by difficulty. Open a course to see its full lesson outline."
+        actions={
+          <Button asChild variant="outline">
+            <Link href="/paths">Browse learning paths</Link>
+          </Button>
+        }
+      />
 
       <form
         method="get"
-        className="flex flex-wrap items-end gap-3 rounded-xl border border-zinc-200 bg-white p-4"
+        className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-surface p-4"
       >
         <div className="min-w-56 flex-1">
-          <label
-            htmlFor="course-search"
-            className="mb-1 block text-sm font-medium"
-          >
+          <label htmlFor="course-search" className="mb-1.5 block text-sm font-medium">
             Search
           </label>
-          <input
-            id="course-search"
-            name="q"
-            defaultValue={query}
-            placeholder="Course or lesson title"
-            className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
-          />
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              id="course-search"
+              name="q"
+              defaultValue={query}
+              placeholder="Course or lesson title"
+              className="pl-9"
+            />
+          </div>
         </div>
         <div>
           <label
             htmlFor="course-difficulty"
-            className="mb-1 block text-sm font-medium"
+            className="mb-1.5 block text-sm font-medium"
           >
             Difficulty
           </label>
-          <select
+          <Select
             id="course-difficulty"
             name="difficulty"
             defaultValue={difficulty}
-            className="h-10 rounded-lg border border-zinc-300 bg-white px-3 text-sm"
+            className="w-48"
           >
             <option value="">All levels</option>
             <option value="BEGINNER">Beginner</option>
             <option value="INTERMEDIATE">Intermediate</option>
             <option value="ADVANCED">Advanced</option>
-          </select>
+          </Select>
         </div>
         <Button type="submit">Search</Button>
-        {(query || difficulty) && (
+        {query || difficulty ? (
           <Button asChild variant="outline">
             <Link href="/courses">Clear</Link>
           </Button>
-        )}
+        ) : null}
       </form>
 
-      <section className="space-y-4" aria-label="Courses">
+      <section className="grid gap-4 lg:grid-cols-2" aria-label="Courses">
         {courses.map((course) => (
           <Card key={course.id}>
-            <CardHeader className="gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div>
-                <CardTitle>{course.title}</CardTitle>
-                <p className="mt-2 text-sm text-zinc-600">
-                  {course.description}
-                </p>
-                <p className="mt-2 text-xs text-zinc-600">
-                  {course.lessonCount} lessons · {course.totalMinutes} min ·{" "}
-                  {course.completedLessons}/{course.lessonCount} complete
-                </p>
+            <CardHeader className="gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <CardTitle>
+                  <Link
+                    href={`/courses/${course.slug}`}
+                    className="underline-offset-4 hover:underline"
+                  >
+                    {course.title}
+                  </Link>
+                </CardTitle>
+                <DifficultyBadge difficulty={course.difficulty} />
               </div>
-              <Badge>{course.difficulty}</Badge>
+              <p className="text-sm text-muted-foreground">{course.description}</p>
+              <p className="text-xs text-muted-foreground">
+                {course.lessonCount} lessons · {course.totalMinutes} min ·{" "}
+                {course.completedLessons}/{course.lessonCount} complete
+              </p>
             </CardHeader>
             <CardContent className="space-y-4">
-              <Progress value={course.percentage} />
+              <Progress
+                value={course.percentage}
+                aria-label={`${course.title} progress`}
+              />
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="text-sm text-zinc-600">
+                <span className="text-sm text-muted-foreground">
                   {course.percentage}% complete
                 </span>
-                {course.nextLesson && (
-                  <Button asChild size="sm">
-                    <Link
-                      href={`/workspace/${course.nextLesson.slug}`}
-                    >
-                      {course.percentage === 100
-                        ? "Review course"
-                        : "Continue learning"}
-                    </Link>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button asChild size="sm" variant="outline">
+                    <Link href={`/courses/${course.slug}`}>View course</Link>
                   </Button>
-                )}
+                  {course.nextLesson ? (
+                    <Button asChild size="sm">
+                      <Link href={`/workspace/${course.nextLesson.slug}`}>
+                        {course.percentage === 100
+                          ? "Review course"
+                          : "Continue learning"}
+                      </Link>
+                    </Button>
+                  ) : null}
+                </div>
               </div>
             </CardContent>
           </Card>
         ))}
-        {courses.length === 0 && (
-          <p className="rounded-xl border border-dashed border-zinc-300 p-6 text-sm text-zinc-600">
-            No courses match your search.
-          </p>
-        )}
       </section>
-    </main>
+
+      {courses.length === 0 ? (
+        <EmptyState
+          title="No courses match your search"
+          description={
+            query || difficulty
+              ? "Try a different keyword or clear the difficulty filter."
+              : "No published courses are available yet."
+          }
+          action={
+            query || difficulty ? (
+              <Button asChild variant="outline">
+                <Link href="/courses">Clear filters</Link>
+              </Button>
+            ) : undefined
+          }
+        />
+      ) : null}
+    </PageContainer>
   );
 }

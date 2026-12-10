@@ -1,10 +1,20 @@
 import { db } from "@/lib/db";
 
-export async function getLessonBySlug(userId: string, slug: string) {
+type LessonLookupOptions = {
+  includeUnpublished?: boolean;
+};
+
+export async function getLessonBySlug(
+  userId: string,
+  slug: string,
+  options: LessonLookupOptions = {},
+) {
   const lesson = await db.lesson.findFirst({
     where: {
       slug,
-      module: { course: { isPublished: true } },
+      ...(options.includeUnpublished
+        ? {}
+        : { module: { course: { isPublished: true } } }),
     },
     select: {
       id: true,

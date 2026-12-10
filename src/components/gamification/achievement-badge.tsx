@@ -1,15 +1,16 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "@/lib/utils";
+
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 const achievementBadgeVariants = cva(
-  "flex items-center gap-3 rounded-lg border border-zinc-200 bg-white p-4 shadow-sm hover:shadow-md transition-shadow",
+  "flex items-center gap-3 rounded-lg border border-border bg-surface p-4 shadow-sm transition-shadow hover:shadow-md",
   {
     variants: {
       variant: {
-        default: "border-yellow-300",
-        special: "border-purple-300",
+        default: "border-brand/20",
+        special: "border-info/20",
       },
     },
     defaultVariants: {
@@ -44,16 +45,20 @@ export function AchievementBadge({
       role="img"
       {...props}
     >
-      <div className="text-2xl">{icon}</div>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-zinc-900">{title}</p>
-        <p className="mt-1 line-clamp-2 text-xs text-zinc-600">{description}</p>
+      <div className="text-2xl" aria-hidden="true">
+        {icon}
       </div>
-      {xp !== undefined && (
-        <Badge variant="outline" className="shrink-0 bg-zinc-50 text-zinc-600 border-zinc-200 px-2 py-1">
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-semibold text-foreground">{title}</p>
+        <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+          {description}
+        </p>
+      </div>
+      {xp !== undefined ? (
+        <Badge variant="outline" className="shrink-0 bg-surface-muted px-2 py-1">
           +{xp} XP
         </Badge>
-      )}
+      ) : null}
     </div>
   );
 }

@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import type { LessonNavigation as LessonNavigationData } from "@/features/curriculum/queries/get-lesson-navigation";
@@ -20,24 +23,38 @@ export default function LessonNavigation({
     >
       {previous ? (
         <Button asChild variant="outline" size="sm">
-          <Link href={`/workspace/${previous.slug}`} title={previous.title}>
-            ← Previous
+          <Link
+            href={`/workspace/${previous.slug}`}
+            title={previous.title}
+            aria-label={`Previous lesson: ${previous.title}`}
+            className="gap-1.5"
+          >
+            <ArrowLeft aria-hidden="true" />
+            <span className="hidden sm:inline">Previous</span>
           </Link>
         </Button>
       ) : (
-        <Button variant="outline" size="sm" disabled>
-          ← Previous
+        <Button variant="outline" size="sm" disabled aria-label="No previous lesson">
+          <ArrowLeft aria-hidden="true" />
+          <span className="hidden sm:inline">Previous</span>
         </Button>
       )}
       {next ? (
         <Button asChild variant="outline" size="sm">
-          <Link href={`/workspace/${next.slug}`} title={next.title}>
-            Next →
+          <Link
+            href={`/workspace/${next.slug}`}
+            title={next.title}
+            aria-label={`Next lesson: ${next.title}`}
+            className="gap-1.5"
+          >
+            <span className="hidden sm:inline">Next</span>
+            <ArrowRight aria-hidden="true" />
           </Link>
         </Button>
       ) : (
-        <Button variant="outline" size="sm" disabled>
-          Next →
+        <Button variant="outline" size="sm" disabled aria-label="No next lesson">
+          <span className="hidden sm:inline">Next</span>
+          <ArrowRight aria-hidden="true" />
         </Button>
       )}
     </nav>

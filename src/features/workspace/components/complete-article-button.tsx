@@ -1,9 +1,12 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useActionState } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { completeArticleLesson } from "@/features/workspace/actions/complete-article-lesson";
 
@@ -21,31 +24,38 @@ export default function CompleteArticleButton({
   );
 
   useEffect(() => {
-    if (state?.success) router.refresh();
+    if (state?.success) {
+      router.refresh();
+      toast.success(state.message);
+    } else if (state && !state.success) {
+      toast.error(state.message);
+    }
   }, [state, router]);
 
+  if (completed) {
+    return (
+      <Alert variant="success" title="Article completed">
+        This lesson is already complete. Use the navigation below to keep going.
+      </Alert>
+    );
+  }
+
   return (
-    <form action={action} className="flex flex-wrap items-center gap-3">
+    <form action={action} className="space-y-3">
       <input type="hidden" name="lessonSlug" value={lessonSlug} />
-      <Button type="submit" disabled={completed || pending}>
+      <Button type="submit" disabled={pending} aria-busy={pending}>
         {pending ? (
           <Loader2 className="animate-spin" aria-hidden="true" />
         ) : (
           <CheckCircle2 aria-hidden="true" />
         )}
-        {completed ? "Completed" : "Mark as complete"}
+        {pending ? "Marking complete…" : "Mark as complete"}
       </Button>
-      {state?.message && (
-        <p
-          role="status"
-          aria-live="polite"
-          className={
-            state.success ? "text-sm text-green-700" : "text-sm text-red-600"
-          }
-        >
+      {state?.message && !state.success ? (
+        <p role="alert" className="text-sm text-danger">
           {state.message}
         </p>
-      )}
+      ) : null}
     </form>
   );
 }

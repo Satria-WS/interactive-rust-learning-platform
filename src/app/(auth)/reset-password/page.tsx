@@ -2,6 +2,10 @@ import { ResetPasswordForm } from "@/features/auth/components/reset-password-for
 
 export const instant = false;
 
+export const metadata = {
+  title: "Choose a new password",
+};
+
 export default async function ResetPasswordPage({
   searchParams,
 }: {
@@ -12,8 +16,8 @@ export default async function ResetPasswordPage({
 
   return (
     <>
-      <h1 className="mb-2 text-3xl font-black">Choose a new password</h1>
-      <p className="mb-6 text-sm text-zinc-600">
+      <h1 className="text-2xl font-black tracking-tight text-foreground">Choose a new password</h1>
+      <p className="mb-6 mt-2 text-sm text-muted-foreground">
         {value
           ? "Enter and confirm your new password."
           : "This reset link is missing a token. Request a new link."}

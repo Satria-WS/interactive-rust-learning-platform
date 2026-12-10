@@ -1,13 +1,16 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/components/ui/password-input";
 import { changePassword } from "@/features/profile/actions/change-password";
 import { deleteAccount } from "@/features/profile/actions/delete-account";
 import { revokeOtherSessions } from "@/features/profile/actions/revoke-sessions";
@@ -50,6 +53,8 @@ export default function SettingsForms({
   emailVerified: boolean;
 }) {
   const router = useRouter();
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const deleteFormRef = useRef<HTMLFormElement>(null);
   const [profileState, profileAction, profilePending] = useActionState(
     updateProfile,
     null,
@@ -75,9 +80,33 @@ export default function SettingsForms({
     if (profileState?.success) router.refresh();
   }, [profileState, router]);
 
+  useEffect(() => {
+    if (!profileState?.message) return;
+    if (profileState.success) toast.success(profileState.message);
+    else toast.error(profileState.message);
+  }, [profileState]);
+
+  useEffect(() => {
+    if (!passwordState?.message) return;
+    if (passwordState.success) toast.success(passwordState.message);
+    else toast.error(passwordState.message);
+  }, [passwordState]);
+
+  useEffect(() => {
+    if (!verifyState?.message) return;
+    if (verifyState.success) toast.success(verifyState.message);
+    else toast.error(verifyState.message);
+  }, [verifyState]);
+
+  useEffect(() => {
+    if (!sessionState?.message) return;
+    if (sessionState.success) toast.success(sessionState.message);
+    else toast.error(sessionState.message);
+  }, [sessionState]);
+
   return (
     <div className="space-y-6">
-      <Card>
+      <Card id="profile" className="scroll-mt-24">
         <CardHeader>
           <CardTitle>Profile</CardTitle>
         </CardHeader>
@@ -110,7 +139,7 @@ export default function SettingsForms({
         </CardContent>
       </Card>
 
-      <Card>
+      <Card id="security" className="scroll-mt-24">
         <CardHeader>
           <CardTitle>Email verification</CardTitle>
         </CardHeader>
@@ -132,7 +161,7 @@ export default function SettingsForms({
         </CardContent>
       </Card>
 
-      <Card>
+      <Card id="password" className="scroll-mt-24">
         <CardHeader>
           <CardTitle>Change password</CardTitle>
         </CardHeader>
@@ -140,10 +169,10 @@ export default function SettingsForms({
           <form action={passwordAction} className="space-y-4">
             <div>
               <Label htmlFor="current-password">Current password</Label>
-              <Input
+              <PasswordInput
                 id="current-password"
                 name="currentPassword"
-                type="password"
+                autoComplete="current-password"
                 required
               />
               <FieldError
@@ -154,10 +183,10 @@ export default function SettingsForms({
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <Label htmlFor="new-password">New password</Label>
-                <Input
+                <PasswordInput
                   id="new-password"
                   name="newPassword"
-                  type="password"
+                  autoComplete="new-password"
                   required
                 />
                 <FieldError
@@ -167,10 +196,10 @@ export default function SettingsForms({
               </div>
               <div>
                 <Label htmlFor="confirm-password">Confirm new password</Label>
-                <Input
+                <PasswordInput
                   id="confirm-password"
                   name="confirmPassword"
-                  type="password"
+                  autoComplete="new-password"
                   required
                 />
                 <FieldError
@@ -189,7 +218,7 @@ export default function SettingsForms({
         </CardContent>
       </Card>
 
-      <Card>
+      <Card id="sessions" className="scroll-mt-24">
         <CardHeader>
           <CardTitle>Sessions</CardTitle>
         </CardHeader>
@@ -206,39 +235,32 @@ export default function SettingsForms({
         </CardContent>
       </Card>
 
-      <Card className="border-red-200">
+      <Card id="danger" className="scroll-mt-24 border-danger/30">
         <CardHeader>
-          <CardTitle className="text-red-700">Delete account</CardTitle>
+          <CardTitle className="text-danger">Delete account</CardTitle>
         </CardHeader>
         <CardContent>
-          <form
-            action={deleteAction}
-            className="space-y-4"
-            onSubmit={(event) => {
-              if (
-                !window.confirm(
-                  "Delete your account permanently? This cannot be undone.",
-                )
-              ) {
-                event.preventDefault();
-              }
-            }}
-          >
-            <p className="text-sm text-zinc-600">
+          <form ref={deleteFormRef} action={deleteAction} className="space-y-4">
+            <p className="text-sm text-muted-foreground">
               This permanently deletes your account, progress, and submissions.
             </p>
             <div>
               <Label htmlFor="delete-password">Confirm with your password</Label>
-              <Input
+              <PasswordInput
                 id="delete-password"
                 name="password"
-                type="password"
+                autoComplete="current-password"
                 required
               />
               <FieldError errors={deleteState?.errors} name="password" />
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <Button type="submit" variant="destructive" disabled={deletePending}>
+              <Button
+                type="button"
+                variant="destructive"
+                disabled={deletePending}
+                onClick={() => setDeleteOpen(true)}
+              >
                 {deletePending ? "Deleting…" : "Delete account"}
               </Button>
               <StatusMessage state={deleteState} />
@@ -246,6 +268,27 @@ export default function SettingsForms({
           </form>
         </CardContent>
       </Card>
+
+      <ConfirmDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        title="Delete your account?"
+        description="This permanently deletes your account, learning progress, submissions, and quiz attempts. This cannot be undone."
+        confirmLabel="Delete account"
+        destructive
+        pending={deletePending}
+        onConfirm={() => {
+          const passwordInput =
+            deleteFormRef.current?.querySelector<HTMLInputElement>(
+              'input[name="password"]',
+            );
+          if (!passwordInput?.value) {
+            toast.error("Enter your password before deleting your account.");
+            return;
+          }
+          deleteFormRef.current?.requestSubmit();
+        }}
+      />
     </div>
   );
 }

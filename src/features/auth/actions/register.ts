@@ -28,7 +28,10 @@ export async function register(
 
   try {
     await auth.api.signUpEmail({
-      body: parsed.data,
+      body: {
+        ...parsed.data,
+        callbackURL: "/settings?verified=1",
+      },
       headers: await headers(),
     });
   } catch {

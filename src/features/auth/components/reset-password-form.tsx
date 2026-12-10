@@ -3,64 +3,82 @@
 import Link from "next/link";
 import { useActionState } from "react";
 
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form-field";
+import { PasswordInput } from "@/components/ui/password-input";
 import { resetPasswordAction } from "@/features/auth/actions/reset-password";
 
 export function ResetPasswordForm({ token }: { token: string }) {
   const [state, action, pending] = useActionState(resetPasswordAction, null);
 
+  if (!token) {
+    return (
+      <div className="space-y-4">
+        <Alert variant="danger" title="This reset link is incomplete">
+          The link is missing its reset token. Request a new link to continue.
+        </Alert>
+        <Button asChild className="w-full">
+          <Link href="/forgot-password">Request a new link</Link>
+        </Button>
+        <p className="text-center text-sm text-muted-foreground">
+          <Link className="font-semibold text-brand underline-offset-4 hover:underline" href="/login">
+            Back to sign in
+          </Link>
+        </p>
+      </div>
+    );
+  }
+
   return (
-    <form action={action} className="space-y-5">
+    <form action={action} className="space-y-4">
       <input type="hidden" name="token" value={token} />
-      <div>
-        <label htmlFor="newPassword" className="mb-2 block text-sm font-medium">
-          New password
-        </label>
-        <input
-          id="newPassword"
-          name="newPassword"
-          type="password"
-          required
-          className="w-full rounded-lg border border-zinc-300 px-3 py-2"
-        />
-        {state?.errors?.newPassword && (
-          <p className="mt-1 text-sm text-red-600">
-            {state.errors.newPassword[0]}
-          </p>
+
+      <FormField
+        id="reset-password"
+        label="New password"
+        required
+        hint="At least 8 characters, with a letter and a number."
+        error={state?.errors?.newPassword?.[0]}
+      >
+        {(field) => (
+          <PasswordInput
+            {...field}
+            name="newPassword"
+            autoComplete="new-password"
+            required
+          />
         )}
-      </div>
-      <div>
-        <label
-          htmlFor="confirmPassword"
-          className="mb-2 block text-sm font-medium"
-        >
-          Confirm new password
-        </label>
-        <input
-          id="confirmPassword"
-          name="confirmPassword"
-          type="password"
-          required
-          className="w-full rounded-lg border border-zinc-300 px-3 py-2"
-        />
-        {state?.errors?.confirmPassword && (
-          <p className="mt-1 text-sm text-red-600">
-            {state.errors.confirmPassword[0]}
-          </p>
+      </FormField>
+
+      <FormField
+        id="reset-confirm-password"
+        label="Confirm new password"
+        required
+        error={state?.errors?.confirmPassword?.[0]}
+      >
+        {(field) => (
+          <PasswordInput
+            {...field}
+            name="confirmPassword"
+            autoComplete="new-password"
+            required
+          />
         )}
-      </div>
-      {state?.message && !state.success && (
-        <p role="status" className="text-sm text-red-600">
+      </FormField>
+
+      {state?.message && !state.success ? (
+        <p role="alert" className="text-sm text-danger">
           {state.message}
         </p>
-      )}
-      <button
-        disabled={pending || !token}
-        className="w-full rounded-lg bg-orange-600 px-4 py-2.5 font-semibold text-white disabled:opacity-60"
-      >
-        {pending ? "Resetting..." : "Reset password"}
-      </button>
-      <p className="text-center text-sm text-zinc-600">
-        <Link className="font-semibold text-orange-700" href="/forgot-password">
+      ) : null}
+
+      <Button type="submit" className="w-full" disabled={pending} aria-busy={pending}>
+        {pending ? "Resetting…" : "Reset password"}
+      </Button>
+
+      <p className="text-center text-sm text-muted-foreground">
+        <Link className="font-semibold text-brand underline-offset-4 hover:underline" href="/forgot-password">
           Request a new link
         </Link>
       </p>

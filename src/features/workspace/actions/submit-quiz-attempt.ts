@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { revalidateLearnerSurfaces } from "@/lib/revalidate";
 import { getNextStreak } from "@/lib/streak";
 import {
   awardAchievements,
@@ -217,6 +218,7 @@ export async function submitQuizAttempt(
 
   revalidatePath("/learn");
   revalidatePath(`/workspace/${parsed.data.lessonSlug}`);
+  revalidateLearnerSurfaces(parsed.data.lessonSlug);
 
   const badgeMessage = describeAwards(progress.awardedBadges);
 

@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { revalidateLearnerSurfaces } from "@/lib/revalidate";
 import { updateModuleSchema } from "@/features/admin-studio/schemas/admin-curriculum-schema";
 import type { ActionResponse } from "@/types/action-response";
 
@@ -44,5 +45,6 @@ export async function updateModule(
   await db.module.update({ where: { id }, data });
   revalidatePath("/admin/courses");
   revalidatePath("/learn");
+  revalidateLearnerSurfaces();
   return { success: true, message: "Module updated." };
 }

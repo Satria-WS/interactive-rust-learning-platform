@@ -25,6 +25,8 @@ export async function getCoursesWithProgress(userId: string) {
               slug: true,
               title: true,
               lessonType: true,
+              xpReward: true,
+              estimatedMinutes: true,
               orderIndex: true,
               lessonProgress: {
                 where: { userId },

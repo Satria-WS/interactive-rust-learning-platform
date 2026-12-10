@@ -1,21 +1,22 @@
-"use client";
-
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
+
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-orange-600 text-white hover:bg-orange-700",
-        destructive: "bg-red-600 text-white hover:bg-red-700",
-        outline: "border border-zinc-300 bg-transparent hover:bg-zinc-50 text-zinc-950",
-        secondary: "bg-zinc-100 text-zinc-950 hover:bg-zinc-200",
-        ghost: "bg-transparent hover:bg-zinc-100 text-zinc-950",
-        link: "text-orange-600 underline-offset-4 hover:underline",
+        default:
+          "bg-brand text-brand-foreground hover:bg-brand-hover active:bg-brand-hover",
+        destructive: "bg-danger text-white hover:bg-danger/90",
+        outline:
+          "border border-border bg-surface text-foreground hover:bg-surface-muted",
+        secondary: "bg-surface-muted text-foreground hover:bg-border/70",
+        ghost: "bg-transparent text-foreground hover:bg-surface-muted",
+        link: "h-auto p-0 text-brand underline-offset-4 hover:text-brand-hover hover:underline",
       },
       size: {
         default: "h-9 px-4 py-2",

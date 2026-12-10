@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Temporary local browser profiles and screenshots created during UI QA.
+    ".tmp-*/**",
   ]),
 ]);
 

@@ -1,12 +1,22 @@
 import { db } from "@/lib/db";
 import type { QuizQuestionView } from "@/features/workspace/types/workspace.types";
 
-export async function getQuizByLessonSlug(userId: string, slug: string) {
+type QuizLookupOptions = {
+  includeUnpublished?: boolean;
+};
+
+export async function getQuizByLessonSlug(
+  userId: string,
+  slug: string,
+  options: QuizLookupOptions = {},
+) {
   const lesson = await db.lesson.findFirst({
     where: {
       slug,
       lessonType: "QUIZ",
-      module: { course: { isPublished: true } },
+      ...(options.includeUnpublished
+        ? {}
+        : { module: { course: { isPublished: true } } }),
     },
     select: {
       id: true,
@@ -35,6 +45,11 @@ export async function getQuizByLessonSlug(userId: string, slug: string) {
           optionsJson: true,
           explanation: true,
         },
+      },
+      quizAttempts: {
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        select: { score: true, total: true, passed: true, createdAt: true },
       },
     },
   });
@@ -65,6 +80,7 @@ export async function getQuizByLessonSlug(userId: string, slug: string) {
     quizPassingScore: lesson.quizPassingScore,
     status: lesson.lessonProgress[0]?.status ?? null,
     attemptsCount: lesson.lessonProgress[0]?.attemptsCount ?? 0,
+    lastAttempt: lesson.quizAttempts[0] ?? null,
     questions,
   };
 }

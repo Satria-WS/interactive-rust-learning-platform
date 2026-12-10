@@ -1,4 +1,5 @@
 import * as React from "react";
+
 import { cn } from "@/lib/utils";
 
 const Separator = React.forwardRef<
@@ -8,10 +9,7 @@ const Separator = React.forwardRef<
   <div
     ref={ref}
     role="presentation"
-    className={cn(
-      "mx-6 my-6 h-px bg-zinc-200",
-      className,
-    )}
+    className={cn("mx-6 my-6 h-px bg-border", className)}
     {...props}
   />
 ));

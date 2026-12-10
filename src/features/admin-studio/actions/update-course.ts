@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { revalidateLearnerSurfaces } from "@/lib/revalidate";
 import { updateCourseSchema } from "@/features/admin-studio/schemas/admin-curriculum-schema";
 import type { ActionResponse } from "@/types/action-response";
 
@@ -47,5 +48,6 @@ export async function updateCourse(
   await db.course.update({ where: { id }, data });
   revalidatePath("/admin/courses");
   revalidatePath("/learn");
+  revalidateLearnerSurfaces();
   return { success: true, message: "Course updated." };
 }

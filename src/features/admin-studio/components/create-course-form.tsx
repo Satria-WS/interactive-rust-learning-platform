@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,19 +19,26 @@ export default function CreateCourseForm({
   const formRef = useRef<HTMLFormElement>(null);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
+  const [errors, setErrors] = useState<string[]>([]);
 
   async function handleSubmit(formData: FormData) {
     setPending(true);
+    setErrors([]);
     try {
       const result = await createCourse(null, formData);
       setMessage(result.message);
       if (result.success) {
         formRef.current?.reset();
+        toast.success(result.message);
         router.refresh();
+      } else {
+        setErrors(Object.values(result.errors ?? {}).flat());
+        toast.error(result.message);
       }
     } catch (error) {
       console.error("Could not create course.", error);
       setMessage("Could not create the course. Check its slug and try again.");
+      toast.error("Could not create the course.");
     } finally {
       setPending(false);
     }
@@ -77,14 +85,24 @@ export default function CreateCourseForm({
             <select
               id="course-published"
               name="isPublished"
-              defaultValue="true"
+              defaultValue="false"
               className="h-9 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950"
             >
-              <option value="true">Published</option>
               <option value="false">Draft</option>
+              <option value="true">Published</option>
             </select>
+            <p className="mt-1 text-xs text-zinc-500">
+              New courses start as drafts. Publish when the outline is ready.
+            </p>
           </div>
           <input type="hidden" name="orderIndex" value={orderIndex} />
+          {errors.length > 0 ? (
+            <ul className="list-disc space-y-1 rounded-lg bg-danger-soft p-3 pl-7 text-sm text-danger sm:col-span-2" role="alert">
+              {errors.map((error) => (
+                <li key={error}>{error}</li>
+              ))}
+            </ul>
+          ) : null}
           <div className="flex items-center gap-3 sm:col-span-2">
             <Button type="submit" disabled={pending}>
               {pending ? "Creating…" : "Create course"}

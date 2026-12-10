@@ -5,40 +5,92 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { saveDraftCode } from "@/features/workspace/actions/save-draft-code";
 import { resetLessonCode } from "@/features/workspace/actions/reset-lesson-code";
 
-type SaveStatus = "idle" | "saving" | "saved" | "error";
+export type SaveStatus = "idle" | "saving" | "saved" | "error";
 
-export function useAutoSaveCode(value: string, lessonSlug: string) {
+export function useAutoSaveCode(
+  value: string,
+  lessonSlug: string,
+  options: { enabled?: boolean } = {},
+) {
+  const enabled = options.enabled ?? true;
   const [status, setStatus] = useState<SaveStatus>("idle");
+  const [savedAt, setSavedAt] = useState<Date | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latestRequest = useRef(0);
+  const valueRef = useRef(value);
+  const lastSavedValue = useRef(value);
   const initialValue = useRef(value);
   const initialLessonSlug = useRef(lessonSlug);
 
-  const save = useCallback(async () => {
-    const formData = new FormData();
-    formData.set("lessonSlug", lessonSlug);
-    formData.set("code", value);
-    setStatus("saving");
-    const result = await saveDraftCode(null, formData);
-    setStatus(result.success ? "saved" : "error");
-    return result;
-  }, [lessonSlug, value]);
+  useEffect(() => {
+    valueRef.current = value;
+  }, [value]);
+
+  const save = useCallback(
+    async (nextValue = valueRef.current) => {
+      if (!enabled) return null;
+      const requestId = ++latestRequest.current;
+      const formData = new FormData();
+      formData.set("lessonSlug", lessonSlug);
+      formData.set("code", nextValue);
+      setStatus("saving");
+      try {
+        const result = await saveDraftCode(null, formData);
+        if (requestId === latestRequest.current) {
+          setStatus(result.success ? "saved" : "error");
+          if (result.success) {
+            lastSavedValue.current = nextValue;
+            setSavedAt(new Date());
+          }
+        }
+        return result;
+      } catch (error) {
+        if (requestId === latestRequest.current) {
+          setStatus("error");
+        }
+        throw error;
+      }
+    },
+    [enabled, lessonSlug],
+  );
+
+  const flush = useCallback(async () => {
+    if (timer.current) {
+      clearTimeout(timer.current);
+      timer.current = null;
+    }
+    if (!enabled) return;
+    if (valueRef.current === lastSavedValue.current) return;
+    await save(valueRef.current);
+  }, [enabled, save]);
 
   const reset = useCallback(async () => {
-    if (timer.current) clearTimeout(timer.current);
+    if (!enabled) {
+      return { success: false, message: "Draft changes are disabled in preview." };
+    }
+    if (timer.current) {
+      clearTimeout(timer.current);
+      timer.current = null;
+    }
+    setStatus("saving");
     const formData = new FormData();
     formData.set("lessonSlug", lessonSlug);
-    setStatus("saving");
     try {
       const result = await resetLessonCode(null, formData);
       setStatus(result.success ? "saved" : "error");
+      if (result.success) {
+        lastSavedValue.current = valueRef.current;
+        setSavedAt(new Date());
+      }
       return result;
     } catch (error) {
       setStatus("error");
       throw error;
     }
-  }, [lessonSlug]);
+  }, [enabled, lessonSlug]);
 
   useEffect(() => {
+    if (!enabled) return;
     if (
       value === initialValue.current &&
       lessonSlug === initialLessonSlug.current
@@ -52,10 +104,11 @@ export function useAutoSaveCode(value: string, lessonSlug: string) {
         setStatus("error");
       });
     }, 500);
+
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [value, lessonSlug, save]);
+  }, [enabled, value, lessonSlug, save]);
 
-  return { status, reset };
+  return { status, savedAt, reset, flush };
 }

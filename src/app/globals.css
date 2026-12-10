@@ -1,21 +1,99 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  --background: #fafafa;
+  --foreground: #18181b;
+
+  --surface: #ffffff;
+  --surface-muted: #f4f4f5;
+  --border: #e4e4e7;
+  --muted-foreground: #52525b;
+
+  --brand: #c2410c;
+  --brand-hover: #9a3412;
+  --brand-foreground: #ffffff;
+  --brand-soft: #fff7ed;
+
+  --success: #15803d;
+  --success-soft: #f0fdf4;
+  --warning: #b45309;
+  --warning-soft: #fffbeb;
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
+  --info: #1d4ed8;
+  --info-soft: #eff6ff;
+
+  --ring: #c2410c;
+  --radius: 0.75rem;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-ring: var(--ring);
+
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 0.25rem);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes dialog-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dialog-content-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes dialog-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes dialog-content-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.98);
   }
 }
 
@@ -28,8 +106,8 @@ body {
 /* Markdown lesson content */
 .markdown-content {
   font-size: 0.875rem;
-  line-height: 1.65;
-  color: #18181b;
+  line-height: 1.7;
+  color: var(--foreground);
   overflow-wrap: anywhere;
 }
 
@@ -43,7 +121,7 @@ body {
 .markdown-content h4 {
   font-weight: 700;
   line-height: 1.25;
-  color: #09090b;
+  color: var(--foreground);
 }
 
 .markdown-content h1 {
@@ -93,40 +171,40 @@ body {
 }
 
 .markdown-content a {
-  color: #c2410c;
+  color: var(--brand);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .markdown-content a:hover {
-  color: #9a3412;
+  color: var(--brand-hover);
 }
 
 .markdown-content strong {
   font-weight: 700;
-  color: #09090b;
+  color: var(--foreground);
 }
 
 .markdown-content blockquote {
-  border-left: 3px solid #d4d4d8;
+  border-left: 3px solid var(--border);
   padding-left: 0.75rem;
-  color: #52525b;
+  color: var(--muted-foreground);
 }
 
 .markdown-content hr {
   border: 0;
-  border-top: 1px solid #e4e4e7;
+  border-top: 1px solid var(--border);
   margin: 1.25rem 0;
 }
 
 .markdown-content :not(pre) > code {
-  border: 1px solid #e4e4e7;
+  border: 1px solid var(--border);
   border-radius: 0.25rem;
-  background: #f4f4f5;
+  background: var(--surface-muted);
   padding: 0.1rem 0.3rem;
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 0.8125rem;
-  color: #18181b;
+  color: var(--foreground);
 }
 
 .markdown-content pre {
@@ -152,16 +230,24 @@ body {
   font-size: 0.8125rem;
 }
 
+.markdown-content .table-scroll {
+  overflow-x: auto;
+}
+
+.markdown-content .table-scroll table {
+  min-width: 36rem;
+}
+
 .markdown-content th,
 .markdown-content td {
-  border: 1px solid #e4e4e7;
+  border: 1px solid var(--border);
   padding: 0.4rem 0.55rem;
   text-align: left;
   vertical-align: top;
 }
 
 .markdown-content th {
-  background: #fafafa;
+  background: var(--surface-muted);
   font-weight: 600;
 }
 
@@ -173,4 +259,15 @@ body {
 .markdown-content input[type="checkbox"] {
   margin-right: 0.4rem;
   vertical-align: middle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

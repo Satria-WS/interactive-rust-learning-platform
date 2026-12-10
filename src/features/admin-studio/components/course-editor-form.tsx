@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,16 +25,25 @@ export default function CourseEditorForm({
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
+  const [errors, setErrors] = useState<string[]>([]);
 
   async function handleSubmit(formData: FormData) {
     setPending(true);
+    setErrors([]);
     try {
       const result = await updateCourse(null, formData);
       setMessage(result.message);
-      if (result.success) router.refresh();
+      if (result.success) {
+        toast.success(result.message);
+        router.refresh();
+      } else {
+        setErrors(Object.values(result.errors ?? {}).flat());
+        toast.error(result.message);
+      }
     } catch (error) {
       console.error("Could not update course.", error);
       setMessage("Could not update the course. Check its slug and try again.");
+      toast.error("Could not update the course.");
     } finally {
       setPending(false);
     }
@@ -111,6 +121,13 @@ export default function CourseEditorForm({
         </select>
       </div>
       <div className="flex items-center gap-3 sm:col-span-2">
+        {errors.length > 0 ? (
+          <ul className="list-disc space-y-1 rounded-lg bg-danger-soft p-3 pl-7 text-sm text-danger" role="alert">
+            {errors.map((error) => (
+              <li key={error}>{error}</li>
+            ))}
+          </ul>
+        ) : null}
         <Button type="submit" size="sm" variant="outline" disabled={pending}>
           {pending ? "Saving…" : "Update course"}
         </Button>

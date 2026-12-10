@@ -82,6 +82,13 @@ export type QuizQuestionResult = {
   explanation: string | null;
 };
 
+export type QuizAttemptSummary = {
+  score: number;
+  total: number;
+  passed: boolean;
+  createdAt: Date;
+};
+
 export type QuizSubmissionResult = {
   score: number;
   total: number;

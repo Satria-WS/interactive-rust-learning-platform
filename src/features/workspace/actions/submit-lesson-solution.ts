@@ -7,6 +7,7 @@ import type { Prisma } from "@prisma/client";
 
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { revalidateLearnerSurfaces } from "@/lib/revalidate";
 import { executeRustCode } from "@/lib/rust-runner";
 import {
   awardAchievements,
@@ -172,6 +173,7 @@ export async function submitLessonSolution(
 
   revalidatePath("/learn");
   revalidatePath(`/workspace/${parsed.data.lessonSlug}`);
+  revalidateLearnerSurfaces(parsed.data.lessonSlug);
 
   const badgeMessage = describeAwards(progress.awardedBadges);
 

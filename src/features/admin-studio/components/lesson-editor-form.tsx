@@ -2,11 +2,15 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { deleteLesson } from "@/features/admin-studio/actions/delete-lesson";
 import { upsertLesson } from "@/features/admin-studio/actions/upsert-lesson";
 
@@ -37,27 +41,38 @@ export default function LessonEditorForm({
   const router = useRouter();
   const [pending, setPending] = useState<"save" | "delete" | null>(null);
   const [message, setMessage] = useState("");
+  const [errors, setErrors] = useState<Record<string, string[]>>({});
+  const [lessonType, setLessonType] = useState(lesson.lessonType);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const formId = lesson.id ?? `new-${lesson.moduleId}`;
+  const isCoding = lessonType === "CODING";
+  const isQuiz = lessonType === "QUIZ";
 
   async function handleSubmit(formData: FormData) {
     setPending("save");
+    setErrors({});
     try {
       const result = await upsertLesson(null, formData);
       setMessage(result.message);
       if (result.success) {
+        toast.success(result.message);
         onSaved?.();
         router.refresh();
+      } else {
+        setErrors(result.errors ?? {});
+        toast.error(result.message);
       }
     } catch (error) {
       console.error("Could not save lesson.", error);
       setMessage("Could not save the lesson. Check the fields and try again.");
+      toast.error("Could not save the lesson.");
     } finally {
       setPending(null);
     }
   }
 
   async function handleDelete() {
-    if (!lesson.id || !window.confirm(`Delete "${lesson.title}"?`)) return;
+    if (!lesson.id) return;
 
     setPending("delete");
     const formData = new FormData();
@@ -66,14 +81,19 @@ export default function LessonEditorForm({
       const result = await deleteLesson(null, formData);
       setMessage(result.message);
       if (result.success) {
+        toast.success(result.message);
         onSaved?.();
         router.refresh();
+      } else {
+        toast.error(result.message);
       }
     } catch (error) {
       console.error("Could not delete lesson.", error);
       setMessage("Could not delete the lesson. Please try again.");
+      toast.error("Could not delete the lesson.");
     } finally {
       setPending(null);
+      setDeleteOpen(false);
     }
   }
 
@@ -108,16 +128,16 @@ export default function LessonEditorForm({
             </div>
             <div>
               <Label htmlFor={`${formId}-type`}>Lesson type</Label>
-              <select
+              <Select
                 id={`${formId}-type`}
                 name="lessonType"
-                defaultValue={lesson.lessonType}
-                className="h-9 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950"
+                value={lessonType}
+                onChange={(event) => setLessonType(event.target.value)}
               >
                 <option value="CODING">Coding</option>
                 <option value="QUIZ">Quiz</option>
                 <option value="ARTICLE">Article</option>
-              </select>
+              </Select>
             </div>
             <div>
               <Label htmlFor={`${formId}-order`}>Order</Label>
@@ -134,51 +154,60 @@ export default function LessonEditorForm({
 
           <div>
             <Label htmlFor={`${formId}-content`}>Instructions (Markdown)</Label>
-            <textarea
+            <Textarea
               id={`${formId}-content`}
               name="contentMarkdown"
               rows={5}
               required
               defaultValue={lesson.contentMarkdown}
-              className="w-full rounded-lg border border-zinc-300 p-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950"
             />
           </div>
 
-          <div>
-            <Label htmlFor={`${formId}-starter`}>Starter code</Label>
-            <textarea
-              id={`${formId}-starter`}
-              name="starterCode"
-              rows={5}
-              required
-              defaultValue={lesson.starterCode}
-              className="w-full rounded-lg border border-zinc-300 p-3 font-mono text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950"
-            />
-          </div>
+          {isCoding ? (
+            <>
+              <div>
+                <Label htmlFor={`${formId}-starter`}>Starter code</Label>
+                <Textarea
+                  id={`${formId}-starter`}
+                  name="starterCode"
+                  rows={5}
+                  required
+                  defaultValue={lesson.starterCode}
+                  className="font-mono text-sm"
+                />
+              </div>
 
-          <div>
-            <Label htmlFor={`${formId}-solution`}>Solution code (private)</Label>
-            <textarea
-              id={`${formId}-solution`}
-              name="solutionCode"
-              rows={5}
-              required
-              defaultValue={lesson.solutionCode}
-              className="w-full rounded-lg border border-zinc-300 p-3 font-mono text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950"
-            />
-          </div>
+              <div>
+                <Label htmlFor={`${formId}-solution`}>Solution code (private)</Label>
+                <Textarea
+                  id={`${formId}-solution`}
+                  name="solutionCode"
+                  rows={5}
+                  required
+                  defaultValue={lesson.solutionCode}
+                  className="font-mono text-sm"
+                />
+              </div>
 
-          <div>
-            <Label htmlFor={`${formId}-harness`}>Test harness (private)</Label>
-            <textarea
-              id={`${formId}-harness`}
-              name="testHarnessCode"
-              rows={5}
-              required
-              defaultValue={lesson.testHarnessCode}
-              className="w-full rounded-lg border border-zinc-300 p-3 font-mono text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950"
-            />
-          </div>
+              <div>
+                <Label htmlFor={`${formId}-harness`}>Test harness (private)</Label>
+                <Textarea
+                  id={`${formId}-harness`}
+                  name="testHarnessCode"
+                  rows={5}
+                  required
+                  defaultValue={lesson.testHarnessCode}
+                  className="font-mono text-sm"
+                />
+              </div>
+            </>
+          ) : (
+            <>
+              <input type="hidden" name="starterCode" value={lesson.starterCode} />
+              <input type="hidden" name="solutionCode" value={lesson.solutionCode} />
+              <input type="hidden" name="testHarnessCode" value={lesson.testHarnessCode} />
+            </>
+          )}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -212,19 +241,35 @@ export default function LessonEditorForm({
                 defaultValue={lesson.estimatedMinutes}
               />
             </div>
-            <div>
-              <Label htmlFor={`${formId}-passing`}>Quiz passing score (%)</Label>
-              <Input
-                id={`${formId}-passing`}
+            {isQuiz ? (
+              <div>
+                <Label htmlFor={`${formId}-passing`}>Quiz passing score (%)</Label>
+                <Input
+                  id={`${formId}-passing`}
+                  name="quizPassingScore"
+                  type="number"
+                  min={1}
+                  max={100}
+                  required
+                  defaultValue={lesson.quizPassingScore}
+                />
+              </div>
+            ) : (
+              <input
+                type="hidden"
                 name="quizPassingScore"
-                type="number"
-                min={1}
-                max={100}
-                required
-                defaultValue={lesson.quizPassingScore}
+                value={lesson.quizPassingScore}
               />
-            </div>
+            )}
           </div>
+
+          {Object.values(errors).flat().length > 0 ? (
+            <ul className="list-disc space-y-1 rounded-lg bg-danger-soft p-3 pl-7 text-sm text-danger" role="alert">
+              {Object.values(errors).flat().map((error) => (
+                <li key={error}>{error}</li>
+              ))}
+            </ul>
+          ) : null}
 
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" disabled={pending !== null}>
@@ -235,17 +280,29 @@ export default function LessonEditorForm({
                 type="button"
                 variant="destructive"
                 disabled={pending !== null}
-                onClick={handleDelete}
+                onClick={() => setDeleteOpen(true)}
               >
                 {pending === "delete" ? "Deleting…" : "Delete lesson"}
               </Button>
             )}
-            <p role="status" className="text-sm text-zinc-600" aria-live="polite">
+            <p role="status" className="text-sm text-muted-foreground" aria-live="polite">
               {message}
             </p>
           </div>
         </form>
       </CardContent>
+      <ConfirmDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        title={`Delete lesson "${lesson.title}"?`}
+        description="This also deletes learner progress, submissions, and quiz attempts for this lesson. This cannot be undone."
+        confirmLabel="Delete lesson"
+        destructive
+        pending={pending === "delete"}
+        onConfirm={() => {
+          void handleDelete();
+        }}
+      />
     </Card>
   );
 }

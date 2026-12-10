@@ -3,6 +3,10 @@
 import Link from "next/link";
 import { useActionState } from "react";
 
+import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form-field";
+import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { login } from "@/features/auth/actions/login";
 import OAuthButtons from "@/features/auth/components/oauth-buttons";
 import type { OAuthProvider } from "@/features/auth/providers";
@@ -18,65 +22,72 @@ export function LoginForm({
 
   return (
     <div className="space-y-5">
-      <form action={action} className="space-y-5">
+      <form action={action} className="space-y-4">
         {next && <input type="hidden" name="next" value={next} />}
-        <div>
-          <label htmlFor="email" className="mb-2 block text-sm font-medium">
-            Email
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            required
-            className="w-full rounded-lg border border-zinc-300 px-3 py-2"
-          />
-          {state?.errors?.email && (
-            <p className="mt-1 text-sm text-red-600">{state.errors.email[0]}</p>
+        <FormField
+          id="login-email"
+          label="Email"
+          required
+          error={state?.errors?.email?.[0]}
+        >
+          {(field) => (
+            <Input
+              {...field}
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+            />
           )}
-        </div>
+        </FormField>
+
         <div>
-          <div className="mb-2 flex items-center justify-between">
-            <label htmlFor="password" className="text-sm font-medium">
-              Password
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <label
+              htmlFor="login-password"
+              className="text-sm font-semibold leading-none text-foreground"
+            >
+              Password <span className="text-danger" aria-hidden="true">*</span>
             </label>
             <Link
               href="/forgot-password"
-              className="text-sm font-semibold text-orange-700"
+              className="text-xs font-semibold text-brand underline-offset-4 hover:underline"
             >
               Forgot password?
             </Link>
           </div>
-          <input
-            id="password"
+          <PasswordInput
+            id="login-password"
             name="password"
-            type="password"
+            autoComplete="current-password"
             required
-            className="w-full rounded-lg border border-zinc-300 px-3 py-2"
+            aria-invalid={Boolean(state?.errors?.password?.[0])}
           />
-          {state?.errors?.password && (
-            <p className="mt-1 text-sm text-red-600">
+          {state?.errors?.password?.[0] ? (
+            <p className="mt-1 text-sm text-danger" role="alert">
               {state.errors.password[0]}
             </p>
-          )}
+          ) : null}
         </div>
-        {state?.success === false && (
-          <p className="text-sm text-red-600">{state.message}</p>
-        )}
-        <button
-          disabled={pending}
-          className="w-full rounded-lg bg-orange-600 px-4 py-2.5 font-semibold text-white disabled:opacity-60"
-        >
-          {pending ? "Signing in..." : "Sign in"}
-        </button>
-        <p className="text-center text-sm text-zinc-600">
+
+        {state?.success === false && state.message ? (
+          <p className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">
+            {state.message}
+          </p>
+        ) : null}
+
+        <Button type="submit" className="w-full" disabled={pending} aria-busy={pending}>
+          {pending ? "Signing in…" : "Sign in"}
+        </Button>
+
+        <p className="text-center text-sm text-muted-foreground">
           New to KaratRust?{" "}
-          <Link className="font-semibold text-orange-700" href="/register">
+          <Link className="font-semibold text-brand underline-offset-4 hover:underline" href="/register">
             Create an account
           </Link>
         </p>
       </form>
-      <OAuthButtons providers={providers} />
+      <OAuthButtons providers={providers} next={next} />
     </div>
   );
 }

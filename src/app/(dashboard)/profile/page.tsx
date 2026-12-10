@@ -5,15 +5,21 @@ import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
 import { Progress } from "@/components/ui/progress";
 import { auth } from "@/lib/auth";
 import { getUtcDay, millisecondsPerDay } from "@/lib/streak";
 import { getCoursesWithProgress } from "@/features/curriculum/queries/get-courses-with-progress";
+import { getAchievementCatalog } from "@/features/progress/queries/get-achievement-catalog";
 import { getUserStats } from "@/features/progress/queries/get-user-stats";
 import { getRecentSubmissions } from "@/features/progress/queries/get-recent-submissions";
 import { AchievementBadge } from "@/components/gamification/achievement-badge";
 
 export const instant = false;
+
+export const metadata = {
+  title: "Profile",
+};
 
 const CALENDAR_DAYS = 30;
 
@@ -28,10 +34,11 @@ export default async function ProfilePage() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) notFound();
 
-  const [stats, courses, submissions] = await Promise.all([
+  const [stats, courses, submissions, achievementCatalog] = await Promise.all([
     getUserStats(session.user.id),
     getCoursesWithProgress(session.user.id),
     getRecentSubmissions(session.user.id, 5),
+    getAchievementCatalog(session.user.id),
   ]);
 
   const xpByDay = new Map(
@@ -58,16 +65,16 @@ export default async function ProfilePage() {
   ];
 
   return (
-    <main className="mx-auto w-full max-w-4xl space-y-8 px-6 py-10">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">{session.user.name}</h1>
-          <p className="mt-1 text-sm text-zinc-600">{session.user.email}</p>
-        </div>
-        <Button asChild variant="outline">
-          <Link href="/settings">Settings</Link>
-        </Button>
-      </header>
+    <div className="mx-auto w-full max-w-4xl space-y-8 px-4 py-8 sm:px-6">
+      <PageHeader
+        title={session.user.name}
+        description={session.user.email}
+        actions={
+          <Button asChild variant="outline">
+            <Link href="/settings">Settings</Link>
+          </Button>
+        }
+      />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
@@ -148,8 +155,11 @@ export default async function ProfilePage() {
                 entry ? (
                   <span
                     key={entry.day}
+                    role="img"
+                    tabIndex={0}
+                    aria-label={`${entry.date.toISOString().slice(0, 10)}: ${entry.xpEarned} XP earned`}
                     title={`${entry.date.toISOString().slice(0, 10)} · ${entry.xpEarned} XP`}
-                    className={`h-6 w-6 rounded-sm ${calendarCellClass(entry.xpEarned)}`}
+                    className={`h-6 w-6 rounded-sm ${calendarCellClass(entry.xpEarned)} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
                   />
                 ) : (
                   <span key={`blank-${index}`} className="h-6 w-6" aria-hidden />
@@ -168,7 +178,7 @@ export default async function ProfilePage() {
         </Card>
       </section>
 
-      <section className="space-y-4" aria-labelledby="profile-badges">
+      <section id="achievements" className="space-y-4" aria-labelledby="profile-badges">
         <div className="flex items-center justify-between">
           <h2 id="profile-badges" className="text-xl font-bold">Achievements</h2>
           <Badge variant={stats.unlockedAchievementCount > 0 ? "default" : "secondary"}>
@@ -195,6 +205,57 @@ export default async function ProfilePage() {
               <p className="mt-1 text-sm text-zinc-500">Keep learning to earn badges!</p>
             </CardContent>
           </Card>
+        )}
+      </section>
+
+      <section className="space-y-4" aria-labelledby="achievement-catalog">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="achievement-catalog" className="text-xl font-bold">
+            Badge catalog
+          </h2>
+          <span className="text-sm text-muted-foreground">
+            {achievementCatalog.filter((entry) => entry.unlockedAt).length} of{" "}
+            {achievementCatalog.length} unlocked
+          </span>
+        </div>
+        {achievementCatalog.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            No achievements are defined yet.
+          </p>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {achievementCatalog.map((achievement) =>
+              achievement.unlockedAt ? (
+                <AchievementBadge
+                  key={achievement.slug}
+                  slug={achievement.slug}
+                  title={achievement.title}
+                  icon={achievement.icon}
+                  description={achievement.description}
+                  xp={achievement.xpReward}
+                />
+              ) : (
+                <Card key={achievement.slug} className="opacity-70">
+                  <CardContent className="flex items-center gap-3 pt-6">
+                    <span className="text-2xl grayscale" aria-hidden="true">
+                      {achievement.icon}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-foreground">
+                        {achievement.title}
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {achievement.description}
+                      </p>
+                      <p className="mt-1 text-xs font-medium text-warning">
+                        Locked · +{achievement.xpReward} XP
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              ),
+            )}
+          </div>
         )}
       </section>
 
@@ -262,6 +323,6 @@ export default async function ProfilePage() {
           </p>
         )}
       </section>
-    </main>
+    </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+
 import { cn } from "@/lib/utils";
 
 export const Label = React.forwardRef<
@@ -10,7 +11,7 @@ export const Label = React.forwardRef<
   <label
     ref={ref}
     className={cn(
-      "mb-1 block text-sm font-semibold leading-none text-zinc-950",
+      "mb-1.5 block text-sm font-semibold leading-none text-foreground",
       className,
     )}
     {...props}

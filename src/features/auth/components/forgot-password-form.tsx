@@ -3,50 +3,61 @@
 import Link from "next/link";
 import { useActionState } from "react";
 
+import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form-field";
+import { Input } from "@/components/ui/input";
 import { requestPasswordResetAction } from "@/features/auth/actions/request-password-reset";
 
-export function ForgotPasswordForm() {
+export function ForgotPasswordForm({ devHint = false }: { devHint?: boolean }) {
   const [state, action, pending] = useActionState(
     requestPasswordResetAction,
     null,
   );
 
   return (
-    <form action={action} className="space-y-5">
-      <div>
-        <label htmlFor="email" className="mb-2 block text-sm font-medium">
-          Email
-        </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          required
-          className="w-full rounded-lg border border-zinc-300 px-3 py-2"
-        />
-        {state?.errors?.email && (
-          <p className="mt-1 text-sm text-red-600">{state.errors.email[0]}</p>
+    <form action={action} className="space-y-4">
+      <FormField
+        id="forgot-email"
+        label="Email"
+        required
+        error={state?.errors?.email?.[0]}
+      >
+        {(field) => (
+          <Input
+            {...field}
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+          />
         )}
-      </div>
-      {state?.message && (
+      </FormField>
+
+      {devHint ? (
+        <p className="rounded-lg bg-surface-muted px-3 py-2 text-xs text-muted-foreground">
+          Development mode: without an email provider, the reset link is printed
+          in the server console.
+        </p>
+      ) : null}
+
+      {state?.message ? (
         <p
           role="status"
           className={
-            state.success ? "text-sm text-green-700" : "text-sm text-red-600"
+            state.success ? "text-sm text-success" : "text-sm text-danger"
           }
         >
           {state.message}
         </p>
-      )}
-      <button
-        disabled={pending}
-        className="w-full rounded-lg bg-orange-600 px-4 py-2.5 font-semibold text-white disabled:opacity-60"
-      >
-        {pending ? "Sending..." : "Send reset link"}
-      </button>
-      <p className="text-center text-sm text-zinc-600">
+      ) : null}
+
+      <Button type="submit" className="w-full" disabled={pending} aria-busy={pending}>
+        {pending ? "Sending…" : "Send reset link"}
+      </Button>
+
+      <p className="text-center text-sm text-muted-foreground">
         Remembered it?{" "}
-        <Link className="font-semibold text-orange-700" href="/login">
+        <Link className="font-semibold text-brand underline-offset-4 hover:underline" href="/login">
           Sign in
         </Link>
       </p>

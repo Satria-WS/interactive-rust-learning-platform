@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { revalidateLearnerSurfaces } from "@/lib/revalidate";
 import { deleteLessonSchema } from "@/features/admin-studio/schemas/admin-curriculum-schema";
 import type { ActionResponse } from "@/types/action-response";
 
@@ -46,6 +47,7 @@ export async function deleteLesson(
   revalidatePath("/admin/courses");
   revalidatePath("/learn");
   revalidatePath(`/workspace/${lesson.slug}`);
+  revalidateLearnerSurfaces(lesson.slug);
   return {
     success: true,
     message: "Lesson deleted.",

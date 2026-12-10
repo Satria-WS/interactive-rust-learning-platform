@@ -7,10 +7,12 @@ export default function RustMonacoEditor({
   code,
   onChange,
   path,
+  readOnly = false,
 }: {
   code: string;
   onChange: (code: string) => void;
   path: string;
+  readOnly?: boolean;
 }) {
   const mountedRef = useRef(false);
   const [isMounted, setIsMounted] = useState(false);
@@ -51,6 +53,8 @@ export default function RustMonacoEditor({
         fontFamily: "var(--font-geist-mono)",
         fontSize: 14,
         automaticLayout: true,
+        readOnly,
+        domReadOnly: readOnly,
       }}
     />
   );

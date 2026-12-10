@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,16 +22,25 @@ export default function ModuleEditorForm({
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
+  const [errors, setErrors] = useState<string[]>([]);
 
   async function handleSubmit(formData: FormData) {
     setPending(true);
+    setErrors([]);
     try {
       const result = await updateModule(null, formData);
       setMessage(result.message);
-      if (result.success) router.refresh();
+      if (result.success) {
+        toast.success(result.message);
+        router.refresh();
+      } else {
+        setErrors(Object.values(result.errors ?? {}).flat());
+        toast.error(result.message);
+      }
     } catch (error) {
       console.error("Could not update module.", error);
       setMessage("Could not update the module. Check the details and try again.");
+      toast.error("Could not update the module.");
     } finally {
       setPending(false);
     }
@@ -60,7 +70,14 @@ export default function ModuleEditorForm({
           defaultValue={module.description}
         />
       </div>
-      <div className="flex items-end gap-3">
+      {errors.length > 0 ? (
+        <ul className="list-disc space-y-1 rounded-lg bg-danger-soft p-3 pl-7 text-sm text-danger sm:col-span-2" role="alert">
+          {errors.map((error) => (
+            <li key={error}>{error}</li>
+          ))}
+        </ul>
+      ) : null}
+      <div className="flex flex-wrap items-end gap-3">
         <div>
           <Label htmlFor={`module-edit-order-${module.id}`}>Order</Label>
           <Input
@@ -75,7 +92,7 @@ export default function ModuleEditorForm({
         <Button type="submit" size="sm" variant="outline" disabled={pending}>
           {pending ? "Saving…" : "Update module"}
         </Button>
-        <p role="status" className="text-sm text-zinc-600" aria-live="polite">
+        <p role="status" className="text-sm text-muted-foreground" aria-live="polite">
           {message}
         </p>
       </div>

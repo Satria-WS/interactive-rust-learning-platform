@@ -1,14 +1,17 @@
 "use client";
 
-import { CheckCircle2, MinusCircle, XCircle } from "lucide-react";
+import { CheckCircle2, Copy, Loader2, MinusCircle, XCircle } from "lucide-react";
 
 import RustErrorExplainer from "@/components/rust-error-explainer";
+import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { countTestResults } from "@/lib/cargo-test";
 import type {
   RustExecutionResult,
   RustTestStatus,
 } from "@/features/workspace/types/workspace.types";
+
+type PendingStatus = "idle" | "run" | "submit";
 
 function statusLabel(status: RustTestStatus): string {
   if (status === "passed") return "passed";
@@ -47,18 +50,42 @@ function statusIcon(status: RustTestStatus) {
   );
 }
 
+function errorHeading(stderr: string) {
+  return /\berror(\[E\d+\])?:/i.test(stderr) ? "Compiler output" : "Error output";
+}
+
 export default function TerminalOutputPane({
   result,
   mode,
+  status = "idle",
 }: {
   result: RustExecutionResult | null;
   mode: "run" | "submit" | null;
+  status?: PendingStatus;
 }) {
+  const pending = status !== "idle";
+
+  if (pending) {
+    return (
+      <div
+        className="flex h-full min-h-0 flex-col p-3"
+        aria-busy="true"
+        aria-live="polite"
+      >
+        <h2 className="mb-3 text-sm font-bold">Output</h2>
+        <div className="flex items-center gap-2 rounded-lg border border-border bg-surface-muted p-3 text-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin text-brand" aria-hidden="true" />
+          {status === "submit" ? "Running tests…" : "Running code…"}
+        </div>
+      </div>
+    );
+  }
+
   if (!result) {
     return (
       <div className="flex h-full min-h-0 flex-col p-3">
         <h2 className="mb-3 text-sm font-bold">Output</h2>
-        <p className="text-sm text-zinc-600">
+        <p className="text-sm text-muted-foreground">
           Run your code to see output here.
         </p>
       </div>
@@ -67,20 +94,47 @@ export default function TerminalOutputPane({
 
   const testCounts = countTestResults(result.tests);
   const hasTests = result.tests.length > 0;
+  const hasOutput = Boolean(result.stdout || result.stderr);
+
+  async function copyOutput() {
+    if (!result) return;
+    const text = [result.stdout, result.stderr].filter(Boolean).join("\n\n");    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      // Clipboard access can be denied; the output remains selectable.
+    }
+  }
 
   return (
-    <div className="flex h-full min-h-0 flex-col p-3">
-      <h2 className="mb-3 text-sm font-bold">Output</h2>
+    <div className="flex h-full min-h-0 flex-col p-3" aria-live="polite">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-sm font-bold">Output</h2>
+        {hasOutput ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={() => void copyOutput()}
+          >
+            <Copy aria-hidden="true" />
+            Copy
+          </Button>
+        ) : null}
+      </div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-        <span aria-live="polite">
+        <span>
           {mode === "submit" ? "Tests" : "Execution"}:{" "}
           {result.success ? "Passed" : "Failed"}
         </span>
-        <span className="text-zinc-600">{result.executionTimeMs} ms</span>
+        <span className="text-muted-foreground">{result.executionTimeMs} ms</span>
       </div>
-      <RustErrorExplainer stderr={result.stderr} />
+
+      <div className="mb-2 max-h-40 shrink-0 overflow-y-auto">
+        <RustErrorExplainer stderr={result.stderr} />
+      </div>
+
       <ScrollArea className="min-h-0 flex-1 rounded-lg bg-zinc-950 p-4">
-        {hasTests && (
+        {hasTests ? (
           <section
             aria-label="Test results"
             className="mb-4 rounded-lg border border-zinc-700 p-3"
@@ -93,12 +147,8 @@ export default function TerminalOutputPane({
                 }
               >
                 {testCounts.passed} passed
-                {testCounts.failed > 0
-                  ? ` · ${testCounts.failed} failed`
-                  : ""}
-                {testCounts.ignored > 0
-                  ? ` · ${testCounts.ignored} ignored`
-                  : ""}
+                {testCounts.failed > 0 ? ` · ${testCounts.failed} failed` : ""}
+                {testCounts.ignored > 0 ? ` · ${testCounts.ignored} ignored` : ""}
               </span>
             </div>
             <ul className="space-y-1.5">
@@ -120,25 +170,34 @@ export default function TerminalOutputPane({
               ))}
             </ul>
           </section>
-        )}
+        ) : null}
+
         <pre className="whitespace-pre-wrap font-mono text-sm text-zinc-100">
-          {result.stdout && (
+          {result.stdout ? (
             <>
               <span className="mb-1 block font-sans text-xs font-semibold text-zinc-400">
                 Standard output
               </span>
               {result.stdout}
             </>
-          )}
-          {result.stderr && (
+          ) : null}
+          {result.stderr ? (
             <>
               <span className="mb-1 mt-4 block font-sans text-xs font-semibold text-zinc-400">
-                Compiler output
+                {errorHeading(result.stderr)}
               </span>
               {result.stderr}
             </>
-          )}
-          {!result.stdout && !result.stderr && "No output."}
+          ) : null}
+          {result.exitDetail ? (
+            <>
+              <span className="mb-1 mt-4 block font-sans text-xs font-semibold text-zinc-400">
+                Exit status
+              </span>
+              {result.exitDetail}
+            </>
+          ) : null}
+          {!hasOutput && !result.exitDetail && !hasTests ? "No output." : null}
         </pre>
       </ScrollArea>
     </div>

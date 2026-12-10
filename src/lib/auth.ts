@@ -48,10 +48,12 @@ export const auth = betterAuth({
   },
   emailVerification: {
     sendVerificationEmail: async ({ user, url }) => {
+      const verificationUrl = new URL(url);
+      verificationUrl.searchParams.set("callbackURL", "/settings?verified=1");
       await sendEmail({
         to: user.email,
         subject: "Verify your KaratRust email",
-        text: `Open this link to verify your email:\n\n${url}`,
+        text: `Open this link to verify your email:\n\n${verificationUrl.toString()}`,
       });
     },
     sendOnSignUp: true,

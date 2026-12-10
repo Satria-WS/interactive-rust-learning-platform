@@ -36,6 +36,6 @@ export async function requestPasswordResetAction(
   return {
     success: true,
     message:
-      "If an account exists for that email, a reset link has been sent. Check your inbox (or the server console in development).",
+      "If an account exists for that email, a reset link has been sent. Check your inbox.",
   };
 }

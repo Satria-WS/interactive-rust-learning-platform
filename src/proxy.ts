@@ -4,7 +4,10 @@ import { NextResponse, type NextRequest } from "next/server";
 export const config = {
   matcher: [
     "/learn/:path*",
+    "/courses/:path*",
     "/paths/:path*",
+    "/profile/:path*",
+    "/settings/:path*",
     "/workspace/:path*",
     "/admin/:path*",
   ],
