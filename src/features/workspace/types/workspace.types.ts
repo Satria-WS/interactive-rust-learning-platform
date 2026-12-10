@@ -1,5 +1,7 @@
 import type { Prisma } from "@prisma/client";
 
+import type { AchievementAward } from "@/lib/gamification";
+
 export type RustExecutionResult = {
   stdout: string;
   stderr: string;
@@ -11,6 +13,7 @@ export type WorkspaceSubmissionResult = RustExecutionResult & {
   passed: boolean;
   xpEarned: number;
   attemptsCount: number;
+  awardedBadges: AchievementAward[];
 };
 
 export type WorkspaceState = {
@@ -69,4 +72,5 @@ export type QuizSubmissionResult = {
   passed: boolean;
   xpEarned: number;
   results: QuizQuestionResult[];
+  awardedBadges: AchievementAward[];
 };

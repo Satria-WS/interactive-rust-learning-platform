@@ -50,10 +50,34 @@ export default async function LearnPage() {
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader>
+            <CardTitle>Level</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-baseline gap-2">
+              <div className="text-2xl font-bold">{stats.levelProgress.level}</div>
+              <span className="text-sm text-zinc-600">
+                {stats.levelProgress.xpIntoLevel}/{stats.levelProgress.xpForNextLevel} XP
+              </span>
+            </div>
+            <Progress
+              value={stats.levelProgress.progressPercentage}
+              className="mt-3"
+              aria-label="Progress to next level"
+            />
+            <span className="mt-2 block text-xs text-zinc-500">
+              {stats.levelProgress.xpToNextLevel} XP to level {stats.levelProgress.level + 1}
+            </span>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
             <CardTitle>XP</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.totalXp}</div>
+            <span className="text-sm text-zinc-600">
+              +{stats.xpEarnedLast30Days} in 30 days
+            </span>
           </CardContent>
         </Card>
         <Card>
@@ -62,7 +86,7 @@ export default async function LearnPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.currentStreak}</div>
-            <span className="text-sm text-zinc-600">days</span>
+            <span className="text-sm text-zinc-600">days · best {stats.longestStreak}</span>
           </CardContent>
         </Card>
         <Card>
@@ -74,16 +98,34 @@ export default async function LearnPage() {
             <span className="text-sm text-zinc-600">completed</span>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Longest streak</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.longestStreak}</div>
-            <span className="text-sm text-zinc-600">days</span>
-          </CardContent>
-        </Card>
       </div>
+
+      <section className="mt-6" aria-labelledby="badges-heading">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="badges-heading" className="text-lg font-bold">
+            Badges
+          </h2>
+          <Link href="/profile" className="text-sm text-orange-700 underline-offset-4 hover:underline">
+            View all achievements
+          </Link>
+        </div>
+        {stats.achievements.length > 0 ? (
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {stats.achievements.map((achievement) => (
+              <li key={achievement.slug}>
+                <Badge variant="secondary" className="gap-1.5 py-1">
+                  <span>{achievement.icon}</span>
+                  <span>{achievement.title}</span>
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-sm text-zinc-600">
+            No badges yet — complete your first lesson to earn one.
+          </p>
+        )}
+      </section>
 
       <section className="mt-10 space-y-6" aria-labelledby="courses-heading">
         <h2 id="courses-heading" className="text-xl font-bold">Courses</h2>

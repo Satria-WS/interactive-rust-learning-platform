@@ -7,6 +7,12 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { executeRustCode } from "@/lib/rust-runner";
+import {
+  awardAchievements,
+  describeAwards,
+  hasCompletedCourse,
+  recordDailyActivity,
+} from "@/lib/gamification";
 import { getNextStreak } from "@/lib/streak";
 import { submitLessonSolutionSchema } from "@/features/workspace/schemas/workspace-schema";
 import type {
@@ -70,7 +76,7 @@ export async function submitLessonSolution(
     const [existingProgress, user] = await Promise.all([
       transaction.userLessonProgress.findUnique({
         where: { userId_lessonId: { userId, lessonId: lesson.id } },
-        select: { status: true },
+        select: { status: true, hintsCount: true },
       }),
       transaction.user.findUnique({
         where: { id: userId },
@@ -114,37 +120,69 @@ export async function submitLessonSolution(
     });
 
     if (passed) {
+      const nextStreak = getNextStreak(user.currentStreak, user.lastActiveAt, now);
+
       await transaction.user.update({
         where: { id: userId },
         data: {
-          currentStreak: getNextStreak(user.currentStreak, user.lastActiveAt, now),
+          currentStreak: nextStreak,
           lastActiveAt: now,
           ...(firstCompletion ? { totalXp: { increment: lesson.xpReward } } : {}),
         },
       });
+
+      const completedLessons = await transaction.userLessonProgress.count({
+        where: { userId, status: "COMPLETED" },
+      });
+      const { awards, xpAwarded } = await awardAchievements(transaction, userId, {
+        completedLessons,
+        currentStreak: nextStreak,
+        hasCompletedCourse: firstCompletion
+          ? await hasCompletedCourse(transaction, userId)
+          : false,
+        lessonType: lesson.lessonType,
+        lessonCompletedFirstTime: firstCompletion,
+        lessonHintsCount: existingProgress?.hintsCount ?? 0,
+      });
+
+      await recordDailyActivity(transaction, userId, {
+        xpEarned: (firstCompletion ? lesson.xpReward : 0) + xpAwarded,
+        streakCount: nextStreak,
+        date: now,
+      });
+
+      return {
+        attemptsCount: updatedProgress.attemptsCount,
+        xpEarned: (firstCompletion ? lesson.xpReward : 0) + xpAwarded,
+        awardedBadges: awards,
+      };
     }
 
     return {
       attemptsCount: updatedProgress.attemptsCount,
-      xpEarned: firstCompletion ? lesson.xpReward : 0,
+      xpEarned: 0,
+      awardedBadges: [],
     };
   });
 
   revalidatePath("/learn");
   revalidatePath(`/workspace/${parsed.data.lessonSlug}`);
 
+  const badgeMessage = describeAwards(progress.awardedBadges);
+
   return {
     success: true,
     message: passed
       ? progress.xpEarned > 0
-        ? `Lesson passed! You earned ${progress.xpEarned} XP.`
-        : "Lesson passed. This lesson has already awarded XP."
+        ? `Lesson passed! You earned ${progress.xpEarned} XP.${badgeMessage}`
+        : `Lesson passed. This lesson has already awarded XP.${badgeMessage}`
       : "Lesson failed. Review the compiler output and try again.",
     data: {
       ...result,
       passed,
       xpEarned: progress.xpEarned,
       attemptsCount: progress.attemptsCount,
+      awardedBadges: progress.awardedBadges,
     },
   };
 }

@@ -8,6 +8,12 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getNextStreak } from "@/lib/streak";
 import {
+  awardAchievements,
+  describeAwards,
+  hasCompletedCourse,
+  recordDailyActivity,
+} from "@/lib/gamification";
+import {
   quizAnswersSchema,
   submitQuizAttemptSchema,
 } from "@/features/workspace/schemas/workspace-schema";
@@ -72,6 +78,7 @@ export async function submitQuizAttempt(
       xpReward: true,
       quizPassingScore: true,
       starterCode: true,
+      lessonType: true,
       quizQuestions: {
         orderBy: { orderIndex: "asc" },
         select: {
@@ -165,32 +172,60 @@ export async function submitQuizAttempt(
     });
 
     if (passed) {
+      const nextStreak = getNextStreak(
+        user.currentStreak,
+        user.lastActiveAt,
+        now,
+      );
+
       await transaction.user.update({
         where: { id: userId },
         data: {
           ...(firstCompletion ? { totalXp: { increment: lesson.xpReward } } : {}),
-          currentStreak: getNextStreak(
-            user.currentStreak,
-            user.lastActiveAt,
-            now,
-          ),
+          currentStreak: nextStreak,
           lastActiveAt: now,
         },
       });
+
+      const completedLessons = await transaction.userLessonProgress.count({
+        where: { userId, status: "COMPLETED" },
+      });
+      const { awards, xpAwarded } = await awardAchievements(transaction, userId, {
+        completedLessons,
+        currentStreak: nextStreak,
+        hasCompletedCourse: firstCompletion
+          ? await hasCompletedCourse(transaction, userId)
+          : false,
+        lessonType: lesson.lessonType,
+        lessonCompletedFirstTime: firstCompletion,
+      });
+
+      await recordDailyActivity(transaction, userId, {
+        xpEarned: (firstCompletion ? lesson.xpReward : 0) + xpAwarded,
+        streakCount: nextStreak,
+        date: now,
+      });
+
+      return {
+        xpEarned: (firstCompletion ? lesson.xpReward : 0) + xpAwarded,
+        awardedBadges: awards,
+      };
     }
 
-    return { xpEarned: firstCompletion ? lesson.xpReward : 0 };
+    return { xpEarned: 0, awardedBadges: [] };
   });
 
   revalidatePath("/learn");
   revalidatePath(`/workspace/${parsed.data.lessonSlug}`);
 
+  const badgeMessage = describeAwards(progress.awardedBadges);
+
   return {
     success: true,
     message: passed
       ? progress.xpEarned > 0
-        ? `Quiz passed! You earned ${progress.xpEarned} XP.`
-        : "Quiz passed. This lesson has already awarded XP."
+        ? `Quiz passed! You earned ${progress.xpEarned} XP.${badgeMessage}`
+        : `Quiz passed. This lesson has already awarded XP.${badgeMessage}`
       : `You scored ${percentage}%. Review the explanations and try again.`,
     data: {
       score,
@@ -199,6 +234,7 @@ export async function submitQuizAttempt(
       passed,
       xpEarned: progress.xpEarned,
       results,
+      awardedBadges: progress.awardedBadges,
     },
   };
 }

@@ -4,7 +4,7 @@ Dokumen ini adalah **checklist eksekusi**. Kerjakan dari atas ke bawah, jangan l
 
 **Cara pakai:** setiap kali satu step selesai dan sudah diverifikasi, ubah `- [ ]` menjadi `- [X]`. Jangan tandai `[X]` kalau `npx tsc --noEmit` atau `npm run lint` masih error.
 
-**Sudah dihapus dari rencana sebelumnya (tidak diperlukan):** monetization/subscription, email reminder/digest, i18n, visualisasi ownership/borrow, daily challenge, sertifikat, dan diskusi/Q&A. Fokus hanya ke fitur inti learning + engagement + Rust.
+**Sudah dihapus dari rencana sebelumnya (tidak diperlukan):** monetization/subscription, email reminder/digest, i18n, visualisasi ownership/borrow, daily challenge, sertifikat, diskusi/Q&A, leaderboard/public profile, notes & bookmark, playground bebas, guided projects, serta admin analytics/publishing. Fokus hanya ke fitur inti learning + engagement + Rust.
 
 ---
 
@@ -175,63 +175,20 @@ Dokumen ini adalah **checklist eksekusi**. Kerjakan dari atas ke bawah, jangan l
 
 ## Step 11 — Gamifikasi (badge, level, XP history)
 
-- [ ] Tambah model `Achievement`, `UserAchievement`, `UserDailyActivity`
-- [ ] Definisikan badge: first lesson, 7-day streak, 10 lessons, course complete, no-hint solve
-- [ ] Hitung level dari total XP
-- [ ] Tampilkan badge + level di `/profile` dan `/learn`
-- [ ] Tampilkan kalender streak & XP history dari `UserDailyActivity`
-- [ ] Award badge di action submit/complete (dalam transaksi)
+- [X] Tambah model `Achievement`, `UserAchievement`, `UserDailyActivity`
+- [X] Definisikan badge: first lesson, 7-day streak, 10 lessons, course complete, no-hint solve
+- [X] Hitung level dari total XP
+- [X] Tampilkan badge + level di `/profile` dan `/learn`
+- [X] Tampilkan kalender streak & XP history dari `UserDailyActivity`
+- [X] Award badge di action submit/complete (dalam transaksi)
 
 **Selesai jika:** badge/level muncul otomatis saat syarat terpenuhi.
 
----
-
-## Step 12 — Leaderboard
-
-- [ ] Query leaderboard weekly/all-time dari XP/`SubmissionLog`
-- [ ] Halaman `/leaderboard` dengan opt-in public profile
-- [ ] Tambah `publicProfile` di `User`
-
-**Selesai jika:** leaderboard menampilkan ranking dan bisa opt-out.
+> **Hasil:** Logika gamifikasi dipusatkan di `src/lib/gamification.ts` (kurva level `floor((xp / 100)^(2/3)) + 1` dengan ambang `100 * (level - 1)^1.5`, diuji di `src/lib/gamification.test.ts`, `getLevelProgress`, `awardAchievements`, `hasCompletedCourse`, `recordDailyActivity`). Ketiga action (`submit-lesson-solution`, `complete-article-lesson`, `submit-quiz-attempt`) meng-award badge + mencatat `UserDailyActivity` di dalam `$transaction` yang sama dan mengembalikan `awardedBadges`. Hint dibuka dilacak `record-hint-view.ts` (increment `hintsCount`) sehingga badge `no-hint-solve` bisa dinilai. `/learn` menampilkan kartu level + strip badge; `/profile` menampilkan progress level, XP 30 hari, streak aktif (bukan nilai tersimpan yang basi), kalender 30 hari, dan grid badge dengan deskripsi + XP.
 
 ---
 
-## Step 13 — Notes & bookmark
-
-- [ ] Model `Note` dan `Bookmark`
-- [ ] Action simpan/hapus catatan per lesson
-- [ ] Action bookmark lesson
-- [ ] Tampilkan "Saved lessons" dan catatan di profil
-- [ ] "Continue where you left off" di `/learn`
-
-**Selesai jika:** catatan & bookmark persisten per user.
-
----
-
-## Step 14 — Playground bebas
-
-- [ ] Halaman `/playground` (butuh login)
-- [ ] Reuse `RustMonacoEditor` + `runRustCode` tanpa lesson
-- [ ] Pilihan edition/channel/mode (lihat Step 17)
-- [ ] Simpan/share snippet (opsional, model `Snippet`)
-
-**Selesai jika:** user bisa menulis & menjalankan Rust di luar lesson.
-
----
-
-## Step 15 — Guided projects
-
-- [ ] Model `Project` + `ProjectSubmission`
-- [ ] Halaman project dengan langkah-langkah
-- [ ] Acceptance test per project (pakai runner + harness)
-- [ ] Simpan submission & status lulus
-- [ ] Tampilkan project selesai di profil
-
-**Selesai jika:** user bisa menyelesaikan project dan hasilnya tersimpan.
-
----
-
-## Step 16 — Learning path
+## Step 12 — Learning path
 
 - [ ] Model `LearningPath` + `PathCourse`
 - [ ] Halaman `/paths` dan `/paths/[slug]`
@@ -242,7 +199,7 @@ Dokumen ini adalah **checklist eksekusi**. Kerjakan dari atas ke bawah, jangan l
 
 ---
 
-## Step 17 — Rust runner advanced
+## Step 13 — Rust runner advanced
 
 - [ ] Tambah opsi edition `2015/2018/2021/2024`, channel `stable/beta/nightly`, mode `debug/release`
 - [ ] Dukung `stdin` dan `crates`
@@ -254,7 +211,7 @@ Dokumen ini adalah **checklist eksekusi**. Kerjakan dari atas ke bawah, jangan l
 
 ---
 
-## Step 18 — Clippy, error explainer, cheatsheet
+## Step 14 — Clippy, error explainer, cheatsheet
 
 - [ ] Tampilkan link `rustc --explain <kode>` saat error compiler
 - [ ] Ringkasan error umum: borrow checker, lifetime, ownership
@@ -265,26 +222,13 @@ Dokumen ini adalah **checklist eksekusi**. Kerjakan dari atas ke bawah, jangan l
 
 ---
 
-## Step 19 — Admin analytics & publishing
-
-- [ ] Tambah `isPublished` ke `Module` dan `Lesson`
-- [ ] Draft/publish workflow di admin
-- [ ] Analytics: completion rate per lesson, drop-off, rata-rata attempt
-- [ ] Duplicate course/lesson, reorder drag-and-drop
-- [ ] Import/export curriculum JSON
-- [ ] Preview lesson sebagai student
-
-**Selesai jika:** admin bisa mengelola konten draft dan melihat analytics.
-
----
-
 ## Urutan rilis yang disarankan
 
 1. **Rilis 1 (inti belajar):** Step 1–7 — markdown, article, quiz, navigasi.
 2. **Rilis 2 (akun & discovery):** Step 8–10 — profil, auth lanjutan, katalog.
-3. **Rilis 3 (engagement):** Step 11–13 — badge, leaderboard, notes.
-4. **Rilis 4 (latihan mandiri):** Step 14–16 — playground, project, path.
-5. **Rilis 5 (Rust & admin):** Step 17–19 — runner advanced, error explainer, analytics.
+3. **Rilis 3 (engagement):** Step 11 — badge, level, XP history.
+4. **Rilis 4 (latihan mandiri):** Step 12 — learning path.
+5. **Rilis 5 (Rust):** Step 13–14 — runner advanced, error explainer, cheatsheet.
 
 ---
 

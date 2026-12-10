@@ -109,7 +109,7 @@ export default function QuizLesson({
 
           {lesson.hints.length > 0 && (
             <div className="mt-6">
-              <HintDrawer hints={lesson.hints} />
+              <HintDrawer hints={lesson.hints} lessonSlug={lesson.slug} />
             </div>
           )}
 

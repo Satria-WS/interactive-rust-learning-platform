@@ -7,11 +7,19 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getNextStreak } from "@/lib/streak";
+import {
+  awardAchievements,
+  describeAwards,
+  hasCompletedCourse,
+  recordDailyActivity,
+} from "@/lib/gamification";
 import { completeArticleLessonSchema } from "@/features/workspace/schemas/workspace-schema";
 import type { ActionResponse } from "@/types/action-response";
+import type { AchievementAward } from "@/lib/gamification";
 
 export type CompleteArticleResult = {
   xpEarned: number;
+  awardedBadges: AchievementAward[];
 };
 
 export async function completeArticleLesson(
@@ -38,7 +46,7 @@ export async function completeArticleLesson(
       lessonType: "ARTICLE",
       module: { course: { isPublished: true } },
     },
-    select: { id: true, xpReward: true, starterCode: true },
+    select: { id: true, xpReward: true, starterCode: true, lessonType: true },
   });
   if (!lesson) {
     return { success: false, message: "Lesson not found." };
@@ -77,21 +85,43 @@ export async function completeArticleLesson(
     });
 
     if (firstCompletion) {
+      const nextStreak = getNextStreak(
+        user.currentStreak,
+        user.lastActiveAt,
+        now,
+      );
+
       await transaction.user.update({
         where: { id: userId },
         data: {
           totalXp: { increment: lesson.xpReward },
-          currentStreak: getNextStreak(
-            user.currentStreak,
-            user.lastActiveAt,
-            now,
-          ),
+          currentStreak: nextStreak,
           lastActiveAt: now,
         },
       });
+
+      const completedLessons = await transaction.userLessonProgress.count({
+        where: { userId, status: "COMPLETED" },
+      });
+      const { awards, xpAwarded } = await awardAchievements(transaction, userId, {
+        completedLessons,
+        currentStreak: nextStreak,
+        hasCompletedCourse: await hasCompletedCourse(transaction, userId),
+        lessonType: lesson.lessonType,
+        lessonCompletedFirstTime: true,
+      });
+
+      const xpEarned = lesson.xpReward + xpAwarded;
+      await recordDailyActivity(transaction, userId, {
+        xpEarned,
+        streakCount: nextStreak,
+        date: now,
+      });
+
+      return { xpEarned, awardedBadges: awards };
     }
 
-    return { xpEarned: firstCompletion ? lesson.xpReward : 0 };
+    return { xpEarned: 0, awardedBadges: [] };
   });
 
   revalidatePath("/learn");
@@ -101,7 +131,7 @@ export async function completeArticleLesson(
     success: true,
     message:
       result.xpEarned > 0
-        ? `Article completed! You earned ${result.xpEarned} XP.`
+        ? `Article completed! You earned ${result.xpEarned} XP.${describeAwards(result.awardedBadges)}`
         : "Article already completed.",
     data: result,
   };

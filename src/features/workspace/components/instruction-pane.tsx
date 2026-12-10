@@ -8,15 +8,17 @@ import HintDrawer from "@/features/workspace/components/hint-drawer";
 export default function InstructionPane({
   contentMarkdown,
   hints,
+  lessonSlug,
 }: {
   contentMarkdown: string;
   hints: string[];
+  lessonSlug: string;
 }) {
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 p-3">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-bold">Lesson instructions</h2>
-        <HintDrawer hints={hints} />
+        <HintDrawer hints={hints} lessonSlug={lessonSlug} />
       </div>
       <Card className="min-h-0 flex-1">
         <CardHeader className="pb-3">

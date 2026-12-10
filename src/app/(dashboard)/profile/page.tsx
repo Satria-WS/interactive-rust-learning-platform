@@ -7,11 +7,22 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { auth } from "@/lib/auth";
+import { getUtcDay, millisecondsPerDay } from "@/lib/streak";
 import { getCoursesWithProgress } from "@/features/curriculum/queries/get-courses-with-progress";
 import { getUserStats } from "@/features/progress/queries/get-user-stats";
 import { getRecentSubmissions } from "@/features/progress/queries/get-recent-submissions";
+import { AchievementBadge } from "@/components/gamification/achievement-badge";
 
 export const instant = false;
+
+const CALENDAR_DAYS = 30;
+
+function calendarCellClass(xpEarned: number): string {
+  if (xpEarned <= 0) return "bg-zinc-100";
+  if (xpEarned < 25) return "bg-orange-200";
+  if (xpEarned < 60) return "bg-orange-400";
+  return "bg-orange-600";
+}
 
 export default async function ProfilePage() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -23,15 +34,28 @@ export default async function ProfilePage() {
     getRecentSubmissions(session.user.id, 5),
   ]);
 
-  const completedCourses = courses.filter((course) => {
-    const lessons = course.modules.flatMap((module) => module.lessons);
-    return (
-      lessons.length > 0 &&
-      lessons.every(
-        (lesson) => lesson.lessonProgress[0]?.status === "COMPLETED",
-      )
-    );
+  const xpByDay = new Map(
+    stats.activityCalendar.map((activity) => [
+      getUtcDay(activity.date),
+      activity.xpEarned,
+    ]),
+  );
+  const today = getUtcDay(new Date());
+  const calendarDays = Array.from({ length: CALENDAR_DAYS }, (_, index) => {
+    const day = today - (CALENDAR_DAYS - 1 - index);
+    return {
+      day,
+      date: new Date(day * millisecondsPerDay),
+      xpEarned: xpByDay.get(day) ?? 0,
+    };
   });
+  // Pad the first column so each column reads top-to-bottom as one week
+  // (Sunday at the top), like a contribution graph.
+  const leadingBlanks = calendarDays[0].date.getUTCDay();
+  const calendarCells: Array<(typeof calendarDays)[number] | null> = [
+    ...Array.from({ length: leadingBlanks }, () => null),
+    ...calendarDays,
+  ];
 
   return (
     <main className="mx-auto w-full max-w-4xl space-y-8 px-6 py-10">
@@ -48,45 +72,134 @@ export default async function ProfilePage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader>
-            <CardTitle>XP</CardTitle>
+            <CardTitle className="text-base font-medium text-zinc-600">Level</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-baseline gap-3">
+              <p className="text-2xl font-bold">{stats.levelProgress.level}</p>
+              <span className="text-sm text-zinc-500">
+                {stats.levelProgress.xpIntoLevel} / {stats.levelProgress.xpForNextLevel} XP
+              </span>
+            </div>
+            <Progress value={stats.levelProgress.progressPercentage} className="mt-3" />
+            <p className="mt-2 text-xs text-zinc-500">
+              {stats.levelProgress.xpToNextLevel} XP to level{" "}
+              {stats.levelProgress.level + 1}
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base font-medium text-zinc-600">XP</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.totalXp}</p>
+            <p className="mt-2 text-xs text-zinc-500">
+              +{stats.xpEarnedLast30Days} in the last 30 days
+            </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Streak</CardTitle>
+            <CardTitle className="text-base font-medium text-zinc-600">Streak</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">{stats.currentStreak}</p>
-            <span className="text-sm text-zinc-600">days</span>
+            <div className="flex items-baseline gap-2">
+              <p className="text-2xl font-bold">{stats.currentStreak}</p>
+              <span className="text-sm text-zinc-600">days</span>
+            </div>
+            <p className="mt-2 text-xs text-zinc-500">
+              Best run: {stats.longestStreak} days
+            </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Lessons</CardTitle>
+            <CardTitle className="text-base font-medium text-zinc-600">Badges</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">{stats.completedLessons}</p>
-            <span className="text-sm text-zinc-600">completed</span>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Courses</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">{completedCourses.length}</p>
-            <span className="text-sm text-zinc-600">completed</span>
+            <div className="flex items-center gap-3">
+              <p className="text-2xl font-bold">{stats.unlockedAchievementCount}</p>
+              {stats.achievements.length > 0 && (
+                <div className="flex flex-wrap gap-1 text-sm">
+                  {stats.achievements.map((achievement) => (
+                    <span key={achievement.slug} title={achievement.description}>
+                      {achievement.icon}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
           </CardContent>
         </Card>
       </div>
 
+      <section className="space-y-3" aria-labelledby="profile-activity">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="profile-activity" className="text-xl font-bold">
+            Last 30 days
+          </h2>
+          <span className="text-sm text-zinc-500">XP earned per day</span>
+        </div>
+        <Card>
+          <CardContent className="pt-6">
+            <div className="grid grid-flow-col grid-rows-7 gap-1.5">
+              {calendarCells.map((entry, index) =>
+                entry ? (
+                  <span
+                    key={entry.day}
+                    title={`${entry.date.toISOString().slice(0, 10)} · ${entry.xpEarned} XP`}
+                    className={`h-6 w-6 rounded-sm ${calendarCellClass(entry.xpEarned)}`}
+                  />
+                ) : (
+                  <span key={`blank-${index}`} className="h-6 w-6" aria-hidden />
+                ),
+              )}
+            </div>
+            <div className="mt-4 flex items-center gap-2 text-xs text-zinc-500">
+              <span>Less</span>
+              <span className="h-3 w-3 rounded-sm bg-zinc-100" />
+              <span className="h-3 w-3 rounded-sm bg-orange-200" />
+              <span className="h-3 w-3 rounded-sm bg-orange-400" />
+              <span className="h-3 w-3 rounded-sm bg-orange-600" />
+              <span>More</span>
+            </div>
+          </CardContent>
+        </Card>
+      </section>
+
+      <section className="space-y-4" aria-labelledby="profile-badges">
+        <div className="flex items-center justify-between">
+          <h2 id="profile-badges" className="text-xl font-bold">Achievements</h2>
+          <Badge variant={stats.unlockedAchievementCount > 0 ? "default" : "secondary"}>
+            {stats.unlockedAchievementCount} unlocked
+          </Badge>
+        </div>
+        {stats.achievements.length > 0 ? (
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {stats.achievements.map((achievement) => (
+              <AchievementBadge
+                key={achievement.slug}
+                slug={achievement.slug}
+                title={achievement.title}
+                icon={achievement.icon}
+                description={achievement.description}
+                xp={achievement.xpReward}
+              />
+            ))}
+          </div>
+        ) : (
+          <Card>
+            <CardContent className="pt-6">
+              <p className="text-sm text-zinc-600">No achievements unlocked yet.</p>
+              <p className="mt-1 text-sm text-zinc-500">Keep learning to earn badges!</p>
+            </CardContent>
+          </Card>
+        )}
+      </section>
+
       <section className="space-y-4" aria-labelledby="profile-courses">
-        <h2 id="profile-courses" className="text-xl font-bold">
-          Course progress
-        </h2>
+        <h2 id="profile-courses" className="text-xl font-bold">Course progress</h2>
         {courses.map((course) => {
           const lessons = course.modules.flatMap((module) => module.lessons);
           const completed = lessons.filter(

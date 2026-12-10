@@ -365,6 +365,7 @@ export default function WorkspaceShell({
             <InstructionPane
               contentMarkdown={lesson.contentMarkdown}
               hints={lesson.hints}
+              lessonSlug={lesson.slug}
             />
           </Panel>
           {renderResizeHandle()}

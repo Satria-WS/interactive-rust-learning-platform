@@ -1,6 +1,6 @@
-const millisecondsPerDay = 86_400_000;
+export const millisecondsPerDay = 86_400_000;
 
-function getUtcDay(date: Date): number {
+export function getUtcDay(date: Date): number {
   return Math.floor(
     Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) /
       millisecondsPerDay,
