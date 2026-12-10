@@ -19,6 +19,9 @@ export async function getAdminCurriculum() {
         include: {
           lessons: {
             orderBy: { orderIndex: "asc" },
+            include: {
+              quizQuestions: { orderBy: { orderIndex: "asc" } },
+            },
           },
         },
       },

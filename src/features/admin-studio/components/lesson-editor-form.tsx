@@ -23,6 +23,8 @@ type LessonEditorProps = {
     testHarnessCode: string;
     hintsJson: string[];
     xpReward: number;
+    estimatedMinutes: number;
+    quizPassingScore: number;
     orderIndex: number;
   };
   onSaved?: () => void;
@@ -197,6 +199,29 @@ export default function LessonEditorForm({
                 min={1}
                 required
                 defaultValue={lesson.xpReward}
+              />
+            </div>
+            <div>
+              <Label htmlFor={`${formId}-minutes`}>Estimated minutes</Label>
+              <Input
+                id={`${formId}-minutes`}
+                name="estimatedMinutes"
+                type="number"
+                min={1}
+                required
+                defaultValue={lesson.estimatedMinutes}
+              />
+            </div>
+            <div>
+              <Label htmlFor={`${formId}-passing`}>Quiz passing score (%)</Label>
+              <Input
+                id={`${formId}-passing`}
+                name="quizPassingScore"
+                type="number"
+                min={1}
+                max={100}
+                required
+                defaultValue={lesson.quizPassingScore}
               />
             </div>
           </div>

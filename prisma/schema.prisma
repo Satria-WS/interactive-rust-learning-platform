@@ -30,6 +30,11 @@ enum ProgressStatus {
   COMPLETED
 }
 
+enum QuizQuestionType {
+  SINGLE
+  MULTIPLE
+}
+
 model User {
   id            String   @id
   name          String
@@ -48,6 +53,7 @@ model User {
   accounts          Account[]
   lessonProgress    UserLessonProgress[]
   submissionLogs    SubmissionLog[]
+  quizAttempts      QuizAttempt[]
 }
 
 model Session {
@@ -127,14 +133,18 @@ model Lesson {
   starterCode     String
   solutionCode    String
   testHarnessCode String
-  hintsJson       Json
-  xpReward        Int      @default(10)
-  orderIndex      Int
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-  module          Module   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
-  lessonProgress  UserLessonProgress[]
-  submissionLogs  SubmissionLog[]
+  hintsJson        Json
+  xpReward         Int      @default(10)
+  estimatedMinutes Int      @default(5)
+  quizPassingScore Int      @default(70)
+  orderIndex       Int
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  module           Module   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  lessonProgress   UserLessonProgress[]
+  submissionLogs   SubmissionLog[]
+  quizQuestions    QuizQuestion[]
+  quizAttempts     QuizAttempt[]
 }
 
 model UserLessonProgress {
@@ -164,4 +174,36 @@ model SubmissionLog {
   createdAt       DateTime @default(now())
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   lesson          Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+}
+
+
+model QuizQuestion {
+  id          String           @id @default(cuid())
+  lessonId    String
+  prompt      String
+  type        QuizQuestionType @default(SINGLE)
+  optionsJson Json
+  correctJson Json
+  explanation String?
+  orderIndex  Int
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  lesson      Lesson           @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([lessonId])
+}
+
+model QuizAttempt {
+  id          String   @id @default(cuid())
+  userId      String
+  lessonId    String
+  score       Int
+  total       Int
+  passed      Boolean
+  answersJson Json
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([userId, lessonId])
 }

@@ -44,15 +44,17 @@ Single-repo Next.js 16.5.1 App Router full-stack app: structured lessons, an in-
 Main parts:
 
 - Public landing (`/`) and static syllabus preview (`/syllabus`).
-- Auth routes (`/login`, `/register`) and `src/app/api/auth/[...all]` delegated to Better Auth.
-- Learner dashboard (`/learn`) with courses, progress, XP/streak stats, and recent submissions.
-- Workspace (`/workspace/[lessonSlug]`) with instruction pane, Monaco editor, terminal output, draft autosave, run, and submit.
-- Admin studio (`/admin/courses`) for authoring courses, modules, and lessons including hidden solution/test-harness code.
+- Auth routes (`/login`, `/register`, `/forgot-password`, `/reset-password`) and `src/app/api/auth/[...all]` delegated to Better Auth.
+- Learner dashboard (`/learn`) with courses, progress, XP/streak stats, and recent submissions; `/courses` adds catalog search and difficulty filters.
+- Workspace (`/workspace/[lessonSlug]`) branching by lesson type: coding (Monaco/terminal), article reader, or quiz runner. Prev/next navigation is shared.
+- Profile (`/profile`) and settings (`/settings`) for account, password, sessions, verification, and deletion.
+- Admin studio (`/admin/courses`) for authoring courses, modules, lessons (including quiz JSON and hidden solution/test-harness code).
 
 ## Commands
 
 - Install: `npm install` (the `postinstall` script runs `prisma generate`).
 - Setup: copy `.env.example` to `.env`, then `npx prisma db push` and seed with `npx tsx prisma/seed.ts`.
+- Optional email/OAuth: `RESEND_API_KEY` + `EMAIL_FROM`, `GITHUB_CLIENT_ID/SECRET`, `GOOGLE_CLIENT_ID/SECRET`. Without a Resend key, reset/verification links are printed to the server console. OAuth buttons appear only when the provider env vars are set.
 - Dev: `npm run dev` (http://localhost:3000).
 - Build/serve: `npm run build`, then `npm run start`.
 - Typecheck: `npx tsc --noEmit`.
@@ -63,14 +65,15 @@ Main parts:
 
 - `src/app/`: thin App Router route groups — `(public)`, `(auth)`, `(dashboard)` — plus root layout/page, error/loading boundaries, and `api/auth/[...all]/route.ts`.
 - `src/features/`: domain behavior. Each feature owns `actions/`, `components/`, `queries/`, `schemas/`, and `types/` as needed:
-  - `auth`: login/register/logout actions, forms, Zod schemas.
-  - `curriculum`: read queries for courses-with-progress and a single lesson.
+  - `auth`: login/register/logout, password reset, social sign-in, forms, Zod schemas.
+  - `curriculum`: courses-with-progress, single lesson, catalog, quiz-by-slug, and lesson navigation queries.
   - `progress`: user stats and recent submissions queries.
-  - `workspace`: run/submit/draft/reset actions, autosave hook, Monaco editor, instruction/terminal panes, workspace shell.
-  - `admin-studio`: course/module/lesson CRUD actions, editor forms, admin curriculum query, schemas.
+  - `workspace`: run/submit/draft/reset and article/quiz actions, autosave hook, Monaco editor, instruction/terminal panes, article/quiz/workspace views.
+  - `profile`: profile settings actions and forms.
+  - `admin-studio`: course/module/lesson/quiz CRUD actions, editor forms, admin curriculum query, schemas.
 - `src/components/ui/`: shared Radix UI / Tailwind primitives (button, card, dialog, tabs, etc.). There is no `src/components/shared/` directory.
 - `src/components/markdown-content.tsx`: shared `react-markdown` renderer (`remark-gfm` + `rehype-highlight`) used by the workspace instruction pane and article lessons.
-- `src/lib/`: `db.ts` (Prisma singleton), `auth.ts` (Better Auth config), `rust-runner.ts` (Playground HTTP boundary), `streak.ts` (UTC-day streak math), `utils.ts`.
+- `src/lib/`: `db.ts` (Prisma singleton), `auth.ts` (Better Auth config), `email.ts` (Resend/dev email), `rust-runner.ts` (Playground HTTP boundary), `streak.ts` (UTC-day streak math), `utils.ts`.
 - `src/types/`: shared types such as `ActionResponse<T>`.
 - `src/proxy.ts`: route protection for `/learn`, `/workspace`, and `/admin`.
 - `prisma/`: `schema.prisma` (Better Auth tables + curriculum/progress models), `seed.ts`, and the ignored `dev.db`.
@@ -83,11 +86,13 @@ Main parts:
 - Reads live in `features/<name>/queries/`; writes live in `features/<name>/actions/` with `"use server"`. Pages call query modules and must not query Prisma directly.
 - Server Actions validate raw `FormData` through a Zod schema in `features/<name>/schemas/`, obtain the session with `auth.api.getSession({ headers: await headers() })`, then enforce authorization before DB/external work. Return `ActionResponse<T>` from `src/types/action-response.ts`; validation failures return `parsed.error.flatten().fieldErrors`.
 - Admin actions/queries must explicitly check `session.user.role === "ADMIN"` (not just rely on `src/proxy.ts`). Learner queries/actions are scoped to `session.user.id`.
-- Curriculum hierarchy is `Course -> Module -> Lesson`; learner state is `UserLessonProgress` and `SubmissionLog`. Progress upserts use the `userId_lessonId` compound unique key.
+- Curriculum hierarchy is `Course -> Module -> Lesson`; learner state is `UserLessonProgress`, `SubmissionLog`, `QuizAttempt`; quiz content is `QuizQuestion`. Progress upserts use the `userId_lessonId` compound unique key.
 - Mutations that affect other views call `revalidatePath()` (e.g. admin course writes revalidate `/admin/courses` and `/learn`).
 - Submissions that update logs, progress, XP, and streak together run inside `db.$transaction()`.
 - Keep Rust execution server-authoritative in `src/lib/rust-runner.ts`: POST to `RUST_RUNNER_URL` with a 12s `AbortController`. Never run `rustc`, `cargo`, or `child_process` on the host.
-- Lesson content is markdown: render it with `MarkdownContent` (`react-markdown` + `remark-gfm` + `rehype-highlight`), not raw text. The `workspace/[lessonSlug]` page branches on `lessonType`: `CODING` -> `WorkspaceShell`, `ARTICLE` -> `ArticleLesson`, `QUIZ` -> `QuizLesson` (currently a placeholder).
+- Lesson content is markdown: render it with `MarkdownContent` (`react-markdown` + `remark-gfm` + `rehype-highlight`), not raw text. The `workspace/[lessonSlug]` page branches on `lessonType`: `CODING` -> `WorkspaceShell`, `ARTICLE` -> `ArticleLesson`, `QUIZ` -> `QuizLesson`.
+- Quiz correct answers live only in `QuizQuestion.correctJson` server-side. `getQuizByLessonSlug` must never select `correctJson`; scoring happens in `submitQuizAttempt`.
+- Article/quiz completion awards XP once and updates streaks through the same `UserLessonProgress`/`User` transaction pattern as coding submissions.
 - `runRustCode` executes user code without tests; only `submitLessonSolution` appends `lesson.testHarnessCode` and runs with tests. Student-facing queries must omit `solutionCode` and `testHarnessCode`.
 - Session-dependent pages/layouts declare `export const instant = false;` (Cache Components); follow the existing pattern when adding such routes.
 - Reuse `src/components/ui/*` rather than duplicating controls.
@@ -97,11 +102,14 @@ Main parts:
 ## Gotchas
 
 - **Never add `src/middleware.ts`.** Next 16.5.1 rejects it alongside `src/proxy.ts`, which this app uses for auth redirects.
-- **`npx prisma generate` can fail on Windows** with `EPERM` renaming `node_modules/.prisma/client/query_engine-windows.dll.node.tmp…`; stop Node/dev processes and retry. `npx prisma db push` still works. Regenerate after schema changes.
+- **`npx prisma generate` can fail on Windows** with `EPERM` renaming `node_modules/.prisma/client/query_engine-windows.dll.node.tmp…`; stop Node/dev processes and retry. `npx prisma db push` still updates the generated client/types even when the engine rename fails. Regenerate after schema changes.
+- **`npx tsc --noEmit` can fail with TS6053 for `.next/dev/types/*`** after the dev server stops or a build replaces `.next/`. Delete the generated `tsconfig.tsbuildinfo` and rerun.
 - **Seeding is manual.** There is no `db:seed` script; run `npx tsx prisma/seed.ts` after `npx prisma db push`.
 - `prisma/dev.db` and `prisma/migrations/` are gitignored, as are `.env*` (except `.env.example`). Never commit `.env`.
 - `.env` is secret-bearing and is not readable by inspection tooling — only `.env.example` is readable.
 - **Vitest stays on 3.x.** Vitest 5 requires `@types/node` >=22, but this repo uses `@types/node` ^20; installing Vitest 5 causes an npm peer-dependency conflict.
 - `npm run lint` currently reports 0 errors and 0 warnings.
-- `tsconfig.tsbuildinfo`, `.next/`, and `next-env.d.ts` are generated/gitignored; do not hand-edit.
+- `tsconfig.tsbuildinfo`, `.next/`, and `next-env.d.ts` are generated/gitignored; do not hand-edit. Deleting `tsconfig.tsbuildinfo` is safe when `tsc` reports stale generated types.
+- Auth email verification is enabled but not required at login. `sendOnSignUp: true` sends a verification link; `requireEmailVerification` is still false so existing users are not locked out.
+- OAuth login cannot be verified without provider credentials; keep the conditional `getEnabledProviders` pattern so buttons only render when configured.
 - `experimental.agentFeedback` is on, so `next dev` appends a block to AGENTS.md. Leave it alone.

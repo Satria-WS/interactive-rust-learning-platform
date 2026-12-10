@@ -41,6 +41,8 @@ export async function upsertLesson(
       }
     })(),
     xpReward: Number(formData.get("xpReward") ?? 10),
+    estimatedMinutes: Number(formData.get("estimatedMinutes") ?? 5),
+    quizPassingScore: Number(formData.get("quizPassingScore") ?? 70),
     orderIndex: Number(formData.get("orderIndex") ?? 1),
   };
 

@@ -14,6 +14,7 @@ export async function getLessonBySlug(userId: string, slug: string) {
       contentMarkdown: true,
       starterCode: true,
       xpReward: true,
+      estimatedMinutes: true,
       orderIndex: true,
       hintsJson: true,
       lessonProgress: {

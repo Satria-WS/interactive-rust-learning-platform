@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState, useSyncExternalStore, useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, Play, RotateCcw, Send } from "lucide-react";
 import Confetti from "canvas-confetti";
@@ -17,6 +18,8 @@ import { runRustCode } from "@/features/workspace/actions/run-rust-code";
 import { submitLessonSolution } from "@/features/workspace/actions/submit-lesson-solution";
 import { useAutoSaveCode } from "@/features/workspace/hooks/use-auto-save-code";
 import InstructionPane from "@/features/workspace/components/instruction-pane";
+import LessonNavigation from "@/features/workspace/components/lesson-navigation";
+import type { LessonNavigation as LessonNavigationData } from "@/features/curriculum/queries/get-lesson-navigation";
 import RustMonacoEditor from "@/features/workspace/components/rust-monaco-editor";
 import TerminalOutputPane from "@/features/workspace/components/terminal-output-pane";
 import type { RustExecutionResult } from "@/features/workspace/types/workspace.types";
@@ -41,6 +44,7 @@ type PendingAction = "run" | "submit" | "reset" | null;
 
 export default function WorkspaceShell({
   lesson,
+  navigation,
 }: {
   lesson: {
     slug: string;
@@ -54,6 +58,7 @@ export default function WorkspaceShell({
     status: string | null;
     attemptsCount: number;
   };
+  navigation: LessonNavigationData;
 }) {
   const router = useRouter();
   const isMobile = useSyncExternalStore(
@@ -68,6 +73,7 @@ export default function WorkspaceShell({
   const autosave = useAutoSaveCode(code, lesson.slug);
   const [message, setMessage] = useState("");
   const [showConfetti, setShowConfetti] = useState(false);
+  const [passed, setPassed] = useState(false);
 
   // Trigger confetti when tests pass
   useEffect(() => {
@@ -157,8 +163,10 @@ export default function WorkspaceShell({
       const response = await submitLessonSolution(null, getFormData());
       setMessage(response.message);
       setOutput(response.data ?? null);
+      const didPass = Boolean(response.data?.passed);
+      setPassed(didPass);
 
-      if (response.data?.passed) {
+      if (didPass) {
         toast.success(response.message);
         setShowConfetti(true);
       } else {
@@ -168,6 +176,7 @@ export default function WorkspaceShell({
       console.error("Could not submit lesson solution.", error);
       setMessage("Could not submit this solution. Please try again.");
       toast.error("Could not submit this solution. Please try again.");
+      setPassed(false);
       setOutput({
         stdout: "",
         stderr: "The submission request failed.",
@@ -208,6 +217,7 @@ export default function WorkspaceShell({
         setCode(lesson.starterCode);
         setOutput(null);
         setOutputMode(null);
+        setPassed(false);
       }
     } catch (error) {
       console.error("Could not reset lesson code.", error);
@@ -293,11 +303,20 @@ export default function WorkspaceShell({
                 ? "Lesson completed"
                 : `Complete the tests to earn ${lesson.xpReward} XP`)}
           </p>
-          {lesson.status === "COMPLETED" && (
-            <span className="shrink-0 text-xs font-semibold text-zinc-600">
-              Already completed
-            </span>
-          )}
+          <div className="flex shrink-0 items-center gap-2">
+            {lesson.status === "COMPLETED" && (
+              <span className="text-xs font-semibold text-zinc-600">
+                Already completed
+              </span>
+            )}
+            {passed && navigation.next && (
+              <Button asChild size="sm">
+                <Link href={`/workspace/${navigation.next.slug}`}>
+                  Next lesson →
+                </Link>
+              </Button>
+            )}
+          </div>
         </div>
       </div>
     );
@@ -323,7 +342,8 @@ export default function WorkspaceShell({
           <p className="truncate text-xs text-zinc-600">{lesson.courseTitle}</p>
           <h1 className="truncate text-lg font-bold">{lesson.title}</h1>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <LessonNavigation navigation={navigation} />
           <Button
             type="button"
             variant="outline"

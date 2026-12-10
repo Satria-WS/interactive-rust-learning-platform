@@ -38,6 +38,8 @@ export default function AddLessonForm({
               testHarnessCode: "",
               hintsJson: [],
               xpReward: 10,
+              estimatedMinutes: 5,
+              quizPassingScore: 70,
               orderIndex,
             }}
             onSaved={() => setOpen(false)}

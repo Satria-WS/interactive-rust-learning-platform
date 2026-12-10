@@ -91,73 +91,85 @@ Dokumen ini adalah **checklist eksekusi**. Kerjakan dari atas ke bawah, jangan l
 
 ## Step 5 — Article lesson + completion
 
-- [ ] Tambah `estimatedMinutes` ke model `Lesson` (Prisma)
-- [ ] Buat `src/features/workspace/actions/complete-article-lesson.ts`
-- [ ] Action: validasi Zod, cek session, cek lesson published, upsert progress `COMPLETED`, award XP sekali, update streak
-- [ ] Buat article reader: markdown + tombol "Mark as complete" + status selesai
-- [ ] `revalidatePath("/learn")` dan workspace
-- [ ] Update admin form `lesson-editor-form.tsx` untuk edit `estimatedMinutes`
+- [X] Tambah `estimatedMinutes` ke model `Lesson` (Prisma)
+- [X] Buat `src/features/workspace/actions/complete-article-lesson.ts`
+- [X] Action: validasi Zod, cek session, cek lesson published, upsert progress `COMPLETED`, award XP sekali, update streak
+- [X] Buat article reader: markdown + tombol "Mark as complete" + status selesai
+- [X] `revalidatePath("/learn")` dan workspace
+- [X] Update admin form `lesson-editor-form.tsx` untuk edit `estimatedMinutes`
 
 **Selesai jika:** article bisa diselesaikan dan XP hanya diberikan sekali.
+
+> **Hasil:** `estimatedMinutes` dan `quizPassingScore` ditambahkan ke `Lesson`; `CompleteArticleButton` memakai `useActionState`; XP/streak hanya diberikan saat completion pertama. Diverifikasi E2E: artikel selesai, XP 10, tombol berubah menjadi "Completed".
 
 ---
 
 ## Step 6 — Quiz engine
 
-- [ ] Tambah model `QuizQuestion` + `QuizAttempt` (atau JSON soal di `Lesson` + attempt terpisah)
-- [ ] Tipe soal: single choice, multiple choice, code-output prediction
-- [ ] Buat schema Zod quiz
-- [ ] Buat query `getQuizByLessonSlug` (tanpa jawaban benar ke client)
-- [ ] Buat action `submitQuizAttempt`: nilai di server, simpan attempt, XP sekali saat lulus
-- [ ] Buat UI quiz runner: soal, pilihan, feedback, skor, tombol ulangi
-- [ ] Tambah editor quiz di admin-studio
+- [X] Tambah model `QuizQuestion` + `QuizAttempt`
+- [X] Tipe soal: `SINGLE` dan `MULTIPLE`; code-output prediction ditulis sebagai `SINGLE` dengan snippet di prompt
+- [X] Buat schema Zod quiz (`adminQuizQuestionsSchema`, `quizAnswersSchema`, `submitQuizAttemptSchema`)
+- [X] Buat query `getQuizByLessonSlug` (tanpa jawaban benar ke client)
+- [X] Buat action `submitQuizAttempt`: nilai di server, simpan attempt, XP sekali saat lulus
+- [X] Buat UI quiz runner: soal, pilihan, feedback, skor, tombol ulangi
+- [X] Tambah editor quiz di admin-studio (textarea JSON dengan validasi)
 
 **Selesai jika:** lesson `QUIZ` bisa dikerjakan, dinilai, dan memberi XP.
+
+> **Hasil:** Kuis E2E 2/2 (100%) lulus, mendapat XP 10, feedback per soal dan explanation tampil. Admin dapat mengedit soal lewat textarea JSON; jawaban benar tidak pernah dikirim ke client sebelum submit.
 
 ---
 
 ## Step 7 — Navigasi lesson
 
-- [ ] Buat query `getLessonNavigation(slug)` -> prev/next dalam urutan course
-- [ ] Tambah tombol Prev/Next di workspace/reader/quiz
-- [ ] Buat layar "Lesson complete" dengan CTA ke lesson berikutnya
-- [ ] Setelah submit lulus, tampilkan tombol "Next lesson"
+- [X] Buat query `getLessonNavigation(slug)` -> prev/next dalam urutan course
+- [X] Tambah tombol Prev/Next di workspace/reader/quiz
+- [X] Buat status "Lesson complete" dengan CTA ke lesson berikutnya
+- [X] Setelah submit lulus, tampilkan tombol "Next lesson"
 
 **Selesai jika:** user bisa berpindah lesson tanpa kembali ke `/learn`.
+
+> **Hasil:** `LessonNavigation` dipakai di article, quiz, dan header workspace; tombol "Next lesson" muncul di footer workspace setelah submit lulus. Diverifikasi E2E.
 
 ---
 
 ## Step 8 — Profil & settings
 
-- [ ] Halaman `/profile`: nama, email, XP, streak, course selesai, submission terakhir
-- [ ] Halaman `/settings`: ubah nama, ubah password, logout semua session, hapus akun
-- [ ] Action `updateProfile`, `changePassword`, `deleteAccount` dengan Zod + scope `session.user.id`
-- [ ] Tambah menu profil di `(dashboard)/layout.tsx`
+- [X] Halaman `/profile`: nama, email, XP, streak, course selesai, submission terakhir
+- [X] Halaman `/settings`: ubah nama, ubah password, logout semua session, hapus akun
+- [X] Action `updateProfile`, `changePassword`, `deleteAccount` dengan Zod + scope `session.user.id`
+- [X] Tambah menu profil di `(dashboard)/layout.tsx`
 
 **Selesai jika:** user bisa melihat dan mengelola akunnya sendiri.
+
+> **Hasil:** Profil menampilkan stats, progress course, dan attempts. Settings memakai `useActionState`; ubah password tidak lagi memaksa logout (cookie sesi tetap), revoke session dan update nama diverifikasi E2E. Hapus akun memakai `auth.api.deleteUser` dengan konfirmasi password.
 
 ---
 
 ## Step 9 — Auth lanjutan
 
-- [ ] Aktifkan email verification di `src/lib/auth.ts`
-- [ ] Aktifkan forgot/reset password (butuh provider email)
-- [ ] Tambah OAuth GitHub/Google (`socialProviders`)
-- [ ] Halaman `/forgot-password` dan `/reset-password`
-- [ ] Tampilkan status verifikasi di settings
+- [X] Aktifkan email verification di `src/lib/auth.ts`
+- [X] Aktifkan forgot/reset password (butuh provider email)
+- [X] Tambah OAuth GitHub/Google (`socialProviders`, aktif hanya jika env diisi)
+- [X] Halaman `/forgot-password` dan `/reset-password`
+- [X] Tampilkan status verifikasi di settings
 
 **Selesai jika:** user bisa reset password, verifikasi email, dan login OAuth.
+
+> **Hasil:** Email memakai Resend jika `RESEND_API_KEY` diisi; tanpa key, link dicetak ke console server (mode development). Reset password + login dengan password baru, verifikasi email, dan tombol resend diverifikasi E2E. OAuth GitHub/Google butuh `GITHUB_CLIENT_ID/SECRET` atau `GOOGLE_CLIENT_ID/SECRET`; tombol hanya muncul jika provider aktif dan belum diuji tanpa kredensial.
 
 ---
 
 ## Step 10 — Katalog & pencarian
 
-- [ ] Halaman `/courses`: semua course published + progress
-- [ ] Search course/lesson (Prisma `contains`) + filter difficulty
-- [ ] Tampilkan estimasi durasi, jumlah lesson, progress
-- [ ] Tambah link katalog di navigasi
+- [X] Halaman `/courses`: semua course published + progress
+- [X] Search course/lesson (Prisma `contains`) + filter difficulty
+- [X] Tampilkan estimasi durasi, jumlah lesson, progress
+- [X] Tambah link katalog di navigasi
 
 **Selesai jika:** course bisa dicari dan difilter.
+
+> **Hasil:** `/courses` mendukung search `q` + filter difficulty, menampilkan jumlah lesson, total menit, progress, dan tombol continue/review. Diverifikasi E2E search "E2E" + filter `BEGINNER`.
 
 ---
 

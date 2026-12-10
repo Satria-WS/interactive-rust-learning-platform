@@ -14,6 +14,8 @@ export const adminLessonSchema = z.object({
   testHarnessCode: z.string().min(1),
   hintsJson: hintsJsonSchema,
   xpReward: z.number().int().min(1),
+  estimatedMinutes: z.number().int().min(1),
+  quizPassingScore: z.number().int().min(1).max(100),
   orderIndex: z.number().int().min(1),
 });
 
@@ -44,3 +46,40 @@ export const updateModuleSchema = adminModuleSchema
 export const deleteLessonSchema = z.object({
   id: z.string().min(1, "Lesson id is required."),
 });
+export const adminQuizQuestionSchema = z
+  .object({
+    prompt: z.string().trim().min(1),
+    type: z.enum(["SINGLE", "MULTIPLE"]),
+    options: z.array(z.string().trim().min(1)).min(2).max(8),
+    correct: z.array(z.number().int().min(0)).min(1),
+    explanation: z.string().trim().optional().default(""),
+  })
+  .superRefine((question, ctx) => {
+    const uniqueCorrect = new Set(question.correct);
+    if (uniqueCorrect.size !== question.correct.length) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Correct answers must be unique.",
+        path: ["correct"],
+      });
+    }
+    if (question.correct.some((index) => index >= question.options.length)) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Correct answer index is out of range.",
+        path: ["correct"],
+      });
+    }
+    if (question.type === "SINGLE" && question.correct.length !== 1) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Single-choice questions need exactly one correct answer.",
+        path: ["correct"],
+      });
+    }
+  });
+
+export const adminQuizQuestionsSchema = z
+  .array(adminQuizQuestionSchema)
+  .min(1)
+  .max(50);

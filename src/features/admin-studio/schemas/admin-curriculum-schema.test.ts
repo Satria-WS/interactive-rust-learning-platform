@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   adminCourseSchema,
   adminLessonSchema,
+  adminQuizQuestionsSchema,
   deleteLessonSchema,
   updateCourseSchema,
   updateModuleSchema,
@@ -19,6 +20,8 @@ const validLesson = {
   testHarnessCode: "#[cfg(test)] mod tests {}",
   hintsJson: ["A hint"],
   xpReward: 10,
+  estimatedMinutes: 5,
+  quizPassingScore: 70,
   orderIndex: 1,
 };
 
@@ -150,5 +153,65 @@ describe("deleteLessonSchema", () => {
   it("requires a lesson id", () => {
     expect(deleteLessonSchema.safeParse({ id: "lesson-1" }).success).toBe(true);
     expect(deleteLessonSchema.safeParse({ id: "" }).success).toBe(false);
+  });
+});
+
+
+describe("adminQuizQuestionsSchema", () => {
+  it("accepts a single-choice question", () => {
+    const result = adminQuizQuestionsSchema.safeParse([
+      {
+        prompt: "What is Rust?",
+        type: "SINGLE",
+        options: ["A language", "A database"],
+        correct: [0],
+        explanation: "Rust is a programming language.",
+      },
+    ]);
+
+    expect(result.success).toBe(true);
+  });
+
+  it("accepts a multiple-choice question", () => {
+    const result = adminQuizQuestionsSchema.safeParse([
+      {
+        prompt: "Pick the valid types",
+        type: "MULTIPLE",
+        options: ["i32", "u8", "banana"],
+        correct: [0, 1],
+      },
+    ]);
+
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects a single-choice question with many correct answers", () => {
+    const result = adminQuizQuestionsSchema.safeParse([
+      {
+        prompt: "Pick one",
+        type: "SINGLE",
+        options: ["a", "b"],
+        correct: [0, 1],
+      },
+    ]);
+
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects an out-of-range correct answer", () => {
+    const result = adminQuizQuestionsSchema.safeParse([
+      {
+        prompt: "Pick one",
+        type: "SINGLE",
+        options: ["a", "b"],
+        correct: [5],
+      },
+    ]);
+
+    expect(result.success).toBe(false);
+  });
+
+  it("requires at least one question", () => {
+    expect(adminQuizQuestionsSchema.safeParse([]).success).toBe(false);
   });
 });

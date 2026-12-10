@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  completeArticleLessonSchema,
+  quizAnswersSchema,
   resetLessonCodeSchema,
   runRustCodeSchema,
   saveDraftCodeSchema,
   submitLessonSolutionSchema,
+  submitQuizAttemptSchema,
   workspaceHintsSchema,
 } from "./workspace-schema";
 
@@ -86,5 +89,51 @@ describe("workspaceHintsSchema", () => {
     const result = workspaceHintsSchema.safeParse(["hint", 42]);
 
     expect(result.success).toBe(false);
+  });
+});
+
+
+describe("completeArticleLessonSchema", () => {
+  it("requires a lesson slug", () => {
+    expect(
+      completeArticleLessonSchema.safeParse({ lessonSlug: "hello-rust" })
+        .success,
+    ).toBe(true);
+    expect(
+      completeArticleLessonSchema.safeParse({ lessonSlug: "" }).success,
+    ).toBe(false);
+  });
+});
+
+describe("submitQuizAttemptSchema", () => {
+  it("requires a lesson slug and answers JSON", () => {
+    expect(
+      submitQuizAttemptSchema.safeParse({
+        lessonSlug: "quiz-1",
+        answersJson: "{}",
+      }).success,
+    ).toBe(true);
+    expect(
+      submitQuizAttemptSchema.safeParse({
+        lessonSlug: "quiz-1",
+        answersJson: "",
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe("quizAnswersSchema", () => {
+  it("accepts a map of question ids to selected indexes", () => {
+    const result = quizAnswersSchema.safeParse({
+      "question-1": [0],
+      "question-2": [0, 2],
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects negative and non-integer indexes", () => {
+    expect(quizAnswersSchema.safeParse({ q: [-1] }).success).toBe(false);
+    expect(quizAnswersSchema.safeParse({ q: [1.5] }).success).toBe(false);
   });
 });

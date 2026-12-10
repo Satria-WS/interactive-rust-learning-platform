@@ -6,6 +6,7 @@ import CreateModuleForm from "@/features/admin-studio/components/create-module-f
 import CourseEditorForm from "@/features/admin-studio/components/course-editor-form";
 import LessonEditorForm from "@/features/admin-studio/components/lesson-editor-form";
 import ModuleEditorForm from "@/features/admin-studio/components/module-editor-form";
+import QuizEditorForm from "@/features/admin-studio/components/quiz-editor-form";
 import TestHarnessPreview from "@/features/admin-studio/components/test-harness-preview";
 import { hintsJsonSchema } from "@/features/admin-studio/schemas/admin-curriculum-schema";
 
@@ -89,10 +90,18 @@ export default async function AdminCoursesPage() {
                               testHarnessCode: lesson.testHarnessCode,
                               hintsJson: hintsJsonSchema.parse(lesson.hintsJson),
                               xpReward: lesson.xpReward,
+                              estimatedMinutes: lesson.estimatedMinutes,
+                              quizPassingScore: lesson.quizPassingScore,
                               orderIndex: lesson.orderIndex,
                             }}
                           />
                           <TestHarnessPreview code={lesson.testHarnessCode} />
+                          {lesson.lessonType === "QUIZ" && (
+                            <QuizEditorForm
+                              lessonId={lesson.id}
+                              questions={lesson.quizQuestions}
+                            />
+                          )}
                         </div>
                       ))}
                     </div>

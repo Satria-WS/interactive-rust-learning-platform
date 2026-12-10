@@ -22,3 +22,16 @@ export const saveDraftCodeSchema = z.object({
 export const resetLessonCodeSchema = z.object({
   lessonSlug,
 });
+export const completeArticleLessonSchema = z.object({
+  lessonSlug,
+});
+
+export const quizAnswersSchema = z.record(
+  z.string(),
+  z.array(z.number().int().min(0)),
+);
+
+export const submitQuizAttemptSchema = z.object({
+  lessonSlug,
+  answersJson: z.string().min(1, "Answers are required"),
+});

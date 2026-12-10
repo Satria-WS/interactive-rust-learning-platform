@@ -46,3 +46,27 @@ export type LessonWithProgress = Prisma.LessonGetPayload<{
     lessonProgress: UserLessonProgressArgs;
   };
 }>;
+export type QuizQuestionView = {
+  id: string;
+  prompt: string;
+  type: "SINGLE" | "MULTIPLE";
+  options: string[];
+  explanation: string | null;
+};
+
+export type QuizQuestionResult = {
+  questionId: string;
+  correct: boolean;
+  selected: number[];
+  correctAnswers: number[];
+  explanation: string | null;
+};
+
+export type QuizSubmissionResult = {
+  score: number;
+  total: number;
+  percentage: number;
+  passed: boolean;
+  xpEarned: number;
+  results: QuizQuestionResult[];
+};

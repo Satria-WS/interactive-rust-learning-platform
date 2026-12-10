@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { loginSchema, registerSchema } from "./auth-schema";
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+} from "./auth-schema";
 
 describe("loginSchema", () => {
   it("accepts a valid email and password", () => {
@@ -73,5 +78,52 @@ describe("registerSchema", () => {
     });
 
     expect(result.success).toBe(false);
+  });
+});
+
+
+describe("forgotPasswordSchema", () => {
+  it("accepts a valid email", () => {
+    expect(
+      forgotPasswordSchema.safeParse({ email: "student@example.com" }).success,
+    ).toBe(true);
+  });
+
+  it("rejects an invalid email", () => {
+    expect(
+      forgotPasswordSchema.safeParse({ email: "nope" }).success,
+    ).toBe(false);
+  });
+});
+
+describe("resetPasswordSchema", () => {
+  it("accepts matching strong passwords", () => {
+    expect(
+      resetPasswordSchema.safeParse({
+        token: "token",
+        newPassword: "rustacean1",
+        confirmPassword: "rustacean1",
+      }).success,
+    ).toBe(true);
+  });
+
+  it("rejects mismatched passwords", () => {
+    expect(
+      resetPasswordSchema.safeParse({
+        token: "token",
+        newPassword: "rustacean1",
+        confirmPassword: "rustacean2",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("rejects a missing token", () => {
+    expect(
+      resetPasswordSchema.safeParse({
+        token: "",
+        newPassword: "rustacean1",
+        confirmPassword: "rustacean1",
+      }).success,
+    ).toBe(false);
   });
 });

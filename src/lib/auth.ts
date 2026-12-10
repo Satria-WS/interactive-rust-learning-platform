@@ -3,6 +3,26 @@ import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 
 import { db } from "@/lib/db";
+import { sendEmail } from "@/lib/email";
+
+const socialProviders: {
+  github?: { clientId: string; clientSecret: string };
+  google?: { clientId: string; clientSecret: string };
+} = {};
+
+if (process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET) {
+  socialProviders.github = {
+    clientId: process.env.GITHUB_CLIENT_ID,
+    clientSecret: process.env.GITHUB_CLIENT_SECRET,
+  };
+}
+
+if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+  socialProviders.google = {
+    clientId: process.env.GOOGLE_CLIENT_ID,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+  };
+}
 
 export const auth = betterAuth({
   database: prismaAdapter(db, {
@@ -12,7 +32,25 @@ export const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET,
   emailAndPassword: {
     enabled: true,
+    sendResetPassword: async ({ user, url }) => {
+      await sendEmail({
+        to: user.email,
+        subject: "Reset your KaratRust password",
+        text: `Open this link to reset your password:\n\n${url}`,
+      });
+    },
   },
+  emailVerification: {
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendEmail({
+        to: user.email,
+        subject: "Verify your KaratRust email",
+        text: `Open this link to verify your email:\n\n${url}`,
+      });
+    },
+    sendOnSignUp: true,
+  },
+  socialProviders,
   user: {
     additionalFields: {
       role: {
@@ -37,4 +75,3 @@ export const auth = betterAuth({
   },
   plugins: [nextCookies()],
 });
-
