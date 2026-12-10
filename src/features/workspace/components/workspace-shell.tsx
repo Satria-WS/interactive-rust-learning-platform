@@ -280,7 +280,11 @@ export default function WorkspaceShell({
           </div>
         </div>
         <div className="min-h-0 flex-1">
-          <RustMonacoEditor code={code} onChange={setCode} />
+          <RustMonacoEditor
+            code={code}
+            onChange={setCode}
+            path={`karatrust/workspace/${lesson.slug}.rs`}
+          />
         </div>
         <div className="flex min-h-10 items-center justify-between gap-4 border-t border-zinc-200 px-3 py-2">
           <p role="status" className="text-sm text-zinc-700" aria-live="polite">
