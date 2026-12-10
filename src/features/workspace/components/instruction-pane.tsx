@@ -2,6 +2,7 @@
 
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import MarkdownContent from "@/components/markdown-content";
 import HintDrawer from "@/features/workspace/components/hint-drawer";
 
 export default function InstructionPane({
@@ -23,9 +24,7 @@ export default function InstructionPane({
         </CardHeader>
         <CardContent className="h-[calc(100%-4rem)]">
           <ScrollArea className="h-full">
-            <div className="whitespace-pre-wrap text-sm leading-6">
-              {contentMarkdown}
-            </div>
+            <MarkdownContent content={contentMarkdown} />
           </ScrollArea>
         </CardContent>
       </Card>

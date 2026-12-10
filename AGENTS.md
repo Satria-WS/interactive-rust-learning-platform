@@ -57,7 +57,7 @@ Main parts:
 - Build/serve: `npm run build`, then `npm run start`.
 - Typecheck: `npx tsc --noEmit`.
 - Lint: `npm run lint` (ESLint 10 + `eslint-config-next/core-web-vitals` + `typescript`). Target paths with `npm run lint -- <path>`.
-- Tests: `npm run test:run` (Vitest, one-off) or `npm test` (watch). Run a single file with `npx vitest run src/lib/streak.test.ts`. Unit tests cover `src/lib/streak.ts` and the Zod schemas; there are no component/E2E tests committed. `npx tsc --noEmit` and targeted `npm run lint -- <path>` remain the type/lint gates.
+- Tests: `npm run test:run` (Vitest, one-off) or `npm test` (watch). Run a single file with `npx vitest run src/lib/streak.test.ts` or a single test with `npx vitest run -t "increments when the last activity was yesterday"`. Unit tests cover `src/lib/streak.ts` and the Zod schemas; there are no component/E2E tests committed. `npx tsc --noEmit` and targeted `npm run lint -- <path>` remain the type/lint gates.
 
 ## Code layout
 
@@ -69,6 +69,7 @@ Main parts:
   - `workspace`: run/submit/draft/reset actions, autosave hook, Monaco editor, instruction/terminal panes, workspace shell.
   - `admin-studio`: course/module/lesson CRUD actions, editor forms, admin curriculum query, schemas.
 - `src/components/ui/`: shared Radix UI / Tailwind primitives (button, card, dialog, tabs, etc.). There is no `src/components/shared/` directory.
+- `src/components/markdown-content.tsx`: shared `react-markdown` renderer (`remark-gfm` + `rehype-highlight`) used by the workspace instruction pane and article lessons.
 - `src/lib/`: `db.ts` (Prisma singleton), `auth.ts` (Better Auth config), `rust-runner.ts` (Playground HTTP boundary), `streak.ts` (UTC-day streak math), `utils.ts`.
 - `src/types/`: shared types such as `ActionResponse<T>`.
 - `src/proxy.ts`: route protection for `/learn`, `/workspace`, and `/admin`.
@@ -86,6 +87,7 @@ Main parts:
 - Mutations that affect other views call `revalidatePath()` (e.g. admin course writes revalidate `/admin/courses` and `/learn`).
 - Submissions that update logs, progress, XP, and streak together run inside `db.$transaction()`.
 - Keep Rust execution server-authoritative in `src/lib/rust-runner.ts`: POST to `RUST_RUNNER_URL` with a 12s `AbortController`. Never run `rustc`, `cargo`, or `child_process` on the host.
+- Lesson content is markdown: render it with `MarkdownContent` (`react-markdown` + `remark-gfm` + `rehype-highlight`), not raw text. The `workspace/[lessonSlug]` page branches on `lessonType`: `CODING` -> `WorkspaceShell`, `ARTICLE` -> `ArticleLesson`, `QUIZ` -> `QuizLesson` (currently a placeholder).
 - `runRustCode` executes user code without tests; only `submitLessonSolution` appends `lesson.testHarnessCode` and runs with tests. Student-facing queries must omit `solutionCode` and `testHarnessCode`.
 - Session-dependent pages/layouts declare `export const instant = false;` (Cache Components); follow the existing pattern when adding such routes.
 - Reuse `src/components/ui/*` rather than duplicating controls.

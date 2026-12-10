@@ -4,7 +4,7 @@ Dokumen ini adalah **checklist eksekusi**. Kerjakan dari atas ke bawah, jangan l
 
 **Cara pakai:** setiap kali satu step selesai dan sudah diverifikasi, ubah `- [ ]` menjadi `- [X]`. Jangan tandai `[X]` kalau `npx tsc --noEmit` atau `npm run lint` masih error.
 
-**Sudah dihapus dari rencana sebelumnya (tidak diperlukan):** monetization/subscription, email reminder/digest, i18n, visualisasi ownership/borrow, dan daily challenge. Fokus hanya ke fitur inti learning + engagement + Rust.
+**Sudah dihapus dari rencana sebelumnya (tidak diperlukan):** monetization/subscription, email reminder/digest, i18n, visualisasi ownership/borrow, daily challenge, sertifikat, dan diskusi/Q&A. Fokus hanya ke fitur inti learning + engagement + Rust.
 
 ---
 
@@ -40,31 +40,36 @@ Dokumen ini adalah **checklist eksekusi**. Kerjakan dari atas ke bawah, jangan l
 
 ## Step 2 — Test runner (agar fitur baru aman)
 
-**Tujuan:** repo sekarang belum punya test runner; tambahkan agar step berikutnya bisa diverifikasi.
+**Tujuan:** menambahkan test runner agar fitur baru bisa diverifikasi otomatis.
 
-- [X] Install `vitest` (+ `@vitest/coverage-v8` bila perlu) dan tambahkan script `"test": "vitest"`, `"test:run": "vitest run"`
+- [X] Install `vitest` dan tambahkan script `"test": "vitest"`, `"test:run": "vitest run"` (coverage belum dipasang)
 - [X] Tambah unit test untuk `src/lib/streak.ts` (`getActiveStreak`, `getNextStreak`)
 - [X] Tambah unit test untuk schema Zod (`auth-schema`, `workspace-schema`, `admin-curriculum-schema`)
-- [X] Verifikasi E2E sekali via Playwright headless (register -> run -> submit -> XP; admin CRUD) tanpa menambah test suite Playwright permanen
+- [X] Verifikasi E2E sekali via Playwright headless (register -> run -> submit -> XP; admin CRUD); Playwright tidak dipertahankan sebagai dependency/test suite
 - [X] Pastikan `npm run test:run` lulus
 
-**Selesai jika:** ada test runner, test streak + schema lulus, CI lokal bisa jalan.
+**Selesai jika:** `npm run test:run` lulus dan `npx tsc --noEmit` tetap bersih. Repo belum punya CI pipeline.
 
-> **Hasil:** Vitest `^3.2.7` (dipilih 3.x karena Vitest 5 menuntut `@types/node` >=22, sedangkan repo memakai `@types/node` 20). 4 file test, 40 test lulus. Jalankan satu file: `npx vitest run src/lib/streak.test.ts`.
+> **Hasil:** Vitest `^3.2.7` (dipilih 3.x karena Vitest 5 menuntut `@types/node` >=22, sedangkan repo memakai `@types/node` 20). 4 file test, 40 test lulus. Perintah:
+> - semua test: `npm run test:run`
+> - satu file: `npx vitest run src/lib/streak.test.ts`
+> - satu test berdasarkan nama: `npx vitest run -t "increments when the last activity was yesterday"`
 
 ---
 
 ## Step 3 — Markdown renderer
 
-**Tujuan:** `contentMarkdown` sekarang tampil sebagai teks mentah.
+**Tujuan:** merender `contentMarkdown` sebagai markdown kaya, bukan teks mentah.
 
-- [ ] Install `react-markdown`, `remark-gfm`, `rehype-highlight`
-- [ ] Buat komponen `MarkdownContent` di `src/components/` (shared)
-- [ ] Ganti render `whitespace-pre-wrap` di `src/features/workspace/components/instruction-pane.tsx`
-- [ ] Pastikan code block, heading, list, tabel, link tampil benar
-- [ ] Cek tidak ada HTML injection (react-markdown aman secara default)
+- [X] Install `react-markdown`, `remark-gfm`, `rehype-highlight`, dan `highlight.js` (untuk tema CSS)
+- [X] Buat komponen `MarkdownContent` di `src/components/markdown-content.tsx`
+- [X] Ganti render `whitespace-pre-wrap` di `src/features/workspace/components/instruction-pane.tsx`
+- [X] Pastikan code block, heading, list, tabel, link tampil benar
+- [X] Cek tidak ada HTML injection (react-markdown aman secara default)
 
 **Selesai jika:** lesson markdown tampil kaya dan `tsc`/lint bersih.
+
+> **Hasil:** `MarkdownContent` memakai `remark-gfm` + `rehype-highlight`; tema `github-dark.css` diimpor di `src/app/layout.tsx`; style `.markdown-content` ditambahkan ke `globals.css`; alias `@/*` untuk Vitest ditambahkan di `vitest.config.ts`. Diverifikasi lewat unit test `src/components/markdown-content.test.tsx` (heading, bold, link, list, tabel, code block, escaping HTML) dan curl SSR (article + instruction pane).
 
 ---
 
@@ -72,13 +77,15 @@ Dokumen ini adalah **checklist eksekusi**. Kerjakan dari atas ke bawah, jangan l
 
 **Tujuan:** enum `CODING`/`QUIZ`/`ARTICLE` sudah ada, tapi workspace selalu menampilkan editor.
 
-- [ ] Ubah `src/app/(dashboard)/workspace/[lessonSlug]/page.tsx` agar memilih komponen berdasarkan `lessonType`
-- [ ] `CODING` -> `WorkspaceShell` (existing)
-- [ ] `ARTICLE` -> komponen article reader baru
-- [ ] `QUIZ` -> komponen quiz runner baru (dibuat di Step 6)
-- [ ] Sembunyikan Monaco/terminal untuk `ARTICLE` dan `QUIZ`
+- [X] Ubah `src/app/(dashboard)/workspace/[lessonSlug]/page.tsx` agar memilih komponen berdasarkan `lessonType`
+- [X] `CODING` -> `WorkspaceShell` (existing)
+- [X] `ARTICLE` -> `ArticleLesson` (reader markdown + hints)
+- [X] `QUIZ` -> `QuizLesson` placeholder sementara; quiz runner penuh dibuat di Step 6
+- [X] Sembunyikan Monaco/terminal untuk `ARTICLE` dan `QUIZ`
 
 **Selesai jika:** tiga tipe lesson merender UI berbeda.
+
+> **Hasil:** ARTICLE merender markdown dan tidak menampilkan Run/Submit; QUIZ menampilkan placeholder dan tidak menampilkan Run/Submit; CODING tetap menampilkan editor, Run, dan Submit. Diverifikasi via curl SSR dengan lesson sementara (sudah dibersihkan).
 
 ---
 
@@ -177,18 +184,7 @@ Dokumen ini adalah **checklist eksekusi**. Kerjakan dari atas ke bawah, jangan l
 
 ---
 
-## Step 13 — Sertifikat
-
-- [ ] Tambah model `Certificate`
-- [ ] Generate saat semua lesson course `COMPLETED`
-- [ ] Halaman `/certificates/[code]` yang shareable
-- [ ] Tampilkan sertifikat di profil
-
-**Selesai jika:** course selesai menghasilkan sertifikat dengan kode unik.
-
----
-
-## Step 14 — Notes & bookmark
+## Step 13 — Notes & bookmark
 
 - [ ] Model `Note` dan `Bookmark`
 - [ ] Action simpan/hapus catatan per lesson
@@ -200,29 +196,18 @@ Dokumen ini adalah **checklist eksekusi**. Kerjakan dari atas ke bawah, jangan l
 
 ---
 
-## Step 15 — Playground bebas
+## Step 14 — Playground bebas
 
 - [ ] Halaman `/playground` (butuh login)
 - [ ] Reuse `RustMonacoEditor` + `runRustCode` tanpa lesson
-- [ ] Pilihan edition/channel/mode (lihat Step 19)
+- [ ] Pilihan edition/channel/mode (lihat Step 17)
 - [ ] Simpan/share snippet (opsional, model `Snippet`)
 
 **Selesai jika:** user bisa menulis & menjalankan Rust di luar lesson.
 
 ---
 
-## Step 16 — Diskusi/Q&A per lesson
-
-- [ ] Model `LessonComment` (thread/reply) + vote
-- [ ] Action komentar/hapus/report
-- [ ] UI diskusi di bawah lesson
-- [ ] Moderasi admin
-
-**Selesai jika:** user bisa bertanya dan membalas per lesson.
-
----
-
-## Step 17 — Guided projects
+## Step 15 — Guided projects
 
 - [ ] Model `Project` + `ProjectSubmission`
 - [ ] Halaman project dengan langkah-langkah
@@ -234,7 +219,7 @@ Dokumen ini adalah **checklist eksekusi**. Kerjakan dari atas ke bawah, jangan l
 
 ---
 
-## Step 18 — Learning path
+## Step 16 — Learning path
 
 - [ ] Model `LearningPath` + `PathCourse`
 - [ ] Halaman `/paths` dan `/paths/[slug]`
@@ -245,7 +230,7 @@ Dokumen ini adalah **checklist eksekusi**. Kerjakan dari atas ke bawah, jangan l
 
 ---
 
-## Step 19 — Rust runner advanced
+## Step 17 — Rust runner advanced
 
 - [ ] Tambah opsi edition `2015/2018/2021/2024`, channel `stable/beta/nightly`, mode `debug/release`
 - [ ] Dukung `stdin` dan `crates`
@@ -257,7 +242,7 @@ Dokumen ini adalah **checklist eksekusi**. Kerjakan dari atas ke bawah, jangan l
 
 ---
 
-## Step 20 — Clippy, error explainer, cheatsheet
+## Step 18 — Clippy, error explainer, cheatsheet
 
 - [ ] Tampilkan link `rustc --explain <kode>` saat error compiler
 - [ ] Ringkasan error umum: borrow checker, lifetime, ownership
@@ -268,7 +253,7 @@ Dokumen ini adalah **checklist eksekusi**. Kerjakan dari atas ke bawah, jangan l
 
 ---
 
-## Step 21 — Admin analytics & publishing
+## Step 19 — Admin analytics & publishing
 
 - [ ] Tambah `isPublished` ke `Module` dan `Lesson`
 - [ ] Draft/publish workflow di admin
@@ -285,9 +270,9 @@ Dokumen ini adalah **checklist eksekusi**. Kerjakan dari atas ke bawah, jangan l
 
 1. **Rilis 1 (inti belajar):** Step 1–7 — markdown, article, quiz, navigasi.
 2. **Rilis 2 (akun & discovery):** Step 8–10 — profil, auth lanjutan, katalog.
-3. **Rilis 3 (engagement):** Step 11–14 — badge, leaderboard, sertifikat, notes.
-4. **Rilis 4 (latihan mandiri):** Step 15–18 — playground, diskusi, project, path.
-5. **Rilis 5 (Rust & admin):** Step 19–21 — runner advanced, error explainer, analytics.
+3. **Rilis 3 (engagement):** Step 11–13 — badge, leaderboard, notes.
+4. **Rilis 4 (latihan mandiri):** Step 14–16 — playground, project, path.
+5. **Rilis 5 (Rust & admin):** Step 17–19 — runner advanced, error explainer, analytics.
 
 ---
 
