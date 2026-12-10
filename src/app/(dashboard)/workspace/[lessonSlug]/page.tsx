@@ -19,6 +19,7 @@ export default async function WorkspacePage({
   const { lessonSlug } = await params;
   const lesson = await getLessonBySlug(session.user.id, lessonSlug);
   if (!lesson) notFound();
+
   const hints = workspaceHintsSchema.parse(lesson.hintsJson);
   const progress = lesson.lessonProgress[0];
 

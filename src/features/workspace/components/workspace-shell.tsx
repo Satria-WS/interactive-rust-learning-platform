@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Play, RotateCcw, Send } from "lucide-react";
+import Confetti from "canvas-confetti";
+
 import {
   Panel,
   PanelGroup,
@@ -62,8 +64,77 @@ export default function WorkspaceShell({
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [output, setOutput] = useState<RustExecutionResult | null>(null);
   const [outputMode, setOutputMode] = useState<"run" | "submit" | null>(null);
-  const [message, setMessage] = useState("");
   const autosave = useAutoSaveCode(code, lesson.slug);
+  const [message, setMessage] = useState("");
+  const [showConfetti, setShowConfetti] = useState(false);
+
+  // Keyboard shortcuts: Ctrl+Enter to run, Ctrl+Shift+Enter to submit
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        event.preventDefault();
+        if (event.shiftKey) {
+          handleSubmit();
+        } else {
+          handleRun();
+        }
+      }
+    };
+
+    const handleKeyUp = () => {
+      setShowConfetti(false);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keyup", handleKeyUp);
+    };
+  }, [code, lesson.slug]);
+
+  // Trigger confetti when tests pass
+  useEffect(() => {
+    if (showConfetti) {
+      const duration = 3 * 1000;
+      const animationEnd = Date.now() + duration;
+
+      const interval = setInterval(() => {
+        const timeLeft = animationEnd - Date.now();
+
+        if (timeLeft <= 0) {
+          clearInterval(interval);
+          return;
+        }
+
+        const particleCount = 50 * (timeLeft / duration);
+        Confetti({
+          particleCount,
+          angle: 60,
+          spread: 360,
+          ticks: 60,
+          startVelocity: 30,
+          origin: { x: 0.6 },
+        });
+        Confetti({
+          particleCount,
+          angle: 120,
+          spread: 360,
+          ticks: 60,
+          startVelocity: 30,
+          origin: { x: 0.4 },
+        });
+      }, 250);
+
+      const timeout = setTimeout(() => {
+        setShowConfetti(false);
+      }, duration);
+
+      return () => {
+        clearInterval(interval);
+        clearTimeout(timeout);
+      };
+    }
+  }, [showConfetti]);
 
   function getFormData() {
     const formData = new FormData();
