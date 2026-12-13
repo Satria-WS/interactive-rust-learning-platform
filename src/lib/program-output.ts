@@ -14,9 +14,13 @@ export function matchesExpectedOutput(
 export function createExpectedOutputTestResult(
   actual: string,
   expected: string,
+  executionSucceeded: boolean,
 ): RustTestResult {
   return {
     name: "expected_output",
-    status: matchesExpectedOutput(actual, expected) ? "passed" : "failed",
+    status:
+      executionSucceeded && matchesExpectedOutput(actual, expected)
+        ? "passed"
+        : "failed",
   };
 }

@@ -59,6 +59,7 @@ export async function runRustCode(
         ? createExpectedOutputTestResult(
             result.stdout,
             lesson.expectedOutput,
+            result.success,
           )
         : null;
     const tests = outputTest ? [outputTest] : result.tests;

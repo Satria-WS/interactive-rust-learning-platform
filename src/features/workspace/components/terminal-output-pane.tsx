@@ -4,7 +4,6 @@ import { CheckCircle2, Copy, Loader2, MinusCircle, XCircle } from "lucide-react"
 
 import RustErrorExplainer from "@/components/rust-error-explainer";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { countTestResults, didAllTestsPass } from "@/lib/cargo-test";
 import type {
@@ -98,7 +97,34 @@ export default function TerminalOutputPane({
   const testCounts = countTestResults(result.tests);
   const hasTests = result.tests.length > 0;
   const hasOutput = Boolean(result.stdout || result.stderr);
-  const testsPassed = didAllTestsPass(result.tests);
+  const testsPassed = result.success && didAllTestsPass(result.tests);
+  const testSummary = testsPassed
+    ? "All test cases passed"
+    : testCounts.failed > 0
+      ? "Some test cases failed"
+      : testCounts.ignored > 0
+        ? "Some test cases were ignored"
+        : "Tests did not pass";
+  const testTone = testsPassed
+    ? "success"
+    : testCounts.failed > 0 || !result.success
+      ? "danger"
+      : "warning";
+  const testToneClasses =
+    testTone === "success"
+      ? {
+          card: "border-success/30 bg-success-soft",
+          text: "text-success",
+        }
+      : testTone === "danger"
+        ? {
+            card: "border-danger/30 bg-danger-soft",
+            text: "text-danger",
+          }
+        : {
+            card: "border-warning/30 bg-warning-soft",
+            text: "text-warning",
+          };
 
   async function copyOutput() {
     if (!result) return;
@@ -137,21 +163,19 @@ export default function TerminalOutputPane({
       {hasTests ? (
         <section aria-label="Test results" className="mb-3 space-y-3">
           <div
-            className={`rounded-lg border p-4 ${
-              testsPassed
-                ? "border-success/30 bg-success-soft"
-                : "border-danger/30 bg-danger-soft"
-            }`}
+            className={`rounded-lg border p-4 ${testToneClasses.card}`}
           >
             <div className="flex items-start gap-3">
               {testsPassed ? (
                 <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
+              ) : testTone === "warning" ? (
+                <MinusCircle className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden="true" />
               ) : (
                 <XCircle className="mt-0.5 size-5 shrink-0 text-danger" aria-hidden="true" />
               )}
               <div className="min-w-0 flex-1">
-                <p className={`font-semibold ${testsPassed ? "text-success" : "text-danger"}`}>
-                  {testsPassed ? "All test cases passed" : "Some test cases failed"}
+                <p className={`font-semibold ${testToneClasses.text}`}>
+                  {testSummary}
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {testCounts.passed}/{result.tests.length} test cases passed
@@ -163,11 +187,37 @@ export default function TerminalOutputPane({
                 {result.executionTimeMs} ms
               </span>
             </div>
-            <Progress
-              value={(testCounts.passed / result.tests.length) * 100}
-              className={`mt-3 h-1.5 ${testsPassed ? "[&>div]:bg-success" : "[&>div]:bg-danger"}`}
-              aria-label={`${testCounts.passed} of ${result.tests.length} test cases passed`}
-            />
+            <div
+              role="meter"
+              aria-label="Test case outcomes"
+              aria-valuemin={0}
+              aria-valuemax={result.tests.length}
+              aria-valuenow={testCounts.passed}
+              aria-valuetext={`${testCounts.passed} passed, ${testCounts.failed} failed, ${testCounts.ignored} ignored`}
+              className="mt-3 flex h-2 overflow-hidden rounded-full bg-surface-muted"
+            >
+              {testCounts.passed > 0 ? (
+                <span
+                  aria-hidden="true"
+                  className="bg-success transition-[width]"
+                  style={{ width: `${(testCounts.passed / result.tests.length) * 100}%` }}
+                />
+              ) : null}
+              {testCounts.failed > 0 ? (
+                <span
+                  aria-hidden="true"
+                  className="bg-danger transition-[width]"
+                  style={{ width: `${(testCounts.failed / result.tests.length) * 100}%` }}
+                />
+              ) : null}
+              {testCounts.ignored > 0 ? (
+                <span
+                  aria-hidden="true"
+                  className="bg-muted-foreground/50 transition-[width]"
+                  style={{ width: `${(testCounts.ignored / result.tests.length) * 100}%` }}
+                />
+              ) : null}
+            </div>
           </div>
 
           <ul className="overflow-hidden rounded-lg border border-border bg-surface">

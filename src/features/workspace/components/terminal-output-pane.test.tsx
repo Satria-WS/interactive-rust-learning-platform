@@ -50,6 +50,10 @@ describe("TerminalOutputPane", () => {
     expect(html).toContain("passed");
     expect(html).toContain("failed");
     expect(html).toContain("ignored");
+    expect(html).toContain('aria-valuetext="1 passed, 1 failed, 1 ignored"');
+    expect(html).toContain("bg-success");
+    expect(html).toContain("bg-danger");
+    expect(html).toContain("bg-muted-foreground/50");
   });
 
   it("shows test checklist results during run", () => {
@@ -88,6 +92,8 @@ describe("TerminalOutputPane", () => {
     expect(html).toContain("1/1 test cases passed");
     expect(html).toContain("Expected Output");
     expect(html).toContain("passed");
+    expect(html).toContain('aria-valuetext="1 passed, 0 failed, 0 ignored"');
+    expect(html).toContain("bg-success");
     expect(html).toContain("animate-[result-pop_450ms_ease-out]");
   });
 
@@ -108,7 +114,27 @@ describe("TerminalOutputPane", () => {
     expect(html).toContain("0/1 test cases passed");
     expect(html).toContain("Expected Output");
     expect(html).toContain("failed");
+    expect(html).toContain('aria-valuetext="0 passed, 1 failed, 0 ignored"');
+    expect(html).toContain("bg-danger");
     expect(html).toContain("animate-[result-shake_320ms_ease-out]");
+  });
+
+  it("does not label ignored tests as failed", () => {
+    const html = renderToStaticMarkup(
+      <TerminalOutputPane
+        mode="submit"
+        result={makeResult({
+          success: true,
+          tests: [{ name: "tests::not_ready", status: "ignored" }],
+        })}
+      />,
+    );
+
+    expect(html).toContain("Some test cases were ignored");
+    expect(html).not.toContain("Some test cases failed");
+    expect(html).toContain("bg-muted-foreground/50");
+    expect(html).toContain("border-warning/30 bg-warning-soft");
+    expect(html).toContain("text-warning");
   });
 
   it("links compiler error codes to rustc --explain", () => {

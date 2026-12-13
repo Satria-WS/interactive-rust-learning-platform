@@ -19,13 +19,14 @@ describe("program output validation", () => {
   });
 
   it("reports expected-output checks as pass or fail checklist entries", () => {
-    expect(createExpectedOutputTestResult("Hello!\r\n", "Hello!\n")).toEqual({
-      name: "expected_output",
-      status: "passed",
-    });
-    expect(createExpectedOutputTestResult("Hello!\nExtra\n", "Hello!\n")).toEqual({
-      name: "expected_output",
-      status: "failed",
-    });
+    expect(
+      createExpectedOutputTestResult("Hello!\r\n", "Hello!\n", true),
+    ).toEqual({ name: "expected_output", status: "passed" });
+    expect(
+      createExpectedOutputTestResult("Hello!\nExtra\n", "Hello!\n", true),
+    ).toEqual({ name: "expected_output", status: "failed" });
+    expect(
+      createExpectedOutputTestResult("Hello!\n", "Hello!\n", false),
+    ).toEqual({ name: "expected_output", status: "failed" });
   });
 });

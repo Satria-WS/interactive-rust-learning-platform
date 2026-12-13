@@ -92,6 +92,7 @@ export async function submitLessonSolution(
         createExpectedOutputTestResult(
           result.stdout,
           lesson.expectedOutput ?? "",
+          result.success,
         ),
       ],
     };
