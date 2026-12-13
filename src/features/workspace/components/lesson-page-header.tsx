@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import LessonNavigation from "@/features/workspace/components/lesson-navigation";
-import type { LessonNavigation as LessonNavigationData } from "@/features/curriculum/queries/get-lesson-navigation";
+import type { LessonNavigation as LessonNavigationData } from "@/types/lesson-navigation";
 
 export default function LessonPageHeader({
   courseTitle,

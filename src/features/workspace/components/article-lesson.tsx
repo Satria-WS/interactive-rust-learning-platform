@@ -6,7 +6,7 @@ import CompleteArticleButton from "@/features/workspace/components/complete-arti
 import HintDrawer from "@/features/workspace/components/hint-drawer";
 import LessonNavigation from "@/features/workspace/components/lesson-navigation";
 import LessonPageHeader from "@/features/workspace/components/lesson-page-header";
-import type { LessonNavigation as LessonNavigationData } from "@/features/curriculum/queries/get-lesson-navigation";
+import type { LessonNavigation as LessonNavigationData } from "@/types/lesson-navigation";
 
 export default function ArticleLesson({
   lesson,

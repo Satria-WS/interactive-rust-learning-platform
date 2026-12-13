@@ -48,8 +48,8 @@ import RunnerSettings, {
 } from "@/features/workspace/components/runner-settings";
 import TerminalOutputPane from "@/features/workspace/components/terminal-output-pane";
 import type { AchievementAward } from "@/lib/gamification";
-import type { LessonNavigation as LessonNavigationData } from "@/features/curriculum/queries/get-lesson-navigation";
-import type { RustExecutionResult } from "@/features/workspace/types/workspace.types";
+import type { LessonNavigation as LessonNavigationData } from "@/types/lesson-navigation";
+import type { RustExecutionResult } from "@/types/rust-execution";
 import { didAllTestsPass } from "@/lib/cargo-test";
 
 type PendingAction = "run" | "submit" | "reset" | null;

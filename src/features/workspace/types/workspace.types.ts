@@ -1,30 +1,5 @@
-import type { Prisma } from "@prisma/client";
-
 import type { AchievementAward } from "@/lib/gamification";
-import type { RustTestResult } from "@/lib/cargo-test";
-
-export type { RustTestResult, RustTestStatus } from "@/lib/cargo-test";
-
-export type RustRunnerEdition = "2015" | "2018" | "2021" | "2024";
-export type RustRunnerChannel = "stable" | "beta" | "nightly";
-export type RustRunnerMode = "debug" | "release";
-
-export type RustRunnerOptions = {
-  edition: RustRunnerEdition;
-  channel: RustRunnerChannel;
-  mode: RustRunnerMode;
-  stdin: string;
-  crates: string[];
-};
-
-export type RustExecutionResult = {
-  stdout: string;
-  stderr: string;
-  success: boolean;
-  executionTimeMs: number;
-  exitDetail?: string;
-  tests: RustTestResult[];
-};
+import type { RustExecutionResult } from "@/types/rust-execution";
 
 export type WorkspaceSubmissionResult = RustExecutionResult & {
   passed: boolean;
@@ -43,36 +18,6 @@ export type WorkspaceState = {
 };
 
 export type HintsJson = string[];
-
-type UserLessonProgressArgs = {
-  where: { userId: string };
-  select: { status: true; completedAt: true; attemptsCount: true };
-};
-
-export type CourseWithProgress = Prisma.CourseGetPayload<{
-  include: {
-    modules: {
-      include: {
-        lessons: {
-          include: { lessonProgress: UserLessonProgressArgs };
-        };
-      };
-    };
-  };
-}>;
-
-export type LessonWithProgress = Prisma.LessonGetPayload<{
-  include: {
-    lessonProgress: UserLessonProgressArgs;
-  };
-}>;
-export type QuizQuestionView = {
-  id: string;
-  prompt: string;
-  type: "SINGLE" | "MULTIPLE";
-  options: string[];
-  explanation: string | null;
-};
 
 export type QuizQuestionResult = {
   questionId: string;

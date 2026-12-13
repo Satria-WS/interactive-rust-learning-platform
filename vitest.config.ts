@@ -8,4 +8,7 @@ export default defineConfig({
       "@": path.resolve(process.cwd(), "src"),
     },
   },
+  test: {
+    exclude: ["e2e/**", "node_modules/**", ".next/**"],
+  },
 });

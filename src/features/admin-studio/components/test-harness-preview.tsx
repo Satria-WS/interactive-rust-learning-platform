@@ -14,7 +14,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { runAdminTestHarness } from "@/features/admin-studio/actions/run-admin-test-harness";
-import type { RustExecutionResult } from "@/features/workspace/types/workspace.types";
+import type { RustExecutionResult } from "@/types/rust-execution";
 
 export default function TestHarnessPreview({
   lessonId,

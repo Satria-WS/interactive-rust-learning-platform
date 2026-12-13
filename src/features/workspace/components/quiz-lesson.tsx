@@ -13,10 +13,10 @@ import { submitQuizAttempt } from "@/features/workspace/actions/submit-quiz-atte
 import HintDrawer from "@/features/workspace/components/hint-drawer";
 import LessonNavigation from "@/features/workspace/components/lesson-navigation";
 import LessonPageHeader from "@/features/workspace/components/lesson-page-header";
-import type { LessonNavigation as LessonNavigationData } from "@/features/curriculum/queries/get-lesson-navigation";
+import type { LessonNavigation as LessonNavigationData } from "@/types/lesson-navigation";
+import type { QuizQuestionView } from "@/types/quiz";
 import type {
   QuizAttemptSummary,
-  QuizQuestionView,
   QuizSubmissionResult,
 } from "@/features/workspace/types/workspace.types";
 

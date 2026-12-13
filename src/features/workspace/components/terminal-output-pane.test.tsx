@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import TerminalOutputPane from "./terminal-output-pane";
-import type { RustExecutionResult } from "@/features/workspace/types/workspace.types";
+import type { RustExecutionResult } from "@/types/rust-execution";
 
 function makeResult(
   overrides: Partial<RustExecutionResult> = {},

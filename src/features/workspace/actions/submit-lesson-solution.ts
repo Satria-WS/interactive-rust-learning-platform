@@ -20,10 +20,8 @@ import {
 import { getNextStreak } from "@/lib/streak";
 import { readRunnerOptions } from "@/features/workspace/actions/runner-options";
 import { submitLessonSolutionSchema } from "@/features/workspace/schemas/workspace-schema";
-import type {
-  RustExecutionResult,
-  WorkspaceSubmissionResult,
-} from "@/features/workspace/types/workspace.types";
+import type { RustExecutionResult } from "@/types/rust-execution";
+import type { WorkspaceSubmissionResult } from "@/features/workspace/types/workspace.types";
 import type { ActionResponse } from "@/types/action-response";
 
 export async function submitLessonSolution(

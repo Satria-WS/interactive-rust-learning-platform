@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KaratRust
 
-## Getting Started
+KaratRust is an interactive Rust learning platform built with Next.js App Router, React, Prisma, Better Auth, Monaco, and the Rust Playground.
 
-First, run the development server:
+It includes published courses and learning paths, coding/article/quiz lessons, server-verified submissions, XP, streaks, achievements, learner profiles, and an admin curriculum studio.
+
+## Requirements
+
+- Node.js 20+
+- npm
+- SQLite for local development
+- A Rust Playground-compatible HTTP/WebSocket runner
+
+## Setup
 
 ```bash
+npm install
+cp .env.example .env
+npm run db:deploy
+npm run db:seed
+npm run db:seed:badges
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Required environment variables:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `DATABASE_URL`
+- `BETTER_AUTH_SECRET`
+- `BETTER_AUTH_URL`
+- `RUST_RUNNER_URL`
+- `RUST_RUNNER_WS_URL`
 
-## Learn More
+Optional email and OAuth variables are documented in `.env.example`.
 
-To learn more about Next.js, take a look at the following resources:
+## Database workflow
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Prisma migrations are the source of truth:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run db:migrate
+npm run db:deploy
+npm run db:seed
+npm run db:seed:badges
+```
 
-## Deploy on Vercel
+Do not commit `prisma/dev.db`. Use PostgreSQL and a managed migration workflow for production.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Quality checks
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run check
+npm run build
+npm run test:e2e
+```
+
+GitHub Actions runs typecheck, lint, unit tests, production build, and Playwright smoke coverage for pushes and pull requests.
+
+## Key commands
+
+- `npm run dev` - start the development server
+- `npm run typecheck` - run strict TypeScript checking
+- `npm run lint` - run ESLint
+- `npm run test:run` - run Vitest once
+- `npm run test:e2e` - run Playwright
+- `npm run build` - create a production build
+- `npm run start` - serve the production build

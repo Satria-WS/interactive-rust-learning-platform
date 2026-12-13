@@ -1,17 +1,5 @@
 import { db } from "@/lib/db";
-
-export type LessonNavigationItem = {
-  slug: string;
-  title: string;
-  lessonType: string;
-};
-
-export type LessonNavigation = {
-  previous: LessonNavigationItem | null;
-  next: LessonNavigationItem | null;
-  position: number;
-  total: number;
-};
+import type { LessonNavigation } from "@/types/lesson-navigation";
 
 type NavigationOptions = {
   includeUnpublished?: boolean;

@@ -35,7 +35,11 @@ yarn-error.log*
 .env*
 !.env.example
 prisma/dev.db
-prisma/migrations/
+prisma/ci.db
+
+# test artifacts
+/playwright-report/
+/test-results/
 
 # vercel
 .vercel

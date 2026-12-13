@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import type { LessonNavigation as LessonNavigationData } from "@/features/curriculum/queries/get-lesson-navigation";
+import type { LessonNavigation as LessonNavigationData } from "@/types/lesson-navigation";
 
 export default function LessonNavigation({
   navigation,

@@ -7,7 +7,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { didAllTestsPass } from "@/lib/cargo-test";
 import { DEFAULT_RUNNER_OPTIONS, executeRustCode } from "@/lib/rust-runner";
-import type { RustExecutionResult } from "@/features/workspace/types/workspace.types";
+import type { RustExecutionResult } from "@/types/rust-execution";
 import type { ActionResponse } from "@/types/action-response";
 
 /**

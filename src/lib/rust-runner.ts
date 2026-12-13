@@ -1,7 +1,7 @@
 import type {
   RustExecutionResult,
   RustRunnerOptions,
-} from "@/features/workspace/types/workspace.types";
+} from "@/types/rust-execution";
 import { parseCargoTestOutput } from "@/lib/cargo-test";
 
 const RUST_RUNNER_URL =

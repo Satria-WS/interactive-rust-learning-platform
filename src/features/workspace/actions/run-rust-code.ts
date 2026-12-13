@@ -9,7 +9,7 @@ import { executeRustCode } from "@/lib/rust-runner";
 import { didAllTestsPass } from "@/lib/cargo-test";
 import { readRunnerOptions } from "@/features/workspace/actions/runner-options";
 import { runRustCodeSchema } from "@/features/workspace/schemas/workspace-schema";
-import type { RustExecutionResult } from "@/features/workspace/types/workspace.types";
+import type { RustExecutionResult } from "@/types/rust-execution";
 import type { ActionResponse } from "@/types/action-response";
 
 export async function runRustCode(

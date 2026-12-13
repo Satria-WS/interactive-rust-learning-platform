@@ -10,7 +10,7 @@ import { countTestResults, didAllTestsPass } from "@/lib/cargo-test";
 import type {
   RustExecutionResult,
   RustTestStatus,
-} from "@/features/workspace/types/workspace.types";
+} from "@/types/rust-execution";
 
 type PendingStatus = "idle" | "run" | "submit";
 

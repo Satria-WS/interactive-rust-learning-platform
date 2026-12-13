@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import type { QuizQuestionView } from "@/features/workspace/types/workspace.types";
+import type { QuizQuestionView } from "@/types/quiz";
 
 type QuizLookupOptions = {
   includeUnpublished?: boolean;

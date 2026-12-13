@@ -19,7 +19,7 @@ import type {
   RustRunnerChannel,
   RustRunnerEdition,
   RustRunnerMode,
-} from "@/features/workspace/types/workspace.types";
+} from "@/types/rust-execution";
 
 export type RunnerFormState = {
   edition: RustRunnerEdition;

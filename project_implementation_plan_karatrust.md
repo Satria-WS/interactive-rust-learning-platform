@@ -279,7 +279,7 @@ export type ActionResponse<T = null> = {
 
 ### Rule 6: Local SQLite Discipline & Schema Portability
 * Use `provider = "sqlite"` and `DATABASE_URL="file:./dev.db"` for all local phases.
-* Gitignore `prisma/dev.db` and `prisma/migrations/`.
+* Gitignore `prisma/dev.db` and `prisma/ci.db`; track versioned files under `prisma/migrations/`.
 * Keep `prisma/schema.prisma` free of database-specific native types (such as `@db.Text`) so the schema remains portable for future PostgreSQL migration without edits.
 
 ### Rule 7: Standardized UI/UX System
@@ -346,6 +346,9 @@ export type ActionResponse<T = null> = {
 - [X] **Step 4.3:** Connect toast notifications (`sonner`) & confetti (`canvas-confetti`) when user passes lesson test cases.
 - [X] **Step 4.4:** Verify end-to-end flow at `http://localhost:3000` (Register $\rightarrow$ Learn $\rightarrow$ Run $\rightarrow$ Submit $\rightarrow$ XP increases). *Verified with Playwright: register -> workspace -> Run -> Submit passed -> XP 10 on `/learn`; admin course/module/lesson creation also passed. Test data cleaned up.*
 - [X] **Step 4.5:** Run `npx tsc --noEmit` and `npm run build` locally to ensure zero errors.
+- [X] **Step 4.6:** Add baseline Prisma migrations, a database health route, repository quality scripts, security headers, and Playwright smoke tests.
+- [X] **Step 4.7:** Add GitHub Actions CI for Prisma generation, typecheck, lint, unit tests, production build, fresh migration/seed validation, and Chromium smoke tests.
+- [X] **Step 4.8:** Move cross-feature contracts to shared types, keep route handlers away from direct Prisma access, and add architectural regression tests for feature boundaries and transactional completion flows.
 
 ---
 
