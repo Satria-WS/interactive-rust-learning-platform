@@ -66,9 +66,9 @@ async function main() {
       `Expected 12 beginner lessons and 64 later lessons; found ${beginnerCount} and ${beyondBasicsCount}.`,
     );
   }
-  if (!fundamentalsCourse.isPublished || beyondBasicsCourse.isPublished) {
+  if (!fundamentalsCourse.isPublished || !beyondBasicsCourse.isPublished) {
     throw new Error(
-      "Rust Fundamentals must be published and Rust Beyond Basics must remain unpublished.",
+      "Both Rust Fundamentals and Rust Beyond Basics must be published.",
     );
   }
 

@@ -336,7 +336,7 @@ export type ActionResponse<T = null> = {
 - [X] **Step 3.3 (`workspace` backend):** Build workspace actions (`run-rust-code.ts`, `submit-lesson-solution.ts`, `save-draft-code.ts`, `reset-lesson-code.ts`) with XP & daily streak calculation.
 - [X] **Step 3.4 (`workspace` frontend):** Build 3-Pane Workspace UI (`instruction-pane`, `rust-monaco-editor`, `terminal-output-pane`, `hint-drawer`) using `react-resizable-panels`.
 - [X] **Step 3.5 (`admin-studio`):** Build `admin-studio` CMS (`create-course.ts`, `upsert-lesson.ts`, `delete-lesson.ts`, `get-admin-curriculum.ts`) to create/manage courses, modules, and test cases.
-- [X] **Step 3.6 (`Rust Fundamentals challenge flow`):** Seed the published Rust Fundamentals course with a short, beginner-only sequence of complete `fn main()` exercises; move the remaining 64 lessons into the unpublished Rust Beyond Basics course while preserving lesson records and learner progress.
+- [X] **Step 3.6 (`Rust Fundamentals challenge flow`):** Seed the published Rust Fundamentals course with 12 beginner `fn main()` exercises and publish Rust Beyond Basics with the remaining 64 lessons, preserving lesson records and learner progress.
   - [X] **Step 3.6.1 (Explicit challenge specs):** Replace generated formulas with explicit, topic-specific specs (`prisma/challenge-specs/`) and verify all 76 authored solutions: beginner programs against expected stdout, later lessons against their Rust test harnesses.
   - [X] **Step 3.6.2 (Beginner output validation):** Add private lesson `expectedOutput` grading to submissions, exact stdout checks, admin editing support, and output comparison tests; keep expected answers out of learner queries.
 

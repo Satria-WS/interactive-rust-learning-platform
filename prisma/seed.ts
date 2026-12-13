@@ -43,7 +43,7 @@ async function main() {
       description: "A follow-up course for ownership, collections, error handling, traits, and advanced Rust.",
       difficulty: "INTERMEDIATE",
       orderIndex: 2,
-      isPublished: false,
+      isPublished: true,
     },
     create: {
       slug: "rust-beyond-basics",
@@ -51,7 +51,7 @@ async function main() {
       description: "A follow-up course for ownership, collections, error handling, traits, and advanced Rust.",
       difficulty: "INTERMEDIATE",
       orderIndex: 2,
-      isPublished: false,
+      isPublished: true,
     },
   });
 
@@ -139,7 +139,7 @@ async function main() {
   }
 
   console.log(
-    `Seeded ${ALL_CHALLENGE_SPECS.filter((spec) => spec.number <= 12).length} beginner challenges and moved the remaining lessons to the unpublished Rust Beyond Basics course.`,
+    `Seeded ${ALL_CHALLENGE_SPECS.filter((spec) => spec.number <= 12).length} beginner challenges and published the remaining lessons in Rust Beyond Basics.`,
   );
 }
 
