@@ -54,6 +54,7 @@ describe("TerminalOutputPane", () => {
     expect(html).toContain("bg-success");
     expect(html).toContain("bg-danger");
     expect(html).toContain("bg-muted-foreground/50");
+    expect(html).toContain("test-bar-segment");
   });
 
   it("shows test checklist results during run", () => {
@@ -94,6 +95,7 @@ describe("TerminalOutputPane", () => {
     expect(html).toContain("passed");
     expect(html).toContain('aria-valuetext="1 passed, 0 failed, 0 ignored"');
     expect(html).toContain("bg-success");
+    expect(html).toContain("test-bar-segment");
     expect(html).toContain("animate-[result-pop_450ms_ease-out]");
   });
 
@@ -116,6 +118,7 @@ describe("TerminalOutputPane", () => {
     expect(html).toContain("failed");
     expect(html).toContain('aria-valuetext="0 passed, 1 failed, 0 ignored"');
     expect(html).toContain("bg-danger");
+    expect(html).toContain("test-bar-segment");
     expect(html).toContain("animate-[result-shake_320ms_ease-out]");
   });
 

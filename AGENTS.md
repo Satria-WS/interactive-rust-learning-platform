@@ -100,6 +100,12 @@ Main parts:
 - Style with semantic theme tokens from `src/app/globals.css`; no arbitrary hex in feature components. Geist Sans for text, Geist Mono for code. Orange is brand; Zinc neutral; Green/Amber/Red/Blue semantic.
 - `next.config.ts` enables `cacheComponents`, `partialPrefetching`, experimental agent feedback, and the Tailwind Turbopack CSS rule.
 
+## UI/UX Change Authorization
+
+- Default to logic-only changes. Do not change existing UI/UX, copy, colors, spacing, layout, component styling, animations, transitions, or interaction behavior unless the user explicitly requests it.
+- Adding a component or moving a component's position is allowed when needed for the requested task. Keep the existing visual style and avoid unrelated presentation changes.
+- If the requested behavior cannot be implemented without a broader visual or animation change, ask the user before making that change.
+
 ## Rust Practice Exercise Authoring Rules
 
 For every new question in the `100 Rust Practice Exercises` catalog:

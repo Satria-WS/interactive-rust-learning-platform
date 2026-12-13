@@ -199,21 +199,21 @@ export default function TerminalOutputPane({
               {testCounts.passed > 0 ? (
                 <span
                   aria-hidden="true"
-                  className="bg-success transition-[width]"
+                  className="test-bar-segment bg-success"
                   style={{ width: `${(testCounts.passed / result.tests.length) * 100}%` }}
                 />
               ) : null}
               {testCounts.failed > 0 ? (
                 <span
                   aria-hidden="true"
-                  className="bg-danger transition-[width]"
+                  className="test-bar-segment bg-danger"
                   style={{ width: `${(testCounts.failed / result.tests.length) * 100}%` }}
                 />
               ) : null}
               {testCounts.ignored > 0 ? (
                 <span
                   aria-hidden="true"
-                  className="bg-muted-foreground/50 transition-[width]"
+                  className="test-bar-segment bg-muted-foreground/50"
                   style={{ width: `${(testCounts.ignored / result.tests.length) * 100}%` }}
                 />
               ) : null}

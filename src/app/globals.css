@@ -135,6 +135,23 @@
   }
 }
 
+@keyframes test-bar-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.test-bar-segment {
+  display: block;
+  flex-shrink: 0;
+  height: 100%;
+  transform-origin: left center;
+  animation: test-bar-fill 750ms ease-out both;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
