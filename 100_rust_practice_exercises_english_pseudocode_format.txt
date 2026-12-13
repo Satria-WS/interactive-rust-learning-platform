@@ -1,0 +1,1053 @@
+================================================================================
+100 RUST PRACTICE EXERCISES (STRUCTURED ENGLISH PSEUDOCODE SPECIFICATION)
+Target: Local LLM Code Generation (Rustlings-style Test-Driven Exercises)
+Constraint: Use ONLY Rust Standard Library (std). Include #[cfg(test)] blocks.
+================================================================================
+
+--------------------------------------------------------------------------------
+SECTION 1: VERY BASIC - SYNTAX, PRINTING & VARIABLES (EXERCISES 1 - 15)
+--------------------------------------------------------------------------------
+
+[Exercise 01] Hello Rust
+GOAL: Print "Halo, Rust!" to stdout.
+PSEUDOCODE:
+FN solution() -> String
+    RETURN String::from("Halo, Rust!")
+END FN
+TEST: ASSERT_EQ(solution(), "Halo, Rust!")
+
+[Exercise 02] Print Two Lines
+GOAL: Return a formatted two-line string.
+PSEUDOCODE:
+FN solution() -> String
+    // TODO: Use format! macro with newline \n
+    RETURN format!("{}\n{}", "Baris pertama", "Baris kedua")
+END FN
+TEST: ASSERT_EQ(solution(), "Baris pertama\nBaris kedua")
+
+[Exercise 03] Single Placeholder
+GOAL: Format age integer into string "Umur saya 25 tahun".
+PSEUDOCODE:
+FN solution(age: u32) -> String
+    // TODO: Use format!("Umur saya {} tahun", age)
+    RETURN String::new()
+END FN
+TEST: ASSERT_EQ(solution(25), "Umur saya 25 tahun")
+
+[Exercise 04] Multiple Placeholders
+GOAL: Format name and city into "Nama: Budi, Kota: Bandung".
+PSEUDOCODE:
+FN solution(name: &str, city: &str) -> String
+    // TODO: Use format! with two {} placeholders
+    RETURN String::new()
+END FN
+TEST: ASSERT_EQ(solution("Budi", "Bandung"), "Nama: Budi, Kota: Bandung")
+
+[Exercise 05] Code Comments
+GOAL: Fix broken code by commenting out invalid syntax line.
+PSEUDOCODE:
+FN solution() -> i32
+    LET valid: i32 = 10
+    // INVALID_LINE_TO_COMMENT_OUT
+    RETURN valid
+END FN
+TEST: ASSERT_EQ(solution(), 10)
+
+[Exercise 06] Immutable Variable Binding
+GOAL: Bind "Rust" to variable `bahasa` and return formatted string.
+PSEUDOCODE:
+FN solution() -> String
+    LET bahasa: &str = "Rust"
+    RETURN format!("Saya belajar {}", bahasa)
+END FN
+TEST: ASSERT_EQ(solution(), "Saya belajar Rust")
+
+[Exercise 07] Integer Variable Binding
+GOAL: Bind 2026 to variable `tahun` and return it.
+PSEUDOCODE:
+FN solution() -> i32
+    LET tahun: i32 = 2026
+    RETURN tahun
+END FN
+TEST: ASSERT_EQ(solution(), 2026)
+
+[Exercise 08] Fix Mutability Error
+GOAL: Add `mut` keyword so `poin` can be reassigned from 50 to 100.
+PSEUDOCODE:
+FN solution() -> i32
+    LET poin: i32 = 50 // BUG: Missing `mut`
+    poin = 100
+    RETURN poin
+END FN
+TEST: ASSERT_EQ(solution(), 100)
+
+[Exercise 09] Mutate Variable Value
+GOAL: Subtract 15000 from mutable `saldo` (65000) and return remainder.
+PSEUDOCODE:
+FN solution() -> i32
+    LET MUT saldo: i32 = 65000
+    // TODO: saldo -= 15000
+    RETURN saldo
+END FN
+TEST: ASSERT_EQ(solution(), 50000)
+
+[Exercise 10] Basic Variable Shadowing
+GOAL: Shadow `x` (5) with a new `x` equal to `x + 10`.
+PSEUDOCODE:
+FN solution() -> i32
+    LET x: i32 = 5
+    // TODO: LET x = x + 10
+    RETURN x
+END FN
+TEST: ASSERT_EQ(solution(), 15)
+
+[Exercise 11] Type-Changing Shadowing
+GOAL: Shadow string slice `teks` ("Rust") with its byte length (`usize`).
+PSEUDOCODE:
+FN solution() -> usize
+    LET teks: &str = "Rust"
+    // TODO: LET teks: usize = teks.len()
+    RETURN 0
+END FN
+TEST: ASSERT_EQ(solution(), 4)
+
+[Exercise 12] Constants
+GOAL: Define constant `MAX_POIN: u32 = 1000` and return it.
+PSEUDOCODE:
+CONST MAX_POIN: u32 = 1000
+FN solution() -> u32
+    RETURN MAX_POIN
+END FN
+TEST: ASSERT_EQ(solution(), 1000)
+
+[Exercise 13] Numeric Literals with Underscores
+GOAL: Represent 275000000 using underscore separators `275_000_000`.
+PSEUDOCODE:
+FN solution() -> u64
+    LET populasi: u64 = 275_000_000
+    RETURN populasi
+END FN
+TEST: ASSERT_EQ(solution(), 275000000)
+
+[Exercise 14] String Concatenation via Push
+GOAL: Simulate `print!` without newline by building string sequentially.
+PSEUDOCODE:
+FN solution() -> String
+    LET MUT out = String::new()
+    out.push_str("Halo ")
+    out.push_str("Dunia!")
+    RETURN out
+END FN
+TEST: ASSERT_EQ(solution(), "Halo Dunia!")
+
+[Exercise 15] Debug Formatting
+GOAL: Format tuple `(1, 2, 3)` using `{:?}` debug trait.
+PSEUDOCODE:
+FN solution() -> String
+    LET data: (i32, i32, i32) = (1, 2, 3)
+    RETURN format!("{:?}", data)
+END FN
+TEST: ASSERT_EQ(solution(), "(1, 2, 3)")
+
+--------------------------------------------------------------------------------
+SECTION 2: PRIMITIVE TYPES & OPERATORS (EXERCISES 16 - 30)
+--------------------------------------------------------------------------------
+
+[Exercise 16] Signed Integer (i32)
+GOAL: Explicitly annotate `suhu: i32 = -15`.
+PSEUDOCODE:
+FN solution() -> i32
+    LET suhu: i32 = -15
+    RETURN suhu
+END FN
+TEST: ASSERT_EQ(solution(), -15)
+
+[Exercise 17] Unsigned Integer (u32)
+GOAL: Explicitly annotate `umur: u32 = 30`.
+PSEUDOCODE:
+FN solution() -> u32
+    LET umur: u32 = 30
+    RETURN umur
+END FN
+TEST: ASSERT_EQ(solution(), 30)
+
+[Exercise 18] Floating Point (f64)
+GOAL: Explicitly annotate `pi: f64 = 3.14159`.
+PSEUDOCODE:
+FN solution() -> f64
+    LET pi: f64 = 3.14159
+    RETURN pi
+END FN
+TEST: ASSERT_EQ(solution(), 3.14159)
+
+[Exercise 19] Boolean Type (bool)
+GOAL: Return tuple of `(is_aktif: bool, is_lulus: bool)` as `(true, false)`.
+PSEUDOCODE:
+FN solution() -> (bool, bool)
+    LET is_aktif: bool = true
+    LET is_lulus: bool = false
+    RETURN (is_aktif, is_lulus)
+END FN
+TEST: ASSERT_EQ(solution(), (true, false))
+
+[Exercise 20] Character Type (char)
+GOAL: Return tuple of ASCII char `'A'` and Unicode emoji `'🦀'`.
+PSEUDOCODE:
+FN solution() -> (char, char)
+    LET huruf: char = 'A'
+    LET emoji: char = '🦀'
+    RETURN (huruf, emoji)
+END FN
+TEST: ASSERT_EQ(solution(), ('A', '🦀'))
+
+[Exercise 21] Addition and Subtraction
+GOAL: Return tuple `(a + b, a - b)` for `a: i32, b: i32`.
+PSEUDOCODE:
+FN solution(a: i32, b: i32) -> (i32, i32)
+    RETURN (a + b, a - b)
+END FN
+TEST: ASSERT_EQ(solution(25, 10), (35, 15))
+
+[Exercise 22] Multiplication and Integer Division
+GOAL: Return `(20 * 3, 20 / 3)` demonstrating integer truncation.
+PSEUDOCODE:
+FN solution() -> (i32, i32)
+    RETURN (20 * 3, 20 / 3)
+END FN
+TEST: ASSERT_EQ(solution(), (60, 6))
+
+[Exercise 23] Remainder / Modulo Operator (%)
+GOAL: Compute `a % b`.
+PSEUDOCODE:
+FN solution(a: i32, b: i32) -> i32
+    RETURN a % b
+END FN
+TEST: ASSERT_EQ(solution(17, 5), 2)
+
+[Exercise 24] Explicit Type Casting (`as`)
+GOAL: Cast `a: i32` to `f64` and add to `b: f64`.
+PSEUDOCODE:
+FN solution(a: i32, b: f64) -> f64
+    RETURN (a AS f64) + b
+END FN
+TEST: ASSERT_EQ(solution(10, 2.5), 12.5)
+
+[Exercise 25] Comparison Operator (>)
+GOAL: Return `true` if `a > b`.
+PSEUDOCODE:
+FN solution(a: i32, b: i32) -> bool
+    RETURN a > b
+END FN
+TEST: ASSERT_EQ(solution(10, 5), true)
+
+[Exercise 26] Inequality Operator (!=)
+GOAL: Return `true` if `x != y`.
+PSEUDOCODE:
+FN solution(x: i32, y: i32) -> bool
+    RETURN x != y
+END FN
+TEST: ASSERT_EQ(solution(7, 8), true)
+
+[Exercise 27] Logical AND (&&)
+GOAL: Return `true` only if both `punya_tiket` and `punya_ktp` are `true`.
+PSEUDOCODE:
+FN solution(punya_tiket: bool, punya_ktp: bool) -> bool
+    RETURN punya_tiket && punya_ktp
+END FN
+TEST: ASSERT_EQ(solution(true, false), false)
+
+[Exercise 28] Logical OR (||)
+GOAL: Return `true` if either `bayar_tunai` or `bayar_qris` is `true`.
+PSEUDOCODE:
+FN solution(bayar_tunai: bool, bayar_qris: bool) -> bool
+    RETURN bayar_tunai || bayar_qris
+END FN
+TEST: ASSERT_EQ(solution(false, true), true)
+
+[Exercise 29] Logical NOT (!)
+GOAL: Negate boolean `sedang_hujan`.
+PSEUDOCODE:
+FN solution(sedang_hujan: bool) -> bool
+    RETURN !sedang_hujan
+END FN
+TEST: ASSERT_EQ(solution(true), false)
+
+[Exercise 30] Parse String Slice to i32
+GOAL: Parse `&str` into `i32` using `.parse::<i32>().unwrap()` and add 8.
+PSEUDOCODE:
+FN solution(input: &str) -> i32
+    LET angka: i32 = input.parse::<i32>().unwrap()
+    RETURN angka + 8
+END FN
+TEST: ASSERT_EQ(solution("42"), 50)
+
+--------------------------------------------------------------------------------
+SECTION 3: CONTROL FLOW & LOOPS (EXERCISES 31 - 45)
+--------------------------------------------------------------------------------
+
+[Exercise 31] Basic `if` Statement
+GOAL: Return `"Angka positif"` if `n > 0`, else `"Bukan positif"`.
+PSEUDOCODE:
+FN solution(n: i32) -> &'static str
+    IF n > 0 THEN
+        RETURN "Angka positif"
+    END IF
+    RETURN "Bukan positif"
+END FN
+TEST: ASSERT_EQ(solution(12), "Angka positif")
+
+[Exercise 32] `if - else` Branching
+GOAL: Return `"Genap"` if `angka % 2 == 0`, else `"Ganjil"`.
+PSEUDOCODE:
+FN solution(angka: i32) -> &'static str
+    IF angka % 2 == 0 THEN
+        RETURN "Genap"
+    ELSE
+        RETURN "Ganjil"
+    END IF
+END FN
+TEST: ASSERT_EQ(solution(9), "Ganjil")
+
+[Exercise 33] Chained `else if`
+GOAL: Return `"A"` if `>= 85`, `"B"` if `>= 70`, else `"C"`.
+PSEUDOCODE:
+FN solution(nilai: u32) -> &'static str
+    IF nilai >= 85 THEN
+        RETURN "A"
+    ELSE IF nilai >= 70 THEN
+        RETURN "B"
+    ELSE
+        RETURN "C"
+    END IF
+END FN
+TEST: ASSERT_EQ(solution(78), "B")
+
+[Exercise 34] `if` as an Expression
+GOAL: Assign `"Dewasa"` if `umur >= 17` else `"Anak-anak"` directly to `status`.
+PSEUDOCODE:
+FN solution(umur: u32) -> &'static str
+    LET status: &'static str = IF umur >= 17 { "Dewasa" } ELSE { "Anak-anak" }
+    RETURN status
+END FN
+TEST: ASSERT_EQ(solution(16), "Anak-anak")
+
+[Exercise 35] Infinite `loop` with `break`
+GOAL: Increment counter `i` inside `loop` until `i == 3`, then `break` and return `i`.
+PSEUDOCODE:
+FN solution() -> i32
+    LET MUT i: i32 = 0
+    LOOP
+        IF i == 3 THEN BREAK END IF
+        i += 1
+    END LOOP
+    RETURN i
+END FN
+TEST: ASSERT_EQ(solution(), 3)
+
+[Exercise 36] Returning Value from `loop`
+GOAL: Break loop when `hitungan == 5` and return `hitungan * 2`.
+PSEUDOCODE:
+FN solution() -> i32
+    LET MUT hitungan: i32 = 0
+    LET hasil: i32 = LOOP
+        hitungan += 1
+        IF hitungan == 5 THEN
+            BREAK hitungan * 2
+        END IF
+    END LOOP
+    RETURN hasil
+END FN
+TEST: ASSERT_EQ(solution(), 10)
+
+[Exercise 37] `while` Countdown Loop
+GOAL: Collect countdown numbers from `n` down to 1 into `Vec<i32>`.
+PSEUDOCODE:
+FN solution(MUT n: i32) -> Vec<i32>
+    LET MUT res: Vec<i32> = Vec::new()
+    WHILE n > 0 DO
+        res.push(n)
+        n -= 1
+    END WHILE
+    RETURN res
+END FN
+TEST: ASSERT_EQ(solution(5), vec![5, 4, 3, 2, 1])
+
+[Exercise 38] Exclusive Range `for` Loop (`..`)
+GOAL: Collect integers from `0..5` into `Vec<i32>`.
+PSEUDOCODE:
+FN solution() -> Vec<i32>
+    LET MUT res: Vec<i32> = Vec::new()
+    FOR i IN 0..5 DO
+        res.push(i)
+    END FOR
+    RETURN res
+END FN
+TEST: ASSERT_EQ(solution(), vec![0, 1, 2, 3, 4])
+
+[Exercise 39] Inclusive Range `for` Loop (`..=`)
+GOAL: Collect integers from `1..=5` into `Vec<i32>`.
+PSEUDOCODE:
+FN solution() -> Vec<i32>
+    LET MUT res: Vec<i32> = Vec::new()
+    FOR i IN 1..=5 DO
+        res.push(i)
+    END FOR
+    RETURN res
+END FN
+TEST: ASSERT_EQ(solution(), vec![1, 2, 3, 4, 5])
+
+[Exercise 40] Reversed Range `for` Loop (`.rev()`)
+GOAL: Collect integers from `(1..=5).rev()` into `Vec<i32>`.
+PSEUDOCODE:
+FN solution() -> Vec<i32>
+    LET MUT res: Vec<i32> = Vec::new()
+    FOR i IN (1..=5).rev() DO
+        res.push(i)
+    END FOR
+    RETURN res
+END FN
+TEST: ASSERT_EQ(solution(), vec![5, 4, 3, 2, 1])
+
+[Exercise 41] Skipping Iteration with `continue`
+GOAL: Collect `1..=5` excluding `3` using `continue`.
+PSEUDOCODE:
+FN solution() -> Vec<i32>
+    LET MUT res: Vec<i32> = Vec::new()
+    FOR i IN 1..=5 DO
+        IF i == 3 THEN CONTINUE END IF
+        res.push(i)
+    END FOR
+    RETURN res
+END FN
+TEST: ASSERT_EQ(solution(), vec![1, 2, 4, 5])
+
+[Exercise 42] Accumulating Sum in Loop
+GOAL: Sum all integers in `1..=10` and return total.
+PSEUDOCODE:
+FN solution() -> i32
+    LET MUT total: i32 = 0
+    FOR i IN 1..=10 DO
+        total += i
+    END FOR
+    RETURN total
+END FN
+TEST: ASSERT_EQ(solution(), 55)
+
+[Exercise 43] Filtering Even Numbers in Loop
+GOAL: Collect only even numbers from `1..=10`.
+PSEUDOCODE:
+FN solution() -> Vec<i32>
+    LET MUT evens: Vec<i32> = Vec::new()
+    FOR i IN 1..=10 DO
+        IF i % 2 == 0 THEN evens.push(i) END IF
+    END FOR
+    RETURN evens
+END FN
+TEST: ASSERT_EQ(solution(), vec![2, 4, 6, 8, 10])
+
+[Exercise 44] Nested `for` Loops
+GOAL: Generate coordinate tuples `(i, j)` for `i in 1..=2` and `j in 1..=2`.
+PSEUDOCODE:
+FN solution() -> Vec<(i32, i32)>
+    LET MUT coords: Vec<(i32, i32)> = Vec::new()
+    FOR i IN 1..=2 DO
+        FOR j IN 1..=2 DO
+            coords.push((i, j))
+        END FOR
+    END FOR
+    RETURN coords
+END FN
+TEST: ASSERT_EQ(solution(), vec![(1,1), (1,2), (2,1), (2,2)])
+
+[Exercise 45] Loop Labels (`'outer`)
+GOAL: Break outer loop `'luar` when `i == 2 && j == 2`, returning collected pairs before break.
+PSEUDOCODE:
+FN solution() -> Vec<(i32, i32)>
+    LET MUT coords: Vec<(i32, i32)> = Vec::new()
+    'luar: FOR i IN 1..=3 DO
+        FOR j IN 1..=3 DO
+            IF i == 2 && j == 2 THEN
+                BREAK 'luar
+            END IF
+            coords.push((i, j))
+        END FOR
+    END FOR
+    RETURN coords
+END FN
+TEST: ASSERT_EQ(solution(), vec![(1,1), (1,2), (1,3), (2,1)])
+
+--------------------------------------------------------------------------------
+SECTION 4: FUNCTIONS (EXERCISES 46 - 55)
+--------------------------------------------------------------------------------
+
+[Exercise 46] Zero-Parameter Function
+GOAL: Define `cetak_garis() -> &'static str` returning `"----------"`.
+PSEUDOCODE:
+FN cetak_garis() -> &'static str
+    RETURN "----------"
+END FN
+TEST: ASSERT_EQ(cetak_garis(), "----------")
+
+[Exercise 47] Single-Parameter Function
+GOAL: Define `kuadrat(n: i32) -> i32` returning `n * n`.
+PSEUDOCODE:
+FN kuadrat(n: i32) -> i32
+    RETURN n * n
+END FN
+TEST: ASSERT_EQ(kuadrat(6), 36)
+
+[Exercise 48] Multi-Parameter Function
+GOAL: Define `jumlah(a: i32, b: i32) -> i32` returning `a + b`.
+PSEUDOCODE:
+FN jumlah(a: i32, b: i32) -> i32
+    RETURN a + b
+END FN
+TEST: ASSERT_EQ(jumlah(12, 8), 20)
+
+[Exercise 49] Implicit Expression Return
+GOAL: Return `x * 2` without semicolon or `return` keyword.
+PSEUDOCODE:
+FN kali_dua(x: i32) -> i32
+    x * 2
+END FN
+TEST: ASSERT_EQ(kali_dua(7), 14)
+
+[Exercise 50] Early Return
+GOAL: Return `true` early if `n < 0`, otherwise return `false`.
+PSEUDOCODE:
+FN cek_negatif(n: i32) -> bool
+    IF n < 0 THEN
+        RETURN true
+    END IF
+    false
+END FN
+TEST: ASSERT_EQ(cek_negatif(-5), true); ASSERT_EQ(cek_negatif(5), false)
+
+[Exercise 51] Triangle Area Function
+GOAL: Define `luas_segitiga(alas: f64, tinggi: f64) -> f64`.
+PSEUDOCODE:
+FN luas_segitiga(alas: f64, tinggi: f64) -> f64
+    0.5 * alas * tinggi
+END FN
+TEST: ASSERT_EQ(luas_segitiga(10.0, 5.0), 25.0)
+
+[Exercise 52] Function Composition
+GOAL: Define `tambah_dua(x: i32) -> i32` by calling `tambah_satu(tambah_satu(x))`.
+PSEUDOCODE:
+FN tambah_satu(x: i32) -> i32 { x + 1 }
+FN tambah_dua(x: i32) -> i32
+    tambah_satu(tambah_satu(x))
+END FN
+TEST: ASSERT_EQ(tambah_dua(10), 12)
+
+[Exercise 53] Returning a Tuple
+GOAL: Define `tukar(a: i32, b: i32) -> (i32, i32)` returning `(b, a)`.
+PSEUDOCODE:
+FN tukar(a: i32, b: i32) -> (i32, i32)
+    (b, a)
+END FN
+TEST: ASSERT_EQ(tukar(1, 2), (2, 1))
+
+[Exercise 54] Boolean Predicate Function
+GOAL: Define `is_genap(n: i32) -> bool` returning `n % 2 == 0`.
+PSEUDOCODE:
+FN is_genap(n: i32) -> bool
+    n % 2 == 0
+END FN
+TEST: ASSERT_EQ(is_genap(4), true); ASSERT_EQ(is_genap(3), false)
+
+[Exercise 55] Block Scope Expression
+GOAL: Evaluate `{ let x = 3; x + 4 }` into variable `y`.
+PSEUDOCODE:
+FN solution() -> i32
+    LET y: i32 = {
+        LET x: i32 = 3
+        x + 4
+    }
+    RETURN y
+END FN
+TEST: ASSERT_EQ(solution(), 7)
+
+--------------------------------------------------------------------------------
+SECTION 5: TUPLES, ARRAYS, SLICES & VECTORS (EXERCISES 56 - 70)
+--------------------------------------------------------------------------------
+
+[Exercise 56] Tuple Indexing
+GOAL: Access index `.1` from `("Rust", 200, true)`.
+PSEUDOCODE:
+FN solution() -> i32
+    LET data: (&str, i32, bool) = ("Rust", 200, true)
+    RETURN data.1
+END FN
+TEST: ASSERT_EQ(solution(), 200)
+
+[Exercise 57] Tuple Destructuring
+GOAL: Destructure `(15, 30)` into `(x, y)` and return `x + y`.
+PSEUDOCODE:
+FN solution() -> i32
+    LET koordinat: (i32, i32) = (15, 30)
+    LET (x, y) = koordinat
+    RETURN x + y
+END FN
+TEST: ASSERT_EQ(solution(), 45)
+
+[Exercise 58] Array Indexing
+GOAL: Create array `[10, 20, 30, 40]` and return index `[2]`.
+PSEUDOCODE:
+FN solution() -> i32
+    LET angka: [i32; 4] = [10, 20, 30, 40]
+    RETURN angka[2]
+END FN
+TEST: ASSERT_EQ(solution(), 30)
+
+[Exercise 59] Uniform Array Initialization
+GOAL: Initialize `[i32; 5]` filled with zeros using `[0; 5]`.
+PSEUDOCODE:
+FN solution() -> [i32; 5]
+    LET nol: [i32; 5] = [0; 5]
+    RETURN nol
+END FN
+TEST: ASSERT_EQ(solution(), [0, 0, 0, 0, 0])
+
+[Exercise 60] Array Length
+GOAL: Return length of `['a', 'b', 'c', 'd', 'e']` via `.len()`.
+PSEUDOCODE:
+FN solution() -> usize
+    LET huruf: [char; 5] = ['a', 'b', 'c', 'd', 'e']
+    RETURN huruf.len()
+END FN
+TEST: ASSERT_EQ(solution(), 5)
+
+[Exercise 61] Mutating Array Element
+GOAL: Mutate index `[0]` of `[50, 60, 70]` to `100`.
+PSEUDOCODE:
+FN solution() -> [i32; 3]
+    LET MUT nilai: [i32; 3] = [50, 60, 70]
+    nilai[0] = 100
+    RETURN nilai
+END FN
+TEST: ASSERT_EQ(solution(), [100, 60, 70])
+
+[Exercise 62] Array Slicing
+GOAL: Take slice `&arr[1..4]` from `[10, 20, 30, 40, 50]`.
+PSEUDOCODE:
+FN solution(arr: &[i32; 5]) -> &[i32]
+    RETURN &arr[1..4]
+END FN
+TEST: ASSERT_EQ(solution(&[10, 20, 30, 40, 50]), &[20, 30, 40])
+
+[Exercise 63] Vector Creation Macro (`vec!`)
+GOAL: Create `vec!["Mangga", "Pisang", "Nanas"]`.
+PSEUDOCODE:
+FN solution() -> Vec<&'static str>
+    RETURN vec!["Mangga", "Pisang", "Nanas"]
+END FN
+TEST: ASSERT_EQ(solution().len(), 3)
+
+[Exercise 64] Pushing to Vector (`.push()`)
+GOAL: Push `4` and `5` onto `vec![1, 2, 3]`.
+PSEUDOCODE:
+FN solution() -> Vec<i32>
+    LET MUT angka: Vec<i32> = vec![1, 2, 3]
+    angka.push(4)
+    angka.push(5)
+    RETURN angka
+END FN
+TEST: ASSERT_EQ(solution(), vec![1, 2, 3, 4, 5])
+
+[Exercise 65] Popping from Vector (`.pop()`)
+GOAL: Pop last element from `vec!["A", "B", "C"]` and return `(vec, popped_option)`.
+PSEUDOCODE:
+FN solution() -> (Vec<&'static str>, Option<&'static str>)
+    LET MUT antrean: Vec<&'static str> = vec!["A", "B", "C"]
+    LET last = antrean.pop()
+    RETURN (antrean, last)
+END FN
+TEST: ASSERT_EQ(solution(), (vec!["A", "B"], Some("C")))
+
+[Exercise 66] Safe Vector Access (`.get()`)
+GOAL: Safely access out-of-bounds index `10` using `.get(10)` returning `None`.
+PSEUDOCODE:
+FN solution() -> Option<i32>
+    LET angka: Vec<i32> = vec![10, 20, 30]
+    RETURN angka.get(10).copied()
+END FN
+TEST: ASSERT_EQ(solution(), None)
+
+[Exercise 67] Mutable Iteration Over Vector
+GOAL: Multiply each element in `vec![1, 2, 3, 4]` by 2 using `&mut angka`.
+PSEUDOCODE:
+FN solution() -> Vec<i32>
+    LET MUT angka: Vec<i32> = vec![1, 2, 3, 4]
+    FOR item IN &MUT angka DO
+        *item *= 2
+    END FOR
+    RETURN angka
+END FN
+TEST: ASSERT_EQ(solution(), vec![2, 4, 6, 8])
+
+[Exercise 68] Checking Empty Vector (`.is_empty()`)
+GOAL: Return `true` for newly initialized `Vec::new()`.
+PSEUDOCODE:
+FN solution() -> bool
+    LET daftar: Vec<i32> = Vec::new()
+    RETURN daftar.is_empty()
+END FN
+TEST: ASSERT_EQ(solution(), true)
+
+[Exercise 69] Checking Membership (`.contains()`)
+GOAL: Return `true` if `vec!["Python", "Rust", "Go"]` contains `&"Rust"`.
+PSEUDOCODE:
+FN solution() -> bool
+    LET bahasa: Vec<&str> = vec!["Python", "Rust", "Go"]
+    RETURN bahasa.contains(&"Rust")
+END FN
+TEST: ASSERT_EQ(solution(), true)
+
+[Exercise 70] Extending Vector (`.extend()`)
+GOAL: Append `v2` (`vec![3, 4]`) into `v1` (`vec![1, 2]`).
+PSEUDOCODE:
+FN solution() -> Vec<i32>
+    LET MUT v1: Vec<i32> = vec![1, 2]
+    LET v2: Vec<i32> = vec![3, 4]
+    v1.extend(v2)
+    RETURN v1
+END FN
+TEST: ASSERT_EQ(solution(), vec![1, 2, 3, 4])
+
+--------------------------------------------------------------------------------
+SECTION 6: OWNERSHIP, BORROWING & STRINGS (EXERCISES 71 - 82)
+--------------------------------------------------------------------------------
+
+[Exercise 71] Owned `String` Allocation
+GOAL: Convert `&str` `"Halo"` to owned `String` via `String::from`.
+PSEUDOCODE:
+FN solution() -> String
+    RETURN String::from("Halo")
+END FN
+TEST: ASSERT_EQ(solution(), String::from("Halo"))
+
+[Exercise 72] Appending to `String` (`.push_str()`)
+GOAL: Append `" Dunia"` onto `String::from("Halo")`.
+PSEUDOCODE:
+FN solution() -> String
+    LET MUT kalimat: String = String::from("Halo")
+    kalimat.push_str(" Dunia")
+    RETURN kalimat
+END FN
+TEST: ASSERT_EQ(solution(), "Halo Dunia")
+
+[Exercise 73] Non-Consuming Formatting (`format!`)
+GOAL: Combine `depan` and `belakang` without moving ownership of either.
+PSEUDOCODE:
+FN solution() -> (String, String, String)
+    LET depan = String::from("Budi")
+    LET belakang = String::from("Santoso")
+    LET lengkap = format!("{} {}", depan, belakang)
+    RETURN (lengkap, depan, belakang)
+END FN
+TEST: ASSERT_EQ(solution().0, "Budi Santoso")
+
+[Exercise 74] Fixing Move Error with `.clone()`
+GOAL: Clone `a` into `b` so both `String` values remain valid.
+PSEUDOCODE:
+FN solution() -> (String, String)
+    LET a = String::from("Rust")
+    LET b = a.clone() // Fix: prevent move
+    RETURN (a, b)
+END FN
+TEST: ASSERT_EQ(solution(), (String::from("Rust"), String::from("Rust")))
+
+[Exercise 75] Stack Copy Semantics (`Copy` Trait)
+GOAL: Demonstrate `i32` implements `Copy` so `x` remains valid after `let y = x`.
+PSEUDOCODE:
+FN solution() -> (i32, i32)
+    LET x: i32 = 42
+    LET y: i32 = x
+    RETURN (x, y)
+END FN
+TEST: ASSERT_EQ(solution(), (42, 42))
+
+[Exercise 76] Immutable Borrowing (`&String`)
+GOAL: Pass `&pesan` to `hitung_panjang(s: &String) -> usize` without moving `pesan`.
+PSEUDOCODE:
+FN hitung_panjang(s: &String) -> usize { s.len() }
+FN solution() -> (String, usize)
+    LET pesan = String::from("Rahasia")
+    LET len = hitung_panjang(&pesan)
+    RETURN (pesan, len)
+END FN
+TEST: ASSERT_EQ(solution(), (String::from("Rahasia"), 7))
+
+[Exercise 77] Multiple Simultaneous Immutable Borrows
+GOAL: Create two immutable references `r1` and `r2` to `data`.
+PSEUDOCODE:
+FN solution() -> String
+    LET data = String::from("Shared")
+    LET r1: &String = &data
+    LET r2: &String = &data
+    RETURN format!("{} {}", r1, r2)
+END FN
+TEST: ASSERT_EQ(solution(), "Shared Shared")
+
+[Exercise 78] Mutable Borrowing (`&mut String`)
+GOAL: Mutate `teks` via mutable reference `r`.
+PSEUDOCODE:
+FN solution() -> String
+    LET MUT teks = String::from("Halo")
+    LET r: &MUT String = &MUT teks
+    r.push_str(" Rust")
+    RETURN teks
+END FN
+TEST: ASSERT_EQ(solution(), "Halo Rust")
+
+[Exercise 79] Resolving Overlapping Mutable Borrows (NLL)
+GOAL: Use `r1` before creating `r2` so mutable borrows do not overlap.
+PSEUDOCODE:
+FN solution() -> String
+    LET MUT s = String::from("teks")
+    LET r1 = &MUT s
+    r1.push_str("1")
+    // r1 scope ends here via Non-Lexical Lifetimes
+    LET r2 = &MUT s
+    r2.push_str("2")
+    RETURN s
+END FN
+TEST: ASSERT_EQ(solution(), "teks12")
+
+[Exercise 80] String Slices (`&str`)
+GOAL: Extract `"Belajar"` slice `&kalimat[0..7]`.
+PSEUDOCODE:
+FN solution(kalimat: &String) -> &str
+    RETURN &kalimat[0..7]
+END FN
+TEST: ASSERT_EQ(solution(&String::from("Belajar Rust")), "Belajar")
+
+[Exercise 81] Deref Coercion (`&str` Parameter)
+GOAL: Accept `s: &str` so function works on both `&String` and `&'static str`.
+PSEUDOCODE:
+FN panjang_kata(s: &str) -> usize
+    s.len()
+END FN
+TEST:
+    LET s1 = String::from("Halo")
+    ASSERT_EQ(panjang_kata(&s1), 4)
+    ASSERT_EQ(panjang_kata("Dunia"), 5)
+
+[Exercise 82] Case Conversion Methods
+GOAL: Return `(kata.to_uppercase(), kata.to_lowercase())`.
+PSEUDOCODE:
+FN solution(kata: &str) -> (String, String)
+    RETURN (kata.to_uppercase(), kata.to_lowercase())
+END FN
+TEST: ASSERT_EQ(solution("RustLang"), (String::from("RUSTLANG"), String::from("rustlang")))
+
+--------------------------------------------------------------------------------
+SECTION 7: STRUCTS, ENUMS & PATTERN MATCHING (EXERCISES 83 - 92)
+--------------------------------------------------------------------------------
+
+[Exercise 83] Struct Definition & Instantiation
+GOAL: Instantiate `User { nama: String::from("Ani"), umur: 22 }` and return `nama`.
+PSEUDOCODE:
+STRUCT User { nama: String, umur: u32 }
+FN solution() -> String
+    LET user1 = User { nama: String::from("Ani"), umur: 22 }
+    RETURN user1.nama
+END FN
+TEST: ASSERT_EQ(solution(), "Ani")
+
+[Exercise 84] Mutating Struct Fields
+GOAL: Mutate `user1.umur` from 22 to 23.
+PSEUDOCODE:
+STRUCT User { nama: String, umur: u32 }
+FN solution() -> u32
+    LET MUT user1 = User { nama: String::from("Ani"), umur: 22 }
+    user1.umur = 23
+    RETURN user1.umur
+END FN
+TEST: ASSERT_EQ(solution(), 23)
+
+[Exercise 85] Tuple Structs
+GOAL: Define `struct Warna(u8, u8, u8)`, instantiate `Warna(255, 0, 0)`, return `.0`.
+PSEUDOCODE:
+STRUCT Warna(u8, u8, u8)
+FN solution() -> u8
+    LET merah = Warna(255, 0, 0)
+    RETURN merah.0
+END FN
+TEST: ASSERT_EQ(solution(), 255)
+
+[Exercise 86] Struct Methods (`impl`)
+GOAL: Implement `luas(&self) -> u32` on `Persegi` returning `self.sisi * self.sisi`.
+PSEUDOCODE:
+STRUCT Persegi { sisi: u32 }
+IMPL Persegi
+    FN luas(&self) -> u32 { self.sisi * self.sisi }
+END IMPL
+TEST: ASSERT_EQ(Persegi { sisi: 6 }.luas(), 36)
+
+[Exercise 87] Associated Constructor (`new`)
+GOAL: Implement `Persegi::new(sisi: u32) -> Self`.
+PSEUDOCODE:
+STRUCT Persegi { sisi: u32 }
+IMPL Persegi
+    FN new(sisi: u32) -> Self { Persegi { sisi } }
+END IMPL
+TEST: ASSERT_EQ(Persegi::new(8).sisi, 8)
+
+[Exercise 88] Basic Enum Definition
+GOAL: Define `enum LampuLaluLintas { Merah, Kuning, Hijau }` and return `Hijau`.
+PSEUDOCODE:
+#[derive(Debug, PartialEq)]
+ENUM LampuLaluLintas { Merah, Kuning, Hijau }
+FN solution() -> LampuLaluLintas
+    RETURN LampuLaluLintas::Hijau
+END FN
+TEST: ASSERT_EQ(solution(), LampuLaluLintas::Hijau)
+
+[Exercise 89] Exhaustive `match` on Enum
+GOAL: Match `Lampu` variants to `"Berhenti"`, `"Hati-hati"`, `"Jalan"`.
+PSEUDOCODE:
+ENUM Lampu { Merah, Kuning, Hijau }
+FN aksi_lampu(l: Lampu) -> &'static str
+    MATCH l
+        Lampu::Merah => "Berhenti",
+        Lampu::Kuning => "Hati-hati",
+        Lampu::Hijau => "Jalan",
+    END MATCH
+END FN
+TEST: ASSERT_EQ(aksi_lampu(Lampu::Kuning), "Hati-hati")
+
+[Exercise 90] `match` with Integer & Wildcard (`_`)
+GOAL: Match `1 => "Satu"`, `2 => "Dua"`, `_ => "Lainnya"`.
+PSEUDOCODE:
+FN nama_angka(angka: i32) -> &'static str
+    MATCH angka
+        1 => "Satu",
+        2 => "Dua",
+        _ => "Lainnya",
+    END MATCH
+END FN
+TEST: ASSERT_EQ(nama_angka(5), "Lainnya"); ASSERT_EQ(nama_angka(1), "Satu")
+
+[Exercise 91] Enum Variants Holding Data
+GOAL: Extract `String` from `Pesan::Teks(String)` via `match`.
+PSEUDOCODE:
+ENUM Pesan { Keluar, Teks(String) }
+FN proses_pesan(p: Pesan) -> String
+    MATCH p
+        Pesan::Keluar => String::from("Keluar"),
+        Pesan::Teks(isi) => isi,
+    END MATCH
+END FN
+TEST: ASSERT_EQ(proses_pesan(Pesan::Teks(String::from("Halo Rust"))), "Halo Rust")
+
+[Exercise 92] Concise Pattern Matching (`if let`)
+GOAL: Extract `Some(nilai)` using `if let`, returning `nilai` or `0`.
+PSEUDOCODE:
+FN solution(angka: Option<i32>) -> i32
+    IF LET Some(nilai) = angka THEN
+        RETURN nilai
+    END IF
+    RETURN 0
+END FN
+TEST: ASSERT_EQ(solution(Some(99)), 99); ASSERT_EQ(solution(None), 0)
+
+--------------------------------------------------------------------------------
+SECTION 8: ERROR HANDLING, COLLECTIONS & CLOSURES (EXERCISES 93 - 100)
+--------------------------------------------------------------------------------
+
+[Exercise 93] Default Fallback with `.unwrap_or()`
+GOAL: Unwrap `Option<i32>` with default `0` when `None`.
+PSEUDOCODE:
+FN solution(skor_opsional: Option<i32>) -> i32
+    RETURN skor_opsional.unwrap_or(0)
+END FN
+TEST: ASSERT_EQ(solution(None), 0); ASSERT_EQ(solution(Some(85)), 85)
+
+[Exercise 94] Returning `Option<T>`
+GOAL: Return `Some(list[0])` if slice non-empty, else `None`.
+PSEUDOCODE:
+FN ambil_pertama(list: &[i32]) -> Option<i32>
+    IF list.is_empty() THEN
+        RETURN None
+    END IF
+    RETURN Some(list[0])
+END FN
+TEST: ASSERT_EQ(ambil_pertama(&[10, 20]), Some(10)); ASSERT_EQ(ambil_pertama(&[]), None)
+
+[Exercise 95] Handling `Result<T, E>` with `match`
+GOAL: Return `Ok("Boleh membuat SIM")` if `umur >= 17`, else `Err("Belum cukup umur")`.
+PSEUDOCODE:
+FN cek_umur(umur: u32) -> Result<&'static str, &'static str>
+    IF umur >= 17 THEN
+        Ok("Boleh membuat SIM")
+    ELSE
+        Err("Belum cukup umur")
+    END IF
+END FN
+TEST: ASSERT_EQ(cek_umur(15), Err("Belum cukup umur")); ASSERT_EQ(cek_umur(20), Ok("Boleh membuat SIM"))
+
+[Exercise 96] Parsing with `Result` Handling
+GOAL: Parse `&str` to `i32`; return `Ok(n)` or `Err("Gagal konversi")`.
+PSEUDOCODE:
+FN parse_angka(teks: &str) -> Result<i32, &'static str>
+    MATCH teks.parse::<i32>()
+        Ok(n) => Ok(n),
+        Err(_) => Err("Gagal konversi"),
+    END MATCH
+END FN
+TEST: ASSERT_EQ(parse_angka("123"), Ok(123)); ASSERT_EQ(parse_angka("abc"), Err("Gagal konversi"))
+
+[Exercise 97] Error Propagation Operator (`?`)
+GOAL: Parse `teks` using `?` operator and return `Ok(angka + 10)`.
+PSEUDOCODE:
+USE std::num::ParseIntError
+FN tambah_sepuluh(teks: &str) -> Result<i32, ParseIntError>
+    LET angka: i32 = teks.parse::<i32>()?
+    RETURN Ok(angka + 10)
+END FN
+TEST: ASSERT_EQ(tambah_sepuluh("25"), Ok(35)); ASSERT(tambah_sepuluh("bad").is_err())
+
+[Exercise 98] `HashMap` Insertion & Lookup
+GOAL: Insert `("Indonesia", "Jakarta")` into `HashMap` and return value for `"Indonesia"`.
+PSEUDOCODE:
+USE std::collections::HashMap
+FN solution() -> Option<&'static str>
+    LET MUT ibukota: HashMap<&str, &str> = HashMap::new()
+    ibukota.insert("Indonesia", "Jakarta")
+    RETURN ibukota.get("Indonesia").copied()
+END FN
+TEST: ASSERT_EQ(solution(), Some("Jakarta"))
+
+[Exercise 99] Closure Syntax
+GOAL: Define closure `kali = |a: i32, b: i32| -> i32 { a * b }` and invoke `kali(4, 5)`.
+PSEUDOCODE:
+FN solution() -> i32
+    LET kali = |a: i32, b: i32| -> i32 { a * b }
+    RETURN kali(4, 5)
+END FN
+TEST: ASSERT_EQ(solution(), 20)
+
+[Exercise 100] Capstone Mini-Project: Discount Calculator Struct
+GOAL: Combine `struct`, `impl`, and conditional logic. Apply 10% discount (`* 0.9`) if `harga > 100000.0`.
+PSEUDOCODE:
+STRUCT Produk { nama: String, harga: f64 }
+IMPL Produk
+    FN harga_akhir(&self) -> f64
+        IF self.harga > 100000.0 THEN
+            self.harga * 0.9
+        ELSE
+            self.harga
+        END IF
+    END FN
+END IMPL
+TEST:
+    LET sepatu = Produk { nama: String::from("Sepatu Lari"), harga: 250000.0 }
+    ASSERT_EQ(sepatu.harga_akhir(), 225000.0)
+    LET kaos = Produk { nama: String::from("Kaos"), harga: 50000.0 }
+    ASSERT_EQ(kaos.harga_akhir(), 50000.0)
+
+================================================================================
+END OF SPECIFICATION
+================================================================================

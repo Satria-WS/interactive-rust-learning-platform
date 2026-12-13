@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import { ALL_CHALLENGE_SPECS } from "./challenge-specs";
+import { PRACTICE_EXERCISES } from "./practice-exercises";
 
 const prisma = new PrismaClient();
 
@@ -51,6 +52,25 @@ async function main() {
       description: "A follow-up course for ownership, collections, error handling, traits, and advanced Rust.",
       difficulty: "INTERMEDIATE",
       orderIndex: 2,
+      isPublished: true,
+    },
+  });
+
+  const practiceCourse = await prisma.course.upsert({
+    where: { slug: "rust-practice-exercises" },
+    update: {
+      title: "100 Rust Practice Exercises",
+      description: "A pilot catalog for 100 focused Rust exercises. The first five cover syntax, strings, and formatting.",
+      difficulty: "BEGINNER",
+      orderIndex: 3,
+      isPublished: true,
+    },
+    create: {
+      slug: "rust-practice-exercises",
+      title: "100 Rust Practice Exercises",
+      description: "A pilot catalog for 100 focused Rust exercises. The first five cover syntax, strings, and formatting.",
+      difficulty: "BEGINNER",
+      orderIndex: 3,
       isPublished: true,
     },
   });
@@ -124,6 +144,75 @@ async function main() {
     }
   }
 
+  const practiceModule = await prisma.module.upsert({
+    where: { id: "rust-practice-exercises-module-01" },
+    update: {
+      courseId: practiceCourse.id,
+      title: "Syntax, Printing & Variables",
+      description: "Practice strings, formatting, and code comments.",
+      orderIndex: 1,
+    },
+    create: {
+      id: "rust-practice-exercises-module-01",
+      courseId: practiceCourse.id,
+      title: "Syntax, Printing & Variables",
+      description: "Practice strings, formatting, and code comments.",
+      orderIndex: 1,
+    },
+  });
+
+  const existingPracticeLessons = await prisma.lesson.findMany({
+    where: { moduleId: practiceModule.id },
+    select: { id: true, slug: true },
+  });
+  const practiceLessonIdBySlug = new Map(
+    existingPracticeLessons.map((lesson) => [lesson.slug, lesson.id]),
+  );
+
+  for (const [index, spec] of PRACTICE_EXERCISES.entries()) {
+    const lessonData = {
+      moduleId: practiceModule.id,
+      slug: spec.slug,
+      title: spec.title,
+      lessonType: "CODING" as const,
+      challengeDifficulty: "BEGINNER" as const,
+      contentMarkdown: spec.promptMarkdown,
+      starterCode: spec.starterCode,
+      solutionCode: spec.solutionCode,
+      testHarnessCode: "",
+      expectedOutput: spec.expectedOutput,
+      hintsJson: spec.hintsJson,
+      xpReward: 10,
+      estimatedMinutes: spec.estimatedMinutes,
+      quizPassingScore: 70,
+      orderIndex: index + 1,
+    };
+    const existingId = practiceLessonIdBySlug.get(spec.slug);
+
+    if (existingId) {
+      await prisma.lesson.update({
+        where: { id: existingId },
+        data: lessonData,
+      });
+    } else {
+      await prisma.lesson.create({ data: lessonData });
+    }
+  }
+
+  const seededPracticeSlugs = PRACTICE_EXERCISES.map((exercise) => exercise.slug);
+  const stalePracticeLessons = await prisma.lesson.findMany({
+    where: {
+      module: { courseId: practiceCourse.id },
+      slug: { notIn: seededPracticeSlugs },
+    },
+    select: { slug: true },
+  });
+  if (stalePracticeLessons.length > 0) {
+    throw new Error(
+      `Found ${stalePracticeLessons.length} unrecognized Rust practice lesson(s): ${stalePracticeLessons.map((lesson) => lesson.slug).join(", ")}. Review them before reseeding; they were not deleted.`,
+    );
+  }
+
   const seededSlugs = ALL_CHALLENGE_SPECS.map((spec) => spec.slug);
   const staleLessons = await prisma.lesson.findMany({
     where: {
@@ -139,7 +228,7 @@ async function main() {
   }
 
   console.log(
-    `Seeded ${ALL_CHALLENGE_SPECS.filter((spec) => spec.number <= 12).length} beginner challenges and published the remaining lessons in Rust Beyond Basics.`,
+    `Seeded ${ALL_CHALLENGE_SPECS.filter((spec) => spec.number <= 12).length} beginner challenges, published the remaining lessons in Rust Beyond Basics, and seeded ${PRACTICE_EXERCISES.length} Rust practice exercises.`,
   );
 }
 

@@ -339,6 +339,7 @@ export type ActionResponse<T = null> = {
 - [X] **Step 3.6 (`Rust Fundamentals challenge flow`):** Seed the published Rust Fundamentals course with 12 beginner `fn main()` exercises and publish Rust Beyond Basics with the remaining 64 lessons, preserving lesson records and learner progress.
   - [X] **Step 3.6.1 (Explicit challenge specs):** Replace generated formulas with explicit, topic-specific specs (`prisma/challenge-specs/`) and verify all 76 authored solutions: beginner programs against expected stdout, later lessons against their Rust test harnesses.
   - [X] **Step 3.6.2 (Beginner output validation):** Add private lesson `expectedOutput` grading to submissions, exact stdout checks, admin editing support, and output comparison tests; keep expected answers out of learner queries.
+  - [X] **Step 3.6.3 (100 Rust Practice Exercises pilot):** Add a separate published practice course to the existing catalog with the first five `fn main()` exercises, expected-stdout validation, and a repeatable Rust Playground verification script.
 
 #### [PHASE 4] Resilience, UX Polish & Local Build Verification
 - [X] **Step 4.1:** Add `loading.tsx` (skeleton loaders) and `error.tsx` for `/learn` and `/workspace`.

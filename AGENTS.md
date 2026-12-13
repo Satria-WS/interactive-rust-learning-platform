@@ -100,6 +100,18 @@ Main parts:
 - Style with semantic theme tokens from `src/app/globals.css`; no arbitrary hex in feature components. Geist Sans for text, Geist Mono for code. Orange is brand; Zinc neutral; Green/Amber/Red/Blue semantic.
 - `next.config.ts` enables `cacheComponents`, `partialPrefetching`, experimental agent feedback, and the Tailwind Turbopack CSS rule.
 
+## Rust Practice Exercise Authoring Rules
+
+For every new question in the `100 Rust Practice Exercises` catalog:
+
+- Follow the learner-facing format exactly: `[Soal N] Judul`, `Tugas:`, `Petunjuk:`, then `Kode Awal:` followed by the starter Rust code. Keep the exercise text in Indonesian.
+- Make the starter a runnable Rust program beginning with `fn main() { ... }`. Do not use pseudocode such as `FN solution() -> String` or make a helper-return value the primary submission format.
+- Make the task, hint, starter, solution, and expected stdout describe the same behavior. Use `println!` for printed-output exercises; remember the expected output includes the final newline.
+- Store the completed program in `solutionCode` and the exact expected stdout in `expectedOutput`. Leave `testHarnessCode` empty for this output-graded catalog; verify solutions through the Rust Playground.
+- Keep the starter and `Kode Awal` block identical. Use valid Rust syntax unless the task specifically teaches fixing a compiler error.
+- When teaching comments, use a valid line that should be disabled (for example, comment out the second `println!`); do not invent an unrelated syntax error.
+- Use only the Rust standard library unless a task explicitly calls for another dependency.
+
 ## Gotchas
 
 - **Never add `src/middleware.ts`.** Next 16.5.1 rejects it alongside `src/proxy.ts`, which this app uses for auth redirects.
