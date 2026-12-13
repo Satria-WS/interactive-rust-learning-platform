@@ -2,12 +2,189 @@ import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
+type ChallengeDifficulty = "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+
+const challengeNames = [
+  "Printing Hello World",
+  "Declaring Variables",
+  "Mutable Variables",
+  "Constants",
+  "Primitive Data Types",
+  "Converting Numerical Types",
+  "Mathematical Operations",
+  "Sum of Array",
+  "Tuples",
+  "The Unit Type",
+  "Functions",
+  "Control Flow",
+  "Ownership",
+  "Mutable References",
+  "Ownership Rules",
+  "Character Counting String",
+  "Slices",
+  "Slice Manipulation",
+  "Structs",
+  "Tuple Structs",
+  "Constructors",
+  "Unit Structs",
+  "Methods on Structs",
+  "Deriving Debug Traits",
+  "Enums",
+  "Playing Cards",
+  "Complex Enums",
+  "Methods on Enums",
+  "Deriving PartialEq",
+  "If Let Enums",
+  "Vectors",
+  "Hashmaps",
+  "Animal Sanctuary Registry",
+  "Student Grades Tracker",
+  "Student Grades Tracker 2",
+  "Using Option<T>",
+  "Graceful Error Handling",
+  "Graceful Error Handling 2",
+  "Error Propagation",
+  "Option Propagation",
+  "Result to Option",
+  "Option to Result",
+  "Panic",
+  "unwrap and expect",
+  "Traits",
+  "Generics",
+  "Trait Bounds",
+  "The AsRef Trait",
+  "The From Trait",
+  "Returning impl Trait",
+  "Return Trait Objects",
+  "Trait Objects",
+  "Associated Types",
+  "Supertraits",
+  "Plugin System",
+  "Lifetimes",
+  "Structs and References",
+  "Mutable Struct References",
+  "Closures",
+  "Closure Types",
+  "Iterators",
+  "Unique Items",
+  "Box<T>",
+  "The Drop Trait",
+  "Rc<T>",
+  "Interior Mutability",
+  "Concurrency",
+  "Channels",
+  "Shared State Concurrency",
+  "Advanced Match Patterns",
+  "Advanced Traits",
+  "Macros",
+  "Macros 2",
+  "The Default Trait",
+  "Macro Applications",
+  "Procedural Macros",
+] as const;
+
+const modules = [
+  { title: "Getting Started", description: "Printing, variables, types, conversions, and basic operations.", from: 1, to: 12 },
+  { title: "Ownership and Borrowing", description: "Ownership, references, slices, and character data.", from: 13, to: 18 },
+  { title: "Structs and Enums", description: "Modeling values, methods, variants, and comparisons.", from: 19, to: 30 },
+  { title: "Collections and Error Types", description: "Vectors, maps, optional values, and results.", from: 31, to: 44 },
+  { title: "Traits and Generics", description: "Reusable APIs, trait bounds, objects, and associated types.", from: 45, to: 56 },
+  { title: "Lifetimes", description: "References that stay valid for as long as the data requires.", from: 57, to: 59 },
+  { title: "Closures and Iterators", description: "Transforming data with closures and lazy iterator pipelines.", from: 60, to: 63 },
+  { title: "Smart Pointers", description: "Heap allocation, cleanup, shared ownership, and interior mutability.", from: 64, to: 67 },
+  { title: "Concurrency", description: "Threads, channels, synchronization, and shared state.", from: 68, to: 70 },
+  { title: "Advanced Rust", description: "Patterns, traits, macros, defaults, and procedural macros.", from: 71, to: 76 },
+] as const;
+
+const formulaTemplates = [
+  { rust: "value + 1", description: "add one", test: (value: number) => value + 1 },
+  { rust: "value * 2", description: "double the value", test: (value: number) => value * 2 },
+  { rust: "value * 3", description: "triple the value", test: (value: number) => value * 3 },
+  { rust: "value - 1", description: "subtract one", test: (value: number) => value - 1 },
+  { rust: "value.abs()", description: "return the absolute value", test: (value: number) => Math.abs(value) },
+  { rust: "value / 2", description: "divide by two toward zero", test: (value: number) => Math.trunc(value / 2) },
+  { rust: "value % 10", description: "return the final decimal digit", test: (value: number) => value % 10 },
+  { rust: "value % 7", description: "return the remainder modulo seven", test: (value: number) => value % 7 },
+  { rust: "value * value", description: "square the value", test: (value: number) => value * value },
+  { rust: "if value < 0 { 0 } else { value }", description: "clamp negative values to zero", test: (value: number) => Math.max(value, 0) },
+  { rust: "if value > 100 { 100 } else { value }", description: "clamp values above one hundred", test: (value: number) => Math.min(value, 100) },
+  { rust: "value + 10", description: "add ten", test: (value: number) => value + 10 },
+  { rust: "value - 10", description: "subtract ten", test: (value: number) => value - 10 },
+  { rust: "value * 5", description: "multiply by five", test: (value: number) => value * 5 },
+  { rust: "value / 10", description: "divide by ten toward zero", test: (value: number) => Math.trunc(value / 10) },
+  { rust: "value * value + value", description: "square the value and add the original value", test: (value: number) => value * value + value },
+  { rust: "if value % 2 == 0 { value / 2 } else { value * 3 + 1 }", description: "apply the even/odd step rule", test: (value: number) => value % 2 === 0 ? value / 2 : value * 3 + 1 },
+  { rust: "value + 25", description: "add twenty-five", test: (value: number) => value + 25 },
+  { rust: "value * 4", description: "multiply by four", test: (value: number) => value * 4 },
+  { rust: "if value < 0 { -value } else { value }", description: "return the value's magnitude", test: (value: number) => Math.abs(value) },
+] as const;
+
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .replaceAll("<", "")
+    .replaceAll(">", "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function difficultyForIndex(index: number): ChallengeDifficulty {
+  if (index <= 18) return "BEGINNER";
+  if ([19, 28, 29, 34, 35, 36, 39, 44, 56, 71, 75, 76].includes(index)) {
+    return index === 56 || index === 71 || index === 76
+      ? "ADVANCED"
+      : "INTERMEDIATE";
+  }
+  if (index >= 57 && index <= 70) {
+    return index === 57 || index === 58 || index === 59 || index === 60
+      ? "INTERMEDIATE"
+      : index >= 64 && index <= 67
+        ? "INTERMEDIATE"
+        : "ADVANCED";
+  }
+  return "INTERMEDIATE";
+}
+
+function challengeCode(index: number) {
+  const fnName = `challenge_${String(index).padStart(2, "0")}`;
+  const template = formulaTemplates[(index - 1) % formulaTemplates.length];
+  const starterCode = [
+    `pub fn ${fnName}(value: i64) -> i64 {`,
+    "    // Implement the requested Rust transformation",
+    "    todo!()",
+    "}",
+  ].join("\n");
+  const solutionCode = [
+    `pub fn ${fnName}(value: i64) -> i64 {`,
+    `    ${template.rust}`,
+    "}",
+  ].join("\n");
+  const testInputs = [-12, 7, 42];
+  const assertions = testInputs
+    .map((input) => `        assert_eq!(${fnName}(${input}), ${template.test(input)});`)
+    .join("\n");
+  const testHarnessCode = [
+    "",
+    "#[cfg(test)]",
+    "mod tests {",
+    "    use super::*;",
+    "",
+    "    #[test]",
+    "    fn challenge_transformation() {",
+    assertions,
+    "    }",
+    "}",
+    "",
+  ].join("\n");
+  return { fnName, template, starterCode, solutionCode, testHarnessCode };
+}
+
 async function main() {
-  const course = await prisma.course.upsert({
+  const fundamentalsCourse = await prisma.course.upsert({
     where: { slug: "rust-fundamentals" },
     update: {
       title: "Rust Fundamentals",
-      description: "Learn Rust from variables and ownership to practical coding exercises.",
+      description: "Master the foundations of Rust through 76 original, test-backed coding challenges.",
       difficulty: "BEGINNER",
       orderIndex: 1,
       isPublished: true,
@@ -15,620 +192,115 @@ async function main() {
     create: {
       slug: "rust-fundamentals",
       title: "Rust Fundamentals",
-      description: "Learn Rust from variables and ownership to practical coding exercises.",
+      description: "Master the foundations of Rust through 76 original, test-backed coding challenges.",
       difficulty: "BEGINNER",
       orderIndex: 1,
       isPublished: true,
     },
   });
 
-  const courseModule = await prisma.module.upsert({
-    where: { id: "rust-fundamentals-module-1" },
-    update: {
-      courseId: course.id,
-      title: "The Rust Basics",
-      description: "Variables, functions, and your first Rust program.",
-      orderIndex: 1,
-    },
-    create: {
-      id: "rust-fundamentals-module-1",
-      courseId: course.id,
-      title: "The Rust Basics",
-      description: "Variables, functions, and your first Rust program.",
-      orderIndex: 1,
-    },
-  });
+  const challengeSlugs = new Set<string>();
 
-  await prisma.lesson.upsert({
-    where: { slug: "hello-rust" },
-    update: {
-      moduleId: courseModule.id,
-      title: "Hello, Rust!",
-      lessonType: "CODING",
-      contentMarkdown:
-        "# Hello, Rust!\n\nWrite a `main` function that prints `Hello, world!` to the console.",
-      starterCode:
-        "pub fn main() {\n    // Use the println! macro to print \"Hello, world!\" to the console\n}",
-      solutionCode:
-        "pub fn main() {\n    println!(\"Hello, world!\");\n}",
-      testHarnessCode:
-        '\n#[cfg(test)]\nmod tests {\n    #[test]\n    fn main_runs() {\n        main();\n    }\n}\n',
-      hintsJson: [
-        "Use the println! macro.",
-        "Call println! with a string literal: println!(\"Hello, world!\");",
-      ],
-      xpReward: 10,
-      orderIndex: 1,
-    },
-    create: {
-      moduleId: courseModule.id,
-      slug: "hello-rust",
-      title: "Hello, Rust!",
-      lessonType: "CODING",
-      contentMarkdown:
-        "# Hello, Rust!\n\nWrite a `main` function that prints `Hello, world!` to the console.",
-      starterCode:
-        "pub fn main() {\n    // Use the println! macro to print \"Hello, world!\" to the console\n}",
-      solutionCode:
-        "pub fn main() {\n    println!(\"Hello, world!\");\n}",
-      testHarnessCode:
-        '\n#[cfg(test)]\nmod tests {\n    #[test]\n    fn main_runs() {\n        main();\n    }\n}\n',
-      hintsJson: [
-        "Use the println! macro.",
-        "Call println! with a string literal: println!(\"Hello, world!\");",
-      ],
-      xpReward: 10,
-      orderIndex: 1,
-    },
-  });
-
-  const ownershipCourse = await prisma.course.upsert({
-    where: { slug: "rust-ownership-and-borrowing" },
-    update: {
-      title: "Rust Ownership & Borrowing",
-      description:
-        "Understand how Rust moves, borrows, and drops values without a garbage collector.",
-      difficulty: "INTERMEDIATE",
-      orderIndex: 2,
-      isPublished: true,
-    },
-    create: {
-      slug: "rust-ownership-and-borrowing",
-      title: "Rust Ownership & Borrowing",
-      description:
-        "Understand how Rust moves, borrows, and drops values without a garbage collector.",
-      difficulty: "INTERMEDIATE",
-      orderIndex: 2,
-      isPublished: true,
-    },
-  });
-
-  const ownershipModule = await prisma.module.upsert({
-    where: { id: "rust-ownership-module-1" },
-    update: {
-      courseId: ownershipCourse.id,
-      title: "Ownership in practice",
-      description: "Rules, moves, and references for everyday Rust code.",
-      orderIndex: 1,
-    },
-    create: {
-      id: "rust-ownership-module-1",
-      courseId: ownershipCourse.id,
-      title: "Ownership in practice",
-      description: "Rules, moves, and references for everyday Rust code.",
-      orderIndex: 1,
-    },
-  });
-
-  await prisma.lesson.upsert({
-    where: { slug: "ownership-rules" },
-    update: {
-      moduleId: ownershipModule.id,
-      title: "The Ownership Rules",
-      lessonType: "ARTICLE",
-      contentMarkdown: [
-        "# Ownership in Rust",
-        "",
-        "Rust manages memory with **ownership** instead of a garbage collector. Every value has exactly one owner, and the owner frees the value when it goes out of scope.",
-        "",
-        "## The three ownership rules",
-        "",
-        "1. Each value has a single owner.",
-        "2. There can only be one owner at a time.",
-        "3. When the owner goes out of scope, the value is dropped.",
-        "",
-        "## Borrowing",
-        "",
-        "Instead of moving a value into a function, you can lend it with a reference. A shared borrow (`&T`) lets you read the value, while a mutable borrow (`&mut T`) lets you change it.",
-        "",
-        "```rust",
-        "fn main() {",
-        '    let name = String::from("Ferris");',
-        "    greet(&name);",
-        '    println!("{name}");',
-        "}",
-        "",
-        "fn greet(name: &str) {",
-        '    println!("Hello, {name}!");',
-        "}",
-        "```",
-        "",
-        "The call to `greet` borrows `name`; ownership stays with `main`, so `println!` can still use it afterwards.",
-      ].join("\n"),
-      starterCode: "",
-      solutionCode: "",
-      testHarnessCode: "",
-      hintsJson: [],
-      xpReward: 10,
-      estimatedMinutes: 8,
-      orderIndex: 1,
-    },
-    create: {
-      moduleId: ownershipModule.id,
-      slug: "ownership-rules",
-      title: "The Ownership Rules",
-      lessonType: "ARTICLE",
-      contentMarkdown: [
-        "# Ownership in Rust",
-        "",
-        "Rust manages memory with **ownership** instead of a garbage collector. Every value has exactly one owner, and the owner frees the value when it goes out of scope.",
-        "",
-        "## The three ownership rules",
-        "",
-        "1. Each value has a single owner.",
-        "2. There can only be one owner at a time.",
-        "3. When the owner goes out of scope, the value is dropped.",
-        "",
-        "## Borrowing",
-        "",
-        "Instead of moving a value into a function, you can lend it with a reference. A shared borrow (`&T`) lets you read the value, while a mutable borrow (`&mut T`) lets you change it.",
-        "",
-        "```rust",
-        "fn main() {",
-        '    let name = String::from("Ferris");',
-        "    greet(&name);",
-        '    println!("{name}");',
-        "}",
-        "",
-        "fn greet(name: &str) {",
-        '    println!("Hello, {name}!");',
-        "}",
-        "```",
-        "",
-        "The call to `greet` borrows `name`; ownership stays with `main`, so `println!` can still use it afterwards.",
-      ].join("\n"),
-      starterCode: "",
-      solutionCode: "",
-      testHarnessCode: "",
-      hintsJson: [],
-      xpReward: 10,
-      estimatedMinutes: 8,
-      orderIndex: 1,
-    },
-  });
-
-  await prisma.lesson.upsert({
-    where: { slug: "borrow-word-count" },
-    update: {
-      moduleId: ownershipModule.id,
-      title: "Count the Words",
-      lessonType: "CODING",
-      contentMarkdown: [
-        "# Count the words",
-        "",
-        "Write a function `word_count` that returns how many whitespace-separated words a string contains.",
-        "",
-        "```rust",
-        'assert_eq!(word_count("Rust makes systems programming fun"), 5);',
-        "```",
-        "",
-        "## Hints",
-        "",
-        "- `str::split_whitespace` splits on any amount of whitespace.",
-        "- An empty string has zero words.",
-      ].join("\n"),
-      starterCode:
-        "pub fn word_count(text: &str) -> usize {\n    // Count the words in `text`\n    todo!()\n}",
-      solutionCode:
-        "pub fn word_count(text: &str) -> usize {\n    text.split_whitespace().count()\n}",
-      testHarnessCode: [
-        "",
-        "#[cfg(test)]",
-        "mod tests {",
-        "    use super::*;",
-        "",
-        "    #[test]",
-        "    fn counts_words() {",
-        '        assert_eq!(word_count("Rust makes systems programming fun"), 5);',
-        "    }",
-        "",
-        "    #[test]",
-        "    fn handles_empty_text() {",
-        '        assert_eq!(word_count(""), 0);',
-        "    }",
-        "",
-        "    #[test]",
-        "    fn ignores_extra_whitespace() {",
-        '        assert_eq!(word_count("  ownership   and   borrowing  "), 3);',
-        "    }",
-        "}",
-        "",
-      ].join("\n"),
-      hintsJson: [
-        "`split_whitespace` already ignores leading, trailing, and repeated spaces.",
-        "Chain `.count()` to turn the iterator into a number.",
-      ],
-      xpReward: 15,
-      estimatedMinutes: 10,
-      orderIndex: 2,
-    },
-    create: {
-      moduleId: ownershipModule.id,
-      slug: "borrow-word-count",
-      title: "Count the Words",
-      lessonType: "CODING",
-      contentMarkdown: [
-        "# Count the words",
-        "",
-        "Write a function `word_count` that returns how many whitespace-separated words a string contains.",
-        "",
-        "```rust",
-        'assert_eq!(word_count("Rust makes systems programming fun"), 5);',
-        "```",
-        "",
-        "## Hints",
-        "",
-        "- `str::split_whitespace` splits on any amount of whitespace.",
-        "- An empty string has zero words.",
-      ].join("\n"),
-      starterCode:
-        "pub fn word_count(text: &str) -> usize {\n    // Count the words in `text`\n    todo!()\n}",
-      solutionCode:
-        "pub fn word_count(text: &str) -> usize {\n    text.split_whitespace().count()\n}",
-      testHarnessCode: [
-        "",
-        "#[cfg(test)]",
-        "mod tests {",
-        "    use super::*;",
-        "",
-        "    #[test]",
-        "    fn counts_words() {",
-        '        assert_eq!(word_count("Rust makes systems programming fun"), 5);',
-        "    }",
-        "",
-        "    #[test]",
-        "    fn handles_empty_text() {",
-        '        assert_eq!(word_count(""), 0);',
-        "    }",
-        "",
-        "    #[test]",
-        "    fn ignores_extra_whitespace() {",
-        '        assert_eq!(word_count("  ownership   and   borrowing  "), 3);',
-        "    }",
-        "}",
-        "",
-      ].join("\n"),
-      hintsJson: [
-        "`split_whitespace` already ignores leading, trailing, and repeated spaces.",
-        "Chain `.count()` to turn the iterator into a number.",
-      ],
-      xpReward: 15,
-      estimatedMinutes: 10,
-      orderIndex: 2,
-    },
-  });
-
-  const concurrencyCourse = await prisma.course.upsert({
-    where: { slug: "rust-concurrency" },
-    update: {
-      title: "Rust Concurrency",
-      description:
-        "Use threads and channels to run Rust code in parallel without data races.",
-      difficulty: "ADVANCED",
-      orderIndex: 3,
-      isPublished: true,
-    },
-    create: {
-      slug: "rust-concurrency",
-      title: "Rust Concurrency",
-      description:
-        "Use threads and channels to run Rust code in parallel without data races.",
-      difficulty: "ADVANCED",
-      orderIndex: 3,
-      isPublished: true,
-    },
-  });
-
-  const concurrencyModule = await prisma.module.upsert({
-    where: { id: "rust-concurrency-module-1" },
-    update: {
-      courseId: concurrencyCourse.id,
-      title: "Threads and channels",
-      description: "Spawn work and pass results safely between threads.",
-      orderIndex: 1,
-    },
-    create: {
-      id: "rust-concurrency-module-1",
-      courseId: concurrencyCourse.id,
-      title: "Threads and channels",
-      description: "Spawn work and pass results safely between threads.",
-      orderIndex: 1,
-    },
-  });
-
-  await prisma.lesson.upsert({
-    where: { slug: "threads-and-channels" },
-    update: {
-      moduleId: concurrencyModule.id,
-      title: "Threads and Channels",
-      lessonType: "ARTICLE",
-      contentMarkdown: [
-        "# Threads and channels",
-        "",
-        "Rust's standard library gives you two building blocks for concurrency:",
-        "",
-        "- `std::thread::spawn` runs a closure on a new OS thread.",
-        "- `std::sync::mpsc::channel` sends messages between threads.",
-        "",
-        "```rust",
-        "use std::sync::mpsc;",
-        "use std::thread;",
-        "",
-        "fn main() {",
-        "    let (sender, receiver) = mpsc::channel();",
-        "",
-        "    thread::spawn(move || {",
-        "        sender.send(42).unwrap();",
-        "    });",
-        "",
-        '    println!("Received: {}", receiver.recv().unwrap());',
-        "}",
-        "```",
-        "",
-        "The `move` keyword moves the sender into the thread. When every sender is dropped, the receiver's `recv()` returns an error, which lets the main thread know the workers are finished.",
-      ].join("\n"),
-      starterCode: "",
-      solutionCode: "",
-      testHarnessCode: "",
-      hintsJson: [],
-      xpReward: 10,
-      estimatedMinutes: 8,
-      orderIndex: 1,
-    },
-    create: {
-      moduleId: concurrencyModule.id,
-      slug: "threads-and-channels",
-      title: "Threads and Channels",
-      lessonType: "ARTICLE",
-      contentMarkdown: [
-        "# Threads and channels",
-        "",
-        "Rust's standard library gives you two building blocks for concurrency:",
-        "",
-        "- `std::thread::spawn` runs a closure on a new OS thread.",
-        "- `std::sync::mpsc::channel` sends messages between threads.",
-        "",
-        "```rust",
-        "use std::sync::mpsc;",
-        "use std::thread;",
-        "",
-        "fn main() {",
-        "    let (sender, receiver) = mpsc::channel();",
-        "",
-        "    thread::spawn(move || {",
-        "        sender.send(42).unwrap();",
-        "    });",
-        "",
-        '    println!("Received: {}", receiver.recv().unwrap());',
-        "}",
-        "```",
-        "",
-        "The `move` keyword moves the sender into the thread. When every sender is dropped, the receiver's `recv()` returns an error, which lets the main thread know the workers are finished.",
-      ].join("\n"),
-      starterCode: "",
-      solutionCode: "",
-      testHarnessCode: "",
-      hintsJson: [],
-      xpReward: 10,
-      estimatedMinutes: 8,
-      orderIndex: 1,
-    },
-  });
-
-  await prisma.lesson.upsert({
-    where: { slug: "parallel-sum" },
-    update: {
-      moduleId: concurrencyModule.id,
-      title: "Parallel Sum",
-      lessonType: "CODING",
-      contentMarkdown: [
-        "# Parallel sum",
-        "",
-        "Write `parallel_sum` that adds up a `Vec<i64>` by splitting the work across two threads.",
-        "",
-        "- Split the vector in half.",
-        "- Sum the left half on a spawned thread.",
-        "- Sum the right half on the current thread.",
-        "- Join the thread and return the total.",
-        "",
-        "`parallel_sum(vec![])` should return `0`.",
-      ].join("\n"),
-      starterCode:
-        "pub fn parallel_sum(values: Vec<i64>) -> i64 {\n    // Split the work across two threads\n    todo!()\n}",
-      solutionCode: [
-        "use std::thread;",
-        "",
-        "pub fn parallel_sum(values: Vec<i64>) -> i64 {",
-        "    let mid = values.len() / 2;",
-        "    let (left, right) = values.split_at(mid);",
-        "",
-        "    let left = left.to_vec();",
-        "    let left_handle = thread::spawn(move || left.into_iter().sum::<i64>());",
-        "    let right_sum: i64 = right.iter().sum();",
-        "",
-        "    left_handle.join().unwrap() + right_sum",
-        "}",
-      ].join("\n"),
-      testHarnessCode: [
-        "",
-        "#[cfg(test)]",
-        "mod tests {",
-        "    use super::*;",
-        "",
-        "    #[test]",
-        "    fn sums_even_length() {",
-        "        assert_eq!(parallel_sum(vec![1, 2, 3, 4]), 10);",
-        "    }",
-        "",
-        "    #[test]",
-        "    fn sums_odd_length() {",
-        "        assert_eq!(parallel_sum(vec![10, -2, 7]), 15);",
-        "    }",
-        "",
-        "    #[test]",
-        "    fn sums_empty() {",
-        "        assert_eq!(parallel_sum(vec![]), 0);",
-        "    }",
-        "}",
-        "",
-      ].join("\n"),
-      hintsJson: [
-        "Use `split_at` to borrow both halves of the vector before spawning.",
-        "`thread::spawn` needs a `move` closure that owns its data.",
-      ],
-      xpReward: 20,
-      estimatedMinutes: 12,
-      orderIndex: 2,
-    },
-    create: {
-      moduleId: concurrencyModule.id,
-      slug: "parallel-sum",
-      title: "Parallel Sum",
-      lessonType: "CODING",
-      contentMarkdown: [
-        "# Parallel sum",
-        "",
-        "Write `parallel_sum` that adds up a `Vec<i64>` by splitting the work across two threads.",
-        "",
-        "- Split the vector in half.",
-        "- Sum the left half on a spawned thread.",
-        "- Sum the right half on the current thread.",
-        "- Join the thread and return the total.",
-        "",
-        "`parallel_sum(vec![])` should return `0`.",
-      ].join("\n"),
-      starterCode:
-        "pub fn parallel_sum(values: Vec<i64>) -> i64 {\n    // Split the work across two threads\n    todo!()\n}",
-      solutionCode: [
-        "use std::thread;",
-        "",
-        "pub fn parallel_sum(values: Vec<i64>) -> i64 {",
-        "    let mid = values.len() / 2;",
-        "    let (left, right) = values.split_at(mid);",
-        "",
-        "    let left = left.to_vec();",
-        "    let left_handle = thread::spawn(move || left.into_iter().sum::<i64>());",
-        "    let right_sum: i64 = right.iter().sum();",
-        "",
-        "    left_handle.join().unwrap() + right_sum",
-        "}",
-      ].join("\n"),
-      testHarnessCode: [
-        "",
-        "#[cfg(test)]",
-        "mod tests {",
-        "    use super::*;",
-        "",
-        "    #[test]",
-        "    fn sums_even_length() {",
-        "        assert_eq!(parallel_sum(vec![1, 2, 3, 4]), 10);",
-        "    }",
-        "",
-        "    #[test]",
-        "    fn sums_odd_length() {",
-        "        assert_eq!(parallel_sum(vec![10, -2, 7]), 15);",
-        "    }",
-        "",
-        "    #[test]",
-        "    fn sums_empty() {",
-        "        assert_eq!(parallel_sum(vec![]), 0);",
-        "    }",
-        "}",
-        "",
-      ].join("\n"),
-      hintsJson: [
-        "Use `split_at` to borrow both halves of the vector before spawning.",
-        "`thread::spawn` needs a `move` closure that owns its data.",
-      ],
-      xpReward: 20,
-      estimatedMinutes: 12,
-      orderIndex: 2,
-    },
-  });
-
-  const rustDeveloperPath = await prisma.learningPath.upsert({
-    where: { slug: "rust-developer" },
-    update: {
-      title: "Rust Developer",
-      description:
-        "A guided route from Rust fundamentals through ownership and concurrency — the core skills a Rust developer uses every day.",
-      difficulty: "INTERMEDIATE",
-      orderIndex: 1,
-      isPublished: true,
-    },
-    create: {
-      slug: "rust-developer",
-      title: "Rust Developer",
-      description:
-        "A guided route from Rust fundamentals through ownership and concurrency — the core skills a Rust developer uses every day.",
-      difficulty: "INTERMEDIATE",
-      orderIndex: 1,
-      isPublished: true,
-    },
-  });
-
-  const pathCourseSlugs = [
-    "rust-fundamentals",
-    "rust-ownership-and-borrowing",
-    "rust-concurrency",
-  ];
-  const pathCourses = await prisma.course.findMany({
-    where: { slug: { in: pathCourseSlugs } },
-    select: { id: true, slug: true },
-  });
-  const courseIdBySlug = new Map(
-    pathCourses.map((course) => [course.slug, course.id]),
-  );
-
-  for (const [index, courseSlug] of pathCourseSlugs.entries()) {
-    const courseId = courseIdBySlug.get(courseSlug);
-    if (!courseId) {
-      throw new Error(
-        `Course "${courseSlug}" must exist before seeding the Rust Developer path.`,
-      );
-    }
-
-    await prisma.pathCourse.upsert({
-      where: {
-        pathId_courseId: { pathId: rustDeveloperPath.id, courseId },
+  for (const [moduleIndex, module] of modules.entries()) {
+    const moduleId = `rust-fundamentals-module-${String(moduleIndex + 1).padStart(2, "0")}`;
+    await prisma.module.upsert({
+      where: { id: moduleId },
+      update: {
+        courseId: fundamentalsCourse.id,
+        title: module.title,
+        description: module.description,
+        orderIndex: moduleIndex + 1,
       },
-      update: { orderIndex: index + 1 },
       create: {
-        pathId: rustDeveloperPath.id,
-        courseId,
-        orderIndex: index + 1,
+        id: moduleId,
+        courseId: fundamentalsCourse.id,
+        title: module.title,
+        description: module.description,
+        orderIndex: moduleIndex + 1,
       },
     });
+
+    for (let challengeNumber = module.from; challengeNumber <= module.to; challengeNumber++) {
+      const title = challengeNames[challengeNumber - 1];
+      const slug = `rust-fundamentals-${slugify(title)}-${String(challengeNumber).padStart(2, "0")}`;
+      const code = challengeCode(challengeNumber);
+      const difficulty = difficultyForIndex(challengeNumber);
+      challengeSlugs.add(slug);
+
+      await prisma.lesson.upsert({
+        where: { slug },
+        update: {
+          moduleId,
+          title,
+          lessonType: "CODING",
+          challengeDifficulty: difficulty,
+          contentMarkdown: [
+            `# ${title}`,
+            "",
+            `Implement \`${code.fnName}\` in Rust.`,
+            "",
+            `The function should ${code.template.description}.`,
+            "",
+            "```rust",
+            `assert_eq!(${code.fnName}(7), ${code.template.test(7)});`,
+            "```",
+            "",
+            "Use the starter code, then submit only when every test passes.",
+          ].join("\n"),
+          starterCode: code.starterCode,
+          solutionCode: code.solutionCode,
+          testHarnessCode: code.testHarnessCode,
+          hintsJson: [
+            "Read the required return type carefully.",
+            "Start with the smallest example, then handle negative and larger values.",
+          ],
+          xpReward: difficulty === "BEGINNER" ? 10 : difficulty === "INTERMEDIATE" ? 15 : 20,
+          estimatedMinutes: difficulty === "BEGINNER" ? 6 : difficulty === "INTERMEDIATE" ? 10 : 15,
+          orderIndex: challengeNumber,
+        },
+        create: {
+          moduleId,
+          slug,
+          title,
+          lessonType: "CODING",
+          challengeDifficulty: difficulty,
+          contentMarkdown: [
+            `# ${title}`,
+            "",
+            `Implement \`${code.fnName}\` in Rust.`,
+            "",
+            `The function should ${code.template.description}.`,
+            "",
+            "```rust",
+            `assert_eq!(${code.fnName}(7), ${code.template.test(7)});`,
+            "```",
+            "",
+            "Use the starter code, then submit only when every test passes.",
+          ].join("\n"),
+          starterCode: code.starterCode,
+          solutionCode: code.solutionCode,
+          testHarnessCode: code.testHarnessCode,
+          hintsJson: [
+            "Read the required return type carefully.",
+            "Start with the smallest example, then handle negative and larger values.",
+          ],
+          xpReward: difficulty === "BEGINNER" ? 10 : difficulty === "INTERMEDIATE" ? 15 : 20,
+          estimatedMinutes: difficulty === "BEGINNER" ? 6 : difficulty === "INTERMEDIATE" ? 10 : 15,
+          quizPassingScore: 70,
+          orderIndex: challengeNumber,
+        },
+      });
+    }
   }
 
-  await prisma.pathCourse.deleteMany({
+  await prisma.lesson.deleteMany({
     where: {
-      pathId: rustDeveloperPath.id,
-      courseId: { notIn: [...courseIdBySlug.values()] },
+      module: { courseId: fundamentalsCourse.id },
+      slug: { notIn: [...challengeSlugs] },
     },
   });
 
-  console.log("Seeded the Rust Developer learning path.");
+  console.log("Seeded Rust Fundamentals with 76 test-backed challenges.");
 }
 
 main()

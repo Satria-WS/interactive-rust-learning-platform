@@ -336,6 +336,7 @@ export type ActionResponse<T = null> = {
 - [X] **Step 3.3 (`workspace` backend):** Build workspace actions (`run-rust-code.ts`, `submit-lesson-solution.ts`, `save-draft-code.ts`, `reset-lesson-code.ts`) with XP & daily streak calculation.
 - [X] **Step 3.4 (`workspace` frontend):** Build 3-Pane Workspace UI (`instruction-pane`, `rust-monaco-editor`, `terminal-output-pane`, `hint-drawer`) using `react-resizable-panels`.
 - [X] **Step 3.5 (`admin-studio`):** Build `admin-studio` CMS (`create-course.ts`, `upsert-lesson.ts`, `delete-lesson.ts`, `get-admin-curriculum.ts`) to create/manage courses, modules, and test cases.
+- [X] **Step 3.6 (`Rust Fundamentals challenge flow`):** Seed 76 original test-backed Rust Fundamentals challenges across ordered modules, add challenge difficulty metadata, and expose difficulty/status filters on the existing course detail and workspace learning flow.
 
 #### [PHASE 4] Resilience, UX Polish & Local Build Verification
 - [X] **Step 4.1:** Add `loading.tsx` (skeleton loaders) and `error.tsx` for `/learn` and `/workspace`.

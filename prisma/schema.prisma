@@ -132,6 +132,7 @@ model Lesson {
   slug            String   @unique
   title           String
   lessonType      LessonType
+  challengeDifficulty Difficulty @default(BEGINNER)
   contentMarkdown String
   starterCode     String
   solutionCode    String

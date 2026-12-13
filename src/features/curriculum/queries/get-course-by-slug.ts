@@ -24,6 +24,7 @@ export async function getCourseBySlug(userId: string, slug: string) {
               slug: true,
               title: true,
               lessonType: true,
+              challengeDifficulty: true,
               xpReward: true,
               estimatedMinutes: true,
               orderIndex: true,

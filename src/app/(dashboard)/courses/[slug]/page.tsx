@@ -12,8 +12,10 @@ import { LessonTypeBadge } from "@/components/ui/lesson-type-badge";
 import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
 import { Progress } from "@/components/ui/progress";
+import { Select } from "@/components/ui/select";
 import { auth } from "@/lib/auth";
 import { getCourseBySlug } from "@/features/curriculum/queries/get-course-by-slug";
+import { filterChallenges } from "@/features/curriculum/queries/filter-challenges";
 
 export const instant = false;
 
@@ -23,13 +25,23 @@ export const metadata = {
 
 export default async function CourseDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{
+    difficulty?: string | string[];
+    status?: string | string[];
+  }>;
 }) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) notFound();
 
   const { slug } = await params;
+  const filters = await searchParams;
+  const difficultyFilter =
+    typeof filters.difficulty === "string" ? filters.difficulty : "";
+  const statusFilter =
+    typeof filters.status === "string" ? filters.status : "";
   const course = await getCourseBySlug(session.user.id, slug);
   if (!course) notFound();
 
@@ -50,6 +62,19 @@ export default async function CourseDetailPage({
     (total, entry) => total + entry.lesson.estimatedMinutes,
     0,
   );
+  const challengeIndexBySlug = new Map(
+    lessons.map(({ lesson }, index) => [lesson.slug, index + 1]),
+  );
+  const filteredModules = course.modules
+    .map((module) => ({
+      ...module,
+      lessons: filterChallenges(
+        module.lessons,
+        difficultyFilter,
+        statusFilter,
+      ),
+    }))
+    .filter((module) => module.lessons.length > 0);
 
   return (
     <PageContainer className="space-y-8 py-10">
@@ -106,6 +131,50 @@ export default async function CourseDetailPage({
         </CardContent>
       </Card>
 
+      <form
+        method="get"
+        className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-surface p-4"
+      >
+        <div>
+          <label htmlFor="challenge-difficulty" className="mb-1.5 block text-sm font-medium">
+            Challenge difficulty
+          </label>
+          <Select
+            id="challenge-difficulty"
+            name="difficulty"
+            defaultValue={difficultyFilter}
+            className="w-48"
+          >
+            <option value="">All levels</option>
+            <option value="BEGINNER">Easy</option>
+            <option value="INTERMEDIATE">Medium</option>
+            <option value="ADVANCED">Hard</option>
+          </Select>
+        </div>
+        <div>
+          <label htmlFor="challenge-status" className="mb-1.5 block text-sm font-medium">
+            Challenge status
+          </label>
+          <Select
+            id="challenge-status"
+            name="status"
+            defaultValue={statusFilter}
+            className="w-48"
+          >
+            <option value="">All statuses</option>
+            <option value="NOT_STARTED">Not started</option>
+            <option value="IN_PROGRESS">In progress</option>
+            <option value="COMPLETED">Completed</option>
+          </Select>
+        </div>
+        <Button type="submit">Apply filters</Button>
+        {difficultyFilter || statusFilter ? (
+          <Button asChild variant="outline">
+            <Link href={`/courses/${course.slug}`}>Clear</Link>
+          </Button>
+        ) : null}
+      </form>
+
       <section className="space-y-4" aria-labelledby="course-modules">
         <h2 id="course-modules" className="text-xl font-bold text-foreground">
           Course outline
@@ -115,8 +184,13 @@ export default async function CourseDetailPage({
             title="No modules yet"
             description="This course is still being prepared."
           />
+        ) : filteredModules.length === 0 ? (
+          <EmptyState
+            title="No challenges match these filters"
+            description="Clear the filters or choose a different difficulty or status."
+          />
         ) : (
-          course.modules.map((module) => (
+          filteredModules.map((module) => (
             <Card key={module.id}>
               <CardHeader>
                 <CardTitle className="text-base">{module.title}</CardTitle>
@@ -152,12 +226,18 @@ export default async function CourseDetailPage({
                                   aria-hidden="true"
                                 />
                               )}
+                              <span className="w-7 shrink-0 text-xs tabular-nums text-muted-foreground">
+                                {String(challengeIndexBySlug.get(lesson.slug) ?? 0).padStart(2, "0")}
+                              </span>
                               <span className="truncate font-medium text-foreground">
                                 {lesson.title}
                               </span>
                             </span>
                             <span className="flex shrink-0 items-center gap-2">
                               <LessonTypeBadge type={lesson.lessonType} />
+                              <DifficultyBadge
+                                difficulty={lesson.challengeDifficulty}
+                              />
                               <span className="text-xs text-muted-foreground">
                                 {lesson.estimatedMinutes} min · {lesson.xpReward} XP
                               </span>
