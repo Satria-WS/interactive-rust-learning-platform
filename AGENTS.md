@@ -43,8 +43,8 @@ Single-repo Next.js 16.5.1 App Router full-stack app: structured lessons, an in-
 
 Main parts:
 
-- Public landing (`/`) plus static preview routes (`/syllabus`, `/cheatsheet`, `/glossary`) and auth routes (`/login`, `/register`, `/forgot-password`, `/reset-password`). `src/app/api/auth/[...all]` delegates HTTP auth to Better Auth (the only API route).
-- Learner surfaces (`/learn`, `/courses`, `/paths`): course catalog with search/difficulty filters, learning-path progress, level card, badge strip, XP/streak stats, and recent submissions.
+- Public landing (`/`) plus static preview routes (`/syllabus`, `/cheatsheet`, `/glossary`) and auth routes (`/login`, `/register`, `/forgot-password`, `/reset-password`). `src/app/api/auth/[...all]/route.ts` delegates HTTP auth to Better Auth and is the only route handler; `src/app/api/gamification/{check,user-stats}/` are empty scaffold directories with no `route.ts`.
+- Learner surfaces (`/learn`, `/courses`, `/paths`): course catalog with search/difficulty filters, course detail with challenge difficulty/status filtering via URL searchParams, learning-path progress, level card, badge strip, XP/streak stats, and recent submissions.
 - Workspace (`/workspace/[lessonSlug]`) branching by lesson type: coding (Monaco + terminal with Run/Submit, hints drawer, runner options), article reader, or quiz runner. Prev/next navigation is shared.
 - Profile (`/profile`) and settings (`/settings`): account, password, sessions, verification, deletion, level/XP history, and badge grid.
 - Admin studio (`/admin/courses`) for authoring courses, modules, lessons (including quiz JSON, hidden solution/test-harness code), and learning paths.
@@ -56,7 +56,7 @@ Main parts:
 - Optional email/OAuth: `RESEND_API_KEY` + `EMAIL_FROM`, `GITHUB_CLIENT_ID/SECRET`, `GOOGLE_CLIENT_ID/SECRET`. Without a Resend key, reset/verification links are printed to the server console. OAuth buttons appear only when the provider env vars are set.
 - Dev: `npm run dev` (http://localhost:3000). Build/serve: `npm run build`, then `npm run start`.
 - Typecheck: `npx tsc --noEmit`. Lint: `npm run lint` (ESLint 10 + `eslint-config-next/core-web-vitals` + `typescript`); target paths with `npm run lint -- <path>`.
-- Tests: `npm run test:run` (Vitest, one-off) or `npm test` (watch). Run a single file with `npx vitest run src/lib/streak.test.ts` or a single test with `npx vitest run -t "increments when the last activity was yesterday"`. 16 test files cover `src/lib/*` (streak, gamification, cargo-test, rust-errors, rust-runner), all feature Zod schemas, runner options, learning-path progress, safe-return-path, and a few component tests (`markdown-content`, `terminal-output-pane`, `difficulty-badge`, `form-field`). `npx tsc --noEmit` and targeted lint remain the type/lint gates.
+- Tests: `npm run test:run` (Vitest, one-off) or `npm test` (watch). Run a single file with `npx vitest run src/lib/streak.test.ts` or a single test with `npx vitest run -t "increments when the last activity was yesterday"`. 17 test files cover `src/lib/*` (streak, gamification, cargo-test, rust-errors, rust-runner), all feature Zod schemas, runner options, learning-path progress, safe-return-path, challenge filtering, and a few component tests (`markdown-content`, `terminal-output-pane`, `difficulty-badge`, `form-field`). `npx tsc --noEmit` and targeted lint remain the type/lint gates.
 - Vitest stays on 3.x; Vitest 5 requires `@types/node` >= 22 but this repo uses ^20 (npm peer conflict).
 
 ## Code layout
@@ -64,18 +64,18 @@ Main parts:
 - `src/app/`: thin App Router route groups — `(public)`, `(auth)`, `(dashboard)`, `(workspace)` — plus root layout/page, error/loading boundaries, and `api/auth/[...all]/route.ts`.
 - `src/features/`: domain behavior. Each feature owns `actions/`, `components/`, `queries/`, `schemas/`, and `types/` as needed:
   - `auth`: login/register/logout, password reset, social sign-in, forms, Zod schemas, `lib/safe-return-path.ts`.
-  - `curriculum`: courses-with-progress, single lesson, catalog, quiz-by-slug, and lesson-navigation queries.
+  - `curriculum`: courses-with-progress, single lesson, catalog, quiz-by-slug, lesson-navigation, and challenge-filtering queries (`filterChallenges` by difficulty + lesson status).
   - `learning-path`: learning-path/path-course cards, path and progress queries, and shared types.
   - `progress`: user stats (XP, streak, level, badges), achievement catalog, and recent submissions.
   - `gamification`: empty scaffold (`actions/`, `activities/`); badge UI lives in `src/components/gamification/`.
-  - `workspace`: run/submit/draft/reset, hint-view recording, article/quiz actions, autosave and viewport hooks, runner options, Monaco editor, instruction/terminal panes, article/quiz/workspace views.
+  - `workspace`: run/submit/draft/reset, hint-view recording, article/quiz actions, autosave and viewport hooks, runner options, Monaco editor, instruction/terminal panes, article/quiz/workspace views; `workspace-shell.tsx` fires `canvas-confetti` celebrations when badges are awarded.
   - `profile`: account/password/session actions and forms.
-  - `admin-studio`: course/module/lesson/quiz CRUD actions, editor forms, admin curriculum query, learning-path actions, schemas.
+  - `admin-studio`: course/module/lesson/quiz CRUD actions, editor forms, admin curriculum query, learning-path actions, schemas, and `run-admin-test-harness.ts` — an ADMIN-only harness preview that concatenates the lesson's private solution with `testHarnessCode` server-side (ADMIN role is checked in the action, not just in `src/proxy.ts`).
 - `src/components/ui/`: shared Radix UI / Tailwind primitives. Also `src/components/layout/` (public/dashboard headers and footers, skip link, email-verification banner), `src/components/gamification/` (`achievement-badge.tsx`), `src/components/glossary-browser.tsx`, `src/components/rust-error-explainer.tsx`, and `src/components/markdown-content.tsx` — the shared `react-markdown` renderer (`remark-gfm` + `rehype-highlight`) used by the workspace instruction pane and article lessons. There is no `src/components/shared/` directory.
-- `src/lib/`: `db.ts` (Prisma singleton), `auth.ts` (Better Auth config), `email.ts` (Resend/dev email), `rust-runner.ts` (Playground HTTP boundary), `streak.ts` (UTC-day streak math), `gamification.ts` (level curve `floor((xp/100)^(2/3)) + 1` with `100 * (level - 1)^1.5` thresholds, `getLevelProgress`, `awardAchievements`, `hasCompletedCourse`, `recordDailyActivity`), `cargo-test.ts` (Playground test-result parsing, `didAllTestsPass`), `rust-errors.ts` (compiler-error classification for the explainer), `rust-glossary.ts` (glossary data), `revalidate.ts` (`revalidateLearnerSurfaces()`), `utils.ts`.
+- `src/lib/`: `db.ts` (Prisma singleton), `auth.ts` (Better Auth config), `email.ts` (Resend/dev email), `rust-runner.ts` (Playground HTTP boundary, 12s `RUNNER_TIMEOUT_MS`), `streak.ts` (UTC-day streak math), `gamification.ts` (level curve `floor((xp/100)^(2/3)) + 1`, i.e. `calculateLevel` walks `getXpForLevel(level) = Math.round(100 * (level - 1)^1.5)`; also `getLevelProgress`, `awardAchievements`, `hasCompletedCourse`, `recordDailyActivity`), `cargo-test.ts` (Playground test-result parsing, `didAllTestsPass`), `rust-errors.ts` (compiler-error classification for the explainer), `rust-glossary.ts` (glossary data), `revalidate.ts` (`revalidateLearnerSurfaces()`), `utils.ts`.
 - `src/types/`: shared types such as `ActionResponse<T>`.
 - `src/proxy.ts`: route protection for `/learn`, `/courses`, `/paths`, `/profile`, `/settings`, `/workspace`, and `/admin`; redirects to `/login` with `?next=`, and non-admins away from `/admin`.
-- `prisma/`: `schema.prisma` (Better Auth tables + curriculum, progress, submission, quiz, achievement, daily-activity, and learning-path models), `seed.ts`, `seed-badges.ts`, and the ignored `dev.db`.
+- `prisma/`: `schema.prisma` (Better Auth tables + curriculum, progress, submission, quiz, achievement, daily-activity, and learning-path models; `Lesson.challengeDifficulty` uses the shared `Difficulty` enum, default `BEGINNER`), `seed.ts` (seeds the Rust Fundamentals course: 10 modules, 76 test-backed coding challenges with difficulty metadata — BEGINNER for challenges 1–18, a fixed INTERMEDIATE/ADVANCED spread after that), `seed-badges.ts` (seeds badge slugs `first-lesson`, `seven-day-streak`, `ten-lessons`, `course-complete`, `no-hint-solve` via idempotent slug upserts), and the generated `dev.db`.
 - `project_implementation_plan_karatrust.md` and `add_feature.md` are planning/roadmap docs; update their checkboxes as work is completed. `GAMIFICATION_SUMMARY.md` documents the gamification design.
 
 ## Conventions
@@ -106,7 +106,9 @@ Main parts:
 - **`npx prisma generate` can fail on Windows** with `EPERM` renaming `node_modules/.prisma/client/query_engine-windows.dll.node.tmp…`; stop Node/dev processes and retry. `npx prisma db push` still updates the generated client/types even when the engine rename fails. Regenerate after schema changes.
 - **`npx tsc --noEmit` can fail with TS6053 for `.next/dev/types/*`** after the dev server stops or a build replaces `.next/`. Delete the generated `tsconfig.tsbuildinfo` and rerun.
 - **Seeding is manual.** There is no `db:seed` script; run `npx tsx prisma/seed.ts` (and optionally `npx tsx prisma/seed-badges.ts`) after `npx prisma db push`.
-- `prisma/dev.db`, `prisma/migrations/`, `.env*` (except `.env.example`), `.next/`, and `tsconfig.tsbuildinfo` are generated/gitignored; do not hand-edit or commit them. Deleting `tsconfig.tsbuildinfo` is safe when `tsc` reports stale generated types.
-- Auth email verification is enabled but not required at login. `sendOnSignUp: true` sends a verification link; `requireEmailVerification` is still false so existing users are not locked out.
+- `prisma/dev.db`, `prisma/migrations/`, `.env*` (except `.env.example`), `.next/`, and `tsconfig.tsbuildinfo` are generated; do not hand-edit them. Deleting `tsconfig.tsbuildinfo` is safe when `tsc` reports stale generated types.
+- Auth email verification is enabled but not required at login. `sendOnSignUp: true` sends a verification link; `requireEmailVerification` is not set anywhere (Better Auth defaults it to false), so existing users are not locked out.
 - OAuth login cannot be verified without provider credentials; keep the conditional `getEnabledProviders` pattern so buttons only render when configured.
 - `experimental.agentFeedback` is on, so `next dev` appends a block to AGENTS.md. Leave it alone.
+- `src/features/curriculum/queries/get-user-stats.ts.bak` is a leftover backup and is not imported anywhere; the live query is `src/features/progress/queries/get-user-stats.ts`.
+- Badge awarding is evaluated in `awardAchievements` against the seeded slugs above; adding a new badge requires both `prisma/seed-badges.ts` and a rule in `src/lib/gamification.ts`.

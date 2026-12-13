@@ -137,6 +137,7 @@ model Lesson {
   starterCode     String
   solutionCode    String
   testHarnessCode String
+  expectedOutput  String?
   hintsJson        Json
   xpReward         Int      @default(10)
   estimatedMinutes Int      @default(5)

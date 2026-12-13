@@ -10,6 +10,7 @@ import { db } from "@/lib/db";
 import { revalidateLearnerSurfaces } from "@/lib/revalidate";
 import { executeRustCode } from "@/lib/rust-runner";
 import { didAllTestsPass } from "@/lib/cargo-test";
+import { matchesExpectedOutput } from "@/lib/program-output";
 import {
   awardAchievements,
   describeAwards,
@@ -61,10 +62,13 @@ export async function submitLessonSolution(
   }
 
   let result: RustExecutionResult;
+  const checksOutput = lesson.expectedOutput !== null;
   try {
     result = await executeRustCode(
-      `${parsed.data.code}\n${lesson.testHarnessCode}`,
-      true,
+      checksOutput
+        ? parsed.data.code
+        : `${parsed.data.code}\n${lesson.testHarnessCode}`,
+      !checksOutput,
       parsed.data.runner,
     );
   } catch (error) {
@@ -75,7 +79,11 @@ export async function submitLessonSolution(
     };
   }
 
-  const passed = result.success && didAllTestsPass(result.tests);
+  const passed =
+    result.success &&
+    (checksOutput
+      ? matchesExpectedOutput(result.stdout, lesson.expectedOutput ?? "")
+      : didAllTestsPass(result.tests));
   const now = new Date();
   const userId = session.user.id;
   const progress = await db.$transaction(async (transaction) => {
@@ -184,7 +192,9 @@ export async function submitLessonSolution(
       ? progress.xpEarned > 0
         ? `Lesson passed! You earned ${progress.xpEarned} XP.${badgeMessage}`
         : `Lesson passed. This lesson has already awarded XP.${badgeMessage}`
-      : "Lesson failed. Review the compiler output and try again.",
+      : result.success && checksOutput
+        ? "The program ran, but its output did not match. Compare it with the expected output and try again."
+        : "Lesson failed. Review the compiler output and try again.",
     data: {
       ...result,
       passed,

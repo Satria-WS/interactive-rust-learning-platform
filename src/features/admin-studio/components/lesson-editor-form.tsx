@@ -25,6 +25,7 @@ type LessonEditorProps = {
     starterCode: string;
     solutionCode: string;
     testHarnessCode: string;
+    expectedOutput?: string | null;
     hintsJson: string[];
     xpReward: number;
     estimatedMinutes: number;
@@ -195,8 +196,20 @@ export default function LessonEditorForm({
                   id={`${formId}-harness`}
                   name="testHarnessCode"
                   rows={5}
-                  required
                   defaultValue={lesson.testHarnessCode}
+                  className="font-mono text-sm"
+                />
+              </div>
+              <div>
+                <Label htmlFor={`${formId}-expected-output`}>
+                  Expected output (private, optional)
+                </Label>
+                <Textarea
+                  id={`${formId}-expected-output`}
+                  name="expectedOutput"
+                  rows={3}
+                  defaultValue={lesson.expectedOutput ?? ""}
+                  placeholder="Leave empty to validate with the test harness."
                   className="font-mono text-sm"
                 />
               </div>
@@ -206,6 +219,11 @@ export default function LessonEditorForm({
               <input type="hidden" name="starterCode" value={lesson.starterCode} />
               <input type="hidden" name="solutionCode" value={lesson.solutionCode} />
               <input type="hidden" name="testHarnessCode" value={lesson.testHarnessCode} />
+              <input
+                type="hidden"
+                name="expectedOutput"
+                value={lesson.expectedOutput ?? ""}
+              />
             </>
           )}
 

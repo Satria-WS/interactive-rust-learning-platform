@@ -13,6 +13,11 @@ export const adminLessonSchema = z
     starterCode: z.string(),
     solutionCode: z.string(),
     testHarnessCode: z.string(),
+    expectedOutput: z
+      .string()
+      .nullable()
+      .optional()
+      .transform((value) => value?.trim() || null),
     hintsJson: hintsJsonSchema,
     xpReward: z.number().int().min(1),
     estimatedMinutes: z.number().int().min(1),
@@ -25,13 +30,20 @@ export const adminLessonSchema = z
     const requiredFields = [
       ["starterCode", "Starter code is required for coding lessons."],
       ["solutionCode", "Solution code is required for coding lessons."],
-      ["testHarnessCode", "Test harness code is required for coding lessons."],
     ] as const;
 
     for (const [field, message] of requiredFields) {
       if (lesson[field].trim().length === 0) {
         ctx.addIssue({ code: "custom", path: [field], message });
       }
+    }
+
+    if (lesson.expectedOutput === null && lesson.testHarnessCode.trim().length === 0) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["testHarnessCode"],
+        message: "A test harness or expected output is required for coding lessons.",
+      });
     }
   });
 

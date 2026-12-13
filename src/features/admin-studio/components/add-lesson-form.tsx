@@ -36,6 +36,7 @@ export default function AddLessonForm({
               starterCode: "",
               solutionCode: "",
               testHarnessCode: "",
+              expectedOutput: null,
               hintsJson: [],
               xpReward: 10,
               estimatedMinutes: 5,

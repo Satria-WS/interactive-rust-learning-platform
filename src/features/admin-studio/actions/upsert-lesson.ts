@@ -33,6 +33,7 @@ export async function upsertLesson(
     starterCode: String(formData.get("starterCode") ?? ""),
     solutionCode: String(formData.get("solutionCode") ?? ""),
     testHarnessCode: String(formData.get("testHarnessCode") ?? ""),
+    expectedOutput: String(formData.get("expectedOutput") ?? "") || null,
     hintsJson: (() => {
       try {
         return JSON.parse(String(formData.get("hintsJson") ?? "[]"));

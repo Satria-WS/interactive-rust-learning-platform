@@ -18,6 +18,7 @@ const validLesson = {
   starterCode: "fn main() {}",
   solutionCode: "fn main() {}",
   testHarnessCode: "#[cfg(test)] mod tests {}",
+  expectedOutput: null,
   hintsJson: ["A hint"],
   xpReward: 10,
   estimatedMinutes: 5,
@@ -30,6 +31,28 @@ describe("adminLessonSchema", () => {
     const result = adminLessonSchema.safeParse(validLesson);
 
     expect(result.success).toBe(true);
+  });
+
+  it("accepts a complete main program with expected output instead of a test harness", () => {
+    const result = adminLessonSchema.safeParse({
+      ...validLesson,
+      starterCode: "fn main() {}",
+      solutionCode: 'fn main() { println!("Hello, world!"); }',
+      testHarnessCode: "",
+      expectedOutput: "Hello, world!\n",
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects a coding lesson with neither a harness nor expected output", () => {
+    const result = adminLessonSchema.safeParse({
+      ...validLesson,
+      testHarnessCode: "",
+      expectedOutput: null,
+    });
+
+    expect(result.success).toBe(false);
   });
 
   it("accepts a valid quiz lesson", () => {
