@@ -7,6 +7,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { executeRustCode } from "@/lib/rust-runner";
 import { didAllTestsPass } from "@/lib/cargo-test";
+import { createExpectedOutputTestResult } from "@/lib/program-output";
 import { readRunnerOptions } from "@/features/workspace/actions/runner-options";
 import { runRustCodeSchema } from "@/features/workspace/schemas/workspace-schema";
 import type { RustExecutionResult } from "@/types/rust-execution";
@@ -38,7 +39,7 @@ export async function runRustCode(
       slug: parsed.data.lessonSlug,
       module: { course: { isPublished: true } },
     },
-    select: { id: true, testHarnessCode: true },
+    select: { id: true, testHarnessCode: true, expectedOutput: true },
   });
   if (!lesson) {
     return { success: false, message: "Lesson not found." };
@@ -53,19 +54,29 @@ export async function runRustCode(
       hasHarness,
       parsed.data.runner,
     );
-    const passed = hasHarness
-      ? result.success && didAllTestsPass(result.tests)
+    const outputTest =
+      !hasHarness && lesson.expectedOutput !== null
+        ? createExpectedOutputTestResult(
+            result.stdout,
+            lesson.expectedOutput,
+          )
+        : null;
+    const tests = outputTest ? [outputTest] : result.tests;
+    const resultWithTests = outputTest ? { ...result, tests } : result;
+    const hasChecks = hasHarness || outputTest !== null;
+    const passed = hasChecks
+      ? result.success && didAllTestsPass(tests)
       : result.success;
     return {
       success: true,
-      message: hasHarness
+      message: hasChecks
         ? passed
           ? "All tests passed."
           : "Tests ran, but one or more tests failed."
         : passed
           ? "Code compiled successfully."
           : "Compilation failed.",
-      data: result,
+      data: resultWithTests,
     };
   } catch (error) {
     console.error("Rust code execution failed.", error);

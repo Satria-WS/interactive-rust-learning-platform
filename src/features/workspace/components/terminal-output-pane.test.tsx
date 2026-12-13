@@ -71,6 +71,46 @@ describe("TerminalOutputPane", () => {
     expect(html).toContain("tests::greeting_is_correct");
   });
 
+  it("shows a passing checklist item for an output-checked submission", () => {
+    const html = renderToStaticMarkup(
+      <TerminalOutputPane
+        mode="submit"
+        outcome="passed"
+        result={makeResult({
+          success: true,
+          stdout: "Halo, Rust!\n",
+          tests: [{ name: "expected_output", status: "passed" }],
+        })}
+      />,
+    );
+
+    expect(html).toContain("All test cases passed");
+    expect(html).toContain("1/1 test cases passed");
+    expect(html).toContain("Expected Output");
+    expect(html).toContain("passed");
+    expect(html).toContain("animate-[result-pop_450ms_ease-out]");
+  });
+
+  it("shows a failed checklist item when output does not match", () => {
+    const html = renderToStaticMarkup(
+      <TerminalOutputPane
+        mode="run"
+        outcome="failed"
+        result={makeResult({
+          success: false,
+          stdout: "Hai!\n",
+          tests: [{ name: "expected_output", status: "failed" }],
+        })}
+      />,
+    );
+
+    expect(html).toContain("Some test cases failed");
+    expect(html).toContain("0/1 test cases passed");
+    expect(html).toContain("Expected Output");
+    expect(html).toContain("failed");
+    expect(html).toContain("animate-[result-shake_320ms_ease-out]");
+  });
+
   it("links compiler error codes to rustc --explain", () => {
     const html = renderToStaticMarkup(
       <TerminalOutputPane

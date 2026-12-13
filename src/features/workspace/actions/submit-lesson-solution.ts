@@ -10,7 +10,10 @@ import { db } from "@/lib/db";
 import { revalidateLearnerSurfaces } from "@/lib/revalidate";
 import { executeRustCode } from "@/lib/rust-runner";
 import { didAllTestsPass } from "@/lib/cargo-test";
-import { matchesExpectedOutput } from "@/lib/program-output";
+import {
+  createExpectedOutputTestResult,
+  matchesExpectedOutput,
+} from "@/lib/program-output";
 import {
   awardAchievements,
   describeAwards,
@@ -82,6 +85,17 @@ export async function submitLessonSolution(
     (checksOutput
       ? matchesExpectedOutput(result.stdout, lesson.expectedOutput ?? "")
       : didAllTestsPass(result.tests));
+  if (checksOutput) {
+    result = {
+      ...result,
+      tests: [
+        createExpectedOutputTestResult(
+          result.stdout,
+          lesson.expectedOutput ?? "",
+        ),
+      ],
+    };
+  }
   const now = new Date();
   const userId = session.user.id;
   const progress = await db.$transaction(async (transaction) => {

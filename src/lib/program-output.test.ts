@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { matchesExpectedOutput, normalizeProgramOutput } from "./program-output";
+import {
+  createExpectedOutputTestResult,
+  matchesExpectedOutput,
+  normalizeProgramOutput,
+} from "./program-output";
 
 describe("program output validation", () => {
   it("normalizes Windows line endings without trimming meaningful output", () => {
@@ -12,5 +16,16 @@ describe("program output validation", () => {
     expect(matchesExpectedOutput("Hello!\n", "Hello!\n")).toBe(true);
     expect(matchesExpectedOutput("Hello!\n", "Hello!\n\n")).toBe(false);
     expect(matchesExpectedOutput("Hello!\nExtra\n", "Hello!\n")).toBe(false);
+  });
+
+  it("reports expected-output checks as pass or fail checklist entries", () => {
+    expect(createExpectedOutputTestResult("Hello!\r\n", "Hello!\n")).toEqual({
+      name: "expected_output",
+      status: "passed",
+    });
+    expect(createExpectedOutputTestResult("Hello!\nExtra\n", "Hello!\n")).toEqual({
+      name: "expected_output",
+      status: "failed",
+    });
   });
 });
