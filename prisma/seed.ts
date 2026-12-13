@@ -46,12 +46,17 @@ async function main() {
       title: "Hello, Rust!",
       lessonType: "CODING",
       contentMarkdown:
-        "# Hello, Rust!\n\nCreate a function named `greeting` that returns `Hello, Rust!`.",
-      starterCode: "pub fn greeting() -> &'static str {\n    // Return a greeting\n}",
-      solutionCode: "pub fn greeting() -> &'static str {\n    \"Hello, Rust!\"\n}",
+        "# Hello, Rust!\n\nWrite a `main` function that prints `Hello, world!` to the console.",
+      starterCode:
+        "pub fn main() {\n    // Use the println! macro to print \"Hello, world!\" to the console\n}",
+      solutionCode:
+        "pub fn main() {\n    println!(\"Hello, world!\");\n}",
       testHarnessCode:
-        '\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn greeting_is_correct() {\n        assert_eq!(greeting(), "Hello, Rust!");\n    }\n}\n',
-      hintsJson: ["The return type is &'static str.", 'Use the string literal "Hello, Rust!".'],
+        '\n#[cfg(test)]\nmod tests {\n    #[test]\n    fn main_runs() {\n        main();\n    }\n}\n',
+      hintsJson: [
+        "Use the println! macro.",
+        "Call println! with a string literal: println!(\"Hello, world!\");",
+      ],
       xpReward: 10,
       orderIndex: 1,
     },
@@ -61,12 +66,17 @@ async function main() {
       title: "Hello, Rust!",
       lessonType: "CODING",
       contentMarkdown:
-        "# Hello, Rust!\n\nCreate a function named `greeting` that returns `Hello, Rust!`.",
-      starterCode: "pub fn greeting() -> &'static str {\n    // Return a greeting\n}",
-      solutionCode: "pub fn greeting() -> &'static str {\n    \"Hello, Rust!\"\n}",
+        "# Hello, Rust!\n\nWrite a `main` function that prints `Hello, world!` to the console.",
+      starterCode:
+        "pub fn main() {\n    // Use the println! macro to print \"Hello, world!\" to the console\n}",
+      solutionCode:
+        "pub fn main() {\n    println!(\"Hello, world!\");\n}",
       testHarnessCode:
-        '\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn greeting_is_correct() {\n        assert_eq!(greeting(), "Hello, Rust!");\n    }\n}\n',
-      hintsJson: ["The return type is &'static str.", 'Use the string literal "Hello, Rust!".'],
+        '\n#[cfg(test)]\nmod tests {\n    #[test]\n    fn main_runs() {\n        main();\n    }\n}\n',
+      hintsJson: [
+        "Use the println! macro.",
+        "Call println! with a string literal: println!(\"Hello, world!\");",
+      ],
       xpReward: 10,
       orderIndex: 1,
     },

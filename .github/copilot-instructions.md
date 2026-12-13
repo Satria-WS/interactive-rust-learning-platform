@@ -21,16 +21,17 @@
 
 - `src/app/` is thin App Router routing. Public, auth, dashboard, and workspace layouts/pages live in route groups and API routes under `src/app/api/`.
 - Feature code belongs in `src/features/<feature>/`:
-  - `curriculum`: published course/module/lesson reads and lesson navigation.
-  - `workspace`: code execution, submissions, drafts, hints, article completion, and quiz attempts.
-  - `progress`: learner XP, streak, submission history, and achievement reads.
-  - `admin-studio`: curriculum and quiz authoring actions.
+  - `curriculum`: published course/module/lesson reads, lesson navigation, catalog, quiz-by-slug, and learning-path queries.
+  - `workspace`: code execution, submissions, drafts, hints, article completion, quiz attempts, runner options.
+  - `progress`: learner XP, streak, level, badges, and submission history.
+  - `gamification`: achievement/level display components.
+  - `admin-studio`: curriculum, quiz, and learning-path authoring actions.
   - `profile` and `auth`: account/auth flows.
 - `src/lib/db.ts` owns the development-safe Prisma singleton. `prisma/schema.prisma` is the source of truth for Better Auth, curriculum, lesson progress, submissions, quizzes, achievements, and learning paths.
 - Curriculum is `Course -> Module -> Lesson`. Lesson types are `CODING`, `ARTICLE`, and `QUIZ`; workspace rendering branches by `lessonType`.
 - Learner state is keyed with the `{ userId, lessonId }` compound key on `UserLessonProgress`. Completion, submissions, XP, streak, and daily activity updates are transactional in submission actions.
 - Gamification helpers live in `src/lib/gamification.ts` and `src/lib/streak.ts`. `User.totalXp` is authoritative; levels are derived rather than stored. Badge awards must remain idempotent.
-- Better Auth is configured in `src/lib/auth.ts`; HTTP auth is delegated from `src/app/api/auth/[...all]/route.ts`. `src/proxy.ts` protects dashboard/workspace/admin route groups and redirects non-admin users away from admin routes.
+- Better Auth is configured in `src/lib/auth.ts`; HTTP auth is delegated from `src/app/api/auth/[...all]/route.ts`. `src/proxy.ts` protects learners (`/learn`, `/courses`, `/paths`, `/profile`, `/settings`) and `/workspace` plus `/admin`, and redirects non-admin users away from admin routes.
 - `src/lib/rust-runner.ts` is the only Rust execution boundary. It uses `RUST_RUNNER_URL`/`RUST_RUNNER_WS_URL` and a 12-second timeout. Never run `rustc`, `cargo`, or `child_process` on the Next.js host.
 - `runRustCode` executes code without tests. `submitLessonSolution` appends the server-side hidden `testHarnessCode` and executes with tests enabled. Article and quiz completion use separate completion actions.
 - Student-facing lesson queries must not select `solutionCode`, `testHarnessCode`, or quiz `correctJson`. Correct quiz answers stay server-side and are scored in `submitQuizAttempt`.

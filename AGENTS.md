@@ -39,45 +39,44 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 # KaratRust — interactive Rust learning platform
 
-Single-repo Next.js 16.5.1 App Router full-stack app: structured lessons, an in-browser Monaco Rust editor, an XP/daily-streak system, and an admin curriculum studio. Auth is Better Auth (email/password) over SQLite via Prisma; student code is executed remotely through the Rust Playground API.
+Single-repo Next.js 16.5.1 App Router full-stack app: structured lessons, an in-browser Monaco Rust editor, an XP/streak/level/achievement gamification system, guided learning paths, and an admin curriculum studio. Auth is Better Auth (email/password) over SQLite via Prisma; student code is executed remotely through the Rust Playground API.
 
 Main parts:
 
-- Public landing (`/`) and static syllabus preview (`/syllabus`).
-- Auth routes (`/login`, `/register`, `/forgot-password`, `/reset-password`) and `src/app/api/auth/[...all]` delegated to Better Auth.
-- Learner dashboard (`/learn`) with courses, progress, XP/streak stats, and recent submissions; `/courses` adds catalog search and difficulty filters.
-- Workspace (`/workspace/[lessonSlug]`) branching by lesson type: coding (Monaco/terminal), article reader, or quiz runner. Prev/next navigation is shared.
-- Profile (`/profile`) and settings (`/settings`) for account, password, sessions, verification, and deletion.
-- Admin studio (`/admin/courses`) for authoring courses, modules, lessons (including quiz JSON and hidden solution/test-harness code).
+- Public landing (`/`) plus static preview routes (`/syllabus`, `/cheatsheet`, `/glossary`) and auth routes (`/login`, `/register`, `/forgot-password`, `/reset-password`). `src/app/api/auth/[...all]` delegates HTTP auth to Better Auth (the only API route).
+- Learner surfaces (`/learn`, `/courses`, `/paths`): course catalog with search/difficulty filters, learning-path progress, level card, badge strip, XP/streak stats, and recent submissions.
+- Workspace (`/workspace/[lessonSlug]`) branching by lesson type: coding (Monaco + terminal with Run/Submit, hints drawer, runner options), article reader, or quiz runner. Prev/next navigation is shared.
+- Profile (`/profile`) and settings (`/settings`): account, password, sessions, verification, deletion, level/XP history, and badge grid.
+- Admin studio (`/admin/courses`) for authoring courses, modules, lessons (including quiz JSON, hidden solution/test-harness code), and learning paths.
 
 ## Commands
 
 - Install: `npm install` (the `postinstall` script runs `prisma generate`).
-- Setup: copy `.env.example` to `.env`, then `npx prisma db push` and seed with `npx tsx prisma/seed.ts`.
+- Setup: copy `.env.example` to `.env`, then `npx prisma db push` and seed with `npx tsx prisma/seed.ts`. Optional badge seed: `npx tsx prisma/seed-badges.ts`.
 - Optional email/OAuth: `RESEND_API_KEY` + `EMAIL_FROM`, `GITHUB_CLIENT_ID/SECRET`, `GOOGLE_CLIENT_ID/SECRET`. Without a Resend key, reset/verification links are printed to the server console. OAuth buttons appear only when the provider env vars are set.
-- Dev: `npm run dev` (http://localhost:3000).
-- Build/serve: `npm run build`, then `npm run start`.
-- Typecheck: `npx tsc --noEmit`.
-- Lint: `npm run lint` (ESLint 10 + `eslint-config-next/core-web-vitals` + `typescript`). Target paths with `npm run lint -- <path>`.
-- Tests: `npm run test:run` (Vitest, one-off) or `npm test` (watch). Run a single file with `npx vitest run src/lib/streak.test.ts` or a single test with `npx vitest run -t "increments when the last activity was yesterday"`. Unit tests cover `src/lib/streak.ts` and the Zod schemas; there are no component/E2E tests committed. `npx tsc --noEmit` and targeted `npm run lint -- <path>` remain the type/lint gates.
+- Dev: `npm run dev` (http://localhost:3000). Build/serve: `npm run build`, then `npm run start`.
+- Typecheck: `npx tsc --noEmit`. Lint: `npm run lint` (ESLint 10 + `eslint-config-next/core-web-vitals` + `typescript`); target paths with `npm run lint -- <path>`.
+- Tests: `npm run test:run` (Vitest, one-off) or `npm test` (watch). Run a single file with `npx vitest run src/lib/streak.test.ts` or a single test with `npx vitest run -t "increments when the last activity was yesterday"`. 16 test files cover `src/lib/*` (streak, gamification, cargo-test, rust-errors, rust-runner), all feature Zod schemas, runner options, learning-path progress, safe-return-path, and a few component tests (`markdown-content`, `terminal-output-pane`, `difficulty-badge`, `form-field`). `npx tsc --noEmit` and targeted lint remain the type/lint gates.
+- Vitest stays on 3.x; Vitest 5 requires `@types/node` >= 22 but this repo uses ^20 (npm peer conflict).
 
 ## Code layout
 
-- `src/app/`: thin App Router route groups — `(public)`, `(auth)`, `(dashboard)` — plus root layout/page, error/loading boundaries, and `api/auth/[...all]/route.ts`.
+- `src/app/`: thin App Router route groups — `(public)`, `(auth)`, `(dashboard)`, `(workspace)` — plus root layout/page, error/loading boundaries, and `api/auth/[...all]/route.ts`.
 - `src/features/`: domain behavior. Each feature owns `actions/`, `components/`, `queries/`, `schemas/`, and `types/` as needed:
-  - `auth`: login/register/logout, password reset, social sign-in, forms, Zod schemas.
-  - `curriculum`: courses-with-progress, single lesson, catalog, quiz-by-slug, and lesson navigation queries.
-  - `progress`: user stats and recent submissions queries.
-  - `workspace`: run/submit/draft/reset and article/quiz actions, autosave hook, Monaco editor, instruction/terminal panes, article/quiz/workspace views.
-  - `profile`: profile settings actions and forms.
-  - `admin-studio`: course/module/lesson/quiz CRUD actions, editor forms, admin curriculum query, schemas.
-- `src/components/ui/`: shared Radix UI / Tailwind primitives (button, card, dialog, tabs, etc.). There is no `src/components/shared/` directory.
-- `src/components/markdown-content.tsx`: shared `react-markdown` renderer (`remark-gfm` + `rehype-highlight`) used by the workspace instruction pane and article lessons.
-- `src/lib/`: `db.ts` (Prisma singleton), `auth.ts` (Better Auth config), `email.ts` (Resend/dev email), `rust-runner.ts` (Playground HTTP boundary), `streak.ts` (UTC-day streak math), `utils.ts`.
+  - `auth`: login/register/logout, password reset, social sign-in, forms, Zod schemas, `lib/safe-return-path.ts`.
+  - `curriculum`: courses-with-progress, single lesson, catalog, quiz-by-slug, and lesson-navigation queries.
+  - `learning-path`: learning-path/path-course cards, path and progress queries, and shared types.
+  - `progress`: user stats (XP, streak, level, badges), achievement catalog, and recent submissions.
+  - `gamification`: empty scaffold (`actions/`, `activities/`); badge UI lives in `src/components/gamification/`.
+  - `workspace`: run/submit/draft/reset, hint-view recording, article/quiz actions, autosave and viewport hooks, runner options, Monaco editor, instruction/terminal panes, article/quiz/workspace views.
+  - `profile`: account/password/session actions and forms.
+  - `admin-studio`: course/module/lesson/quiz CRUD actions, editor forms, admin curriculum query, learning-path actions, schemas.
+- `src/components/ui/`: shared Radix UI / Tailwind primitives. Also `src/components/layout/` (public/dashboard headers and footers, skip link, email-verification banner), `src/components/gamification/` (`achievement-badge.tsx`), `src/components/glossary-browser.tsx`, `src/components/rust-error-explainer.tsx`, and `src/components/markdown-content.tsx` — the shared `react-markdown` renderer (`remark-gfm` + `rehype-highlight`) used by the workspace instruction pane and article lessons. There is no `src/components/shared/` directory.
+- `src/lib/`: `db.ts` (Prisma singleton), `auth.ts` (Better Auth config), `email.ts` (Resend/dev email), `rust-runner.ts` (Playground HTTP boundary), `streak.ts` (UTC-day streak math), `gamification.ts` (level curve `floor((xp/100)^(2/3)) + 1` with `100 * (level - 1)^1.5` thresholds, `getLevelProgress`, `awardAchievements`, `hasCompletedCourse`, `recordDailyActivity`), `cargo-test.ts` (Playground test-result parsing, `didAllTestsPass`), `rust-errors.ts` (compiler-error classification for the explainer), `rust-glossary.ts` (glossary data), `revalidate.ts` (`revalidateLearnerSurfaces()`), `utils.ts`.
 - `src/types/`: shared types such as `ActionResponse<T>`.
-- `src/proxy.ts`: route protection for `/learn`, `/workspace`, and `/admin`.
-- `prisma/`: `schema.prisma` (Better Auth tables + curriculum/progress models), `seed.ts`, and the ignored `dev.db`.
-- `project_implementation_plan_karatrust.md`: implementation roadmap; update its Track A checkboxes as work is completed.
+- `src/proxy.ts`: route protection for `/learn`, `/courses`, `/paths`, `/profile`, `/settings`, `/workspace`, and `/admin`; redirects to `/login` with `?next=`, and non-admins away from `/admin`.
+- `prisma/`: `schema.prisma` (Better Auth tables + curriculum, progress, submission, quiz, achievement, daily-activity, and learning-path models), `seed.ts`, `seed-badges.ts`, and the ignored `dev.db`.
+- `project_implementation_plan_karatrust.md` and `add_feature.md` are planning/roadmap docs; update their checkboxes as work is completed. `GAMIFICATION_SUMMARY.md` documents the gamification design.
 
 ## Conventions
 
@@ -86,15 +85,17 @@ Main parts:
 - Reads live in `features/<name>/queries/`; writes live in `features/<name>/actions/` with `"use server"`. Pages call query modules and must not query Prisma directly.
 - Server Actions validate raw `FormData` through a Zod schema in `features/<name>/schemas/`, obtain the session with `auth.api.getSession({ headers: await headers() })`, then enforce authorization before DB/external work. Return `ActionResponse<T>` from `src/types/action-response.ts`; validation failures return `parsed.error.flatten().fieldErrors`.
 - Admin actions/queries must explicitly check `session.user.role === "ADMIN"` (not just rely on `src/proxy.ts`). Learner queries/actions are scoped to `session.user.id`.
-- Curriculum hierarchy is `Course -> Module -> Lesson`; learner state is `UserLessonProgress`, `SubmissionLog`, `QuizAttempt`; quiz content is `QuizQuestion`. Progress upserts use the `userId_lessonId` compound unique key.
-- Mutations that affect other views call `revalidatePath()` (e.g. admin course writes revalidate `/admin/courses` and `/learn`).
-- Submissions that update logs, progress, XP, and streak together run inside `db.$transaction()`.
+- Curriculum hierarchy is `Course -> Module -> Lesson` with `LearningPath -> PathCourse -> Course` alongside it; learner state is `UserLessonProgress`, `SubmissionLog`, `QuizAttempt`, `UserAchievement`, `UserDailyActivity`; quiz content is `QuizQuestion`. Progress upserts use the `userId_lessonId` compound unique key.
+- Mutations that affect other views call `revalidatePath()` and `revalidateLearnerSurfaces()` from `src/lib/revalidate.ts` (e.g. admin course writes revalidate `/admin/courses` and `/learn`).
+- Completions and submissions that update progress, logs, XP, streak, daily activity, and achievements together run inside `db.$transaction()`; the three completion actions (`submit-lesson-solution`, `complete-article-lesson`, `submit-quiz-attempt`) award badges via `awardAchievements` and return `awardedBadges` for UI feedback. Badge awards must stay idempotent (unique `[userId, achievementId]`).
+- `User.totalXp` is authoritative; levels are derived from XP, never stored. XP rewards live on `Lesson.xpReward` and `Achievement.xpReward`.
 - Keep Rust execution server-authoritative in `src/lib/rust-runner.ts`: POST to `RUST_RUNNER_URL` with a 12s `AbortController`. Never run `rustc`, `cargo`, or `child_process` on the host.
+- `runRustCode` executes user code without tests (workspace runner options: edition, channel, mode, stdin, up to 10 crates via `runner-options.ts`); only `submitLessonSolution` appends `lesson.testHarnessCode` and runs with tests, parsed by `src/lib/cargo-test.ts`. Student-facing queries must omit `solutionCode`, `testHarnessCode`, and quiz `correctJson`.
 - Lesson content is markdown: render it with `MarkdownContent` (`react-markdown` + `remark-gfm` + `rehype-highlight`), not raw text. The `workspace/[lessonSlug]` page branches on `lessonType`: `CODING` -> `WorkspaceShell`, `ARTICLE` -> `ArticleLesson`, `QUIZ` -> `QuizLesson`.
-- Quiz correct answers live only in `QuizQuestion.correctJson` server-side. `getQuizByLessonSlug` must never select `correctJson`; scoring happens in `submitQuizAttempt`.
+- Quiz correct answers live only in `QuizQuestion.correctJson` server-side. `getQuizByLessonSlug` must never select `correctJson`; scoring happens in `submitQuizAttempt` against `Lesson.quizPassingScore`.
+- Hint views are recorded by the `record-hint-view` action (increments `hintsCount`) so the `no-hint-solve` badge can be evaluated.
 - Article/quiz completion awards XP once and updates streaks through the same `UserLessonProgress`/`User` transaction pattern as coding submissions.
-- `runRustCode` executes user code without tests; only `submitLessonSolution` appends `lesson.testHarnessCode` and runs with tests. Student-facing queries must omit `solutionCode` and `testHarnessCode`.
-- Session-dependent pages/layouts declare `export const instant = false;` (Cache Components); follow the existing pattern when adding such routes.
+- Session-dependent pages/layouts declare `export const instant = false;` (Cache Components); follow the existing pattern when adding such routes, and consult `node_modules/next/dist/docs/` before changing caching or route conventions.
 - Reuse `src/components/ui/*` rather than duplicating controls.
 - Style with semantic theme tokens from `src/app/globals.css`; no arbitrary hex in feature components. Geist Sans for text, Geist Mono for code. Orange is brand; Zinc neutral; Green/Amber/Red/Blue semantic.
 - `next.config.ts` enables `cacheComponents`, `partialPrefetching`, experimental agent feedback, and the Tailwind Turbopack CSS rule.
@@ -104,12 +105,8 @@ Main parts:
 - **Never add `src/middleware.ts`.** Next 16.5.1 rejects it alongside `src/proxy.ts`, which this app uses for auth redirects.
 - **`npx prisma generate` can fail on Windows** with `EPERM` renaming `node_modules/.prisma/client/query_engine-windows.dll.node.tmp…`; stop Node/dev processes and retry. `npx prisma db push` still updates the generated client/types even when the engine rename fails. Regenerate after schema changes.
 - **`npx tsc --noEmit` can fail with TS6053 for `.next/dev/types/*`** after the dev server stops or a build replaces `.next/`. Delete the generated `tsconfig.tsbuildinfo` and rerun.
-- **Seeding is manual.** There is no `db:seed` script; run `npx tsx prisma/seed.ts` after `npx prisma db push`.
-- `prisma/dev.db` and `prisma/migrations/` are gitignored, as are `.env*` (except `.env.example`). Never commit `.env`.
-- `.env` is secret-bearing and is not readable by inspection tooling — only `.env.example` is readable.
-- **Vitest stays on 3.x.** Vitest 5 requires `@types/node` >=22, but this repo uses `@types/node` ^20; installing Vitest 5 causes an npm peer-dependency conflict.
-- `npm run lint` currently reports 0 errors and 0 warnings.
-- `tsconfig.tsbuildinfo`, `.next/`, and `next-env.d.ts` are generated/gitignored; do not hand-edit. Deleting `tsconfig.tsbuildinfo` is safe when `tsc` reports stale generated types.
+- **Seeding is manual.** There is no `db:seed` script; run `npx tsx prisma/seed.ts` (and optionally `npx tsx prisma/seed-badges.ts`) after `npx prisma db push`.
+- `prisma/dev.db`, `prisma/migrations/`, `.env*` (except `.env.example`), `.next/`, and `tsconfig.tsbuildinfo` are generated/gitignored; do not hand-edit or commit them. Deleting `tsconfig.tsbuildinfo` is safe when `tsc` reports stale generated types.
 - Auth email verification is enabled but not required at login. `sendOnSignUp: true` sends a verification link; `requireEmailVerification` is still false so existing users are not locked out.
 - OAuth login cannot be verified without provider credentials; keep the conditional `getEnabledProviders` pattern so buttons only render when configured.
 - `experimental.agentFeedback` is on, so `next dev` appends a block to AGENTS.md. Leave it alone.
