@@ -152,12 +152,12 @@ fn main() {
   },
   {
     slug: "rust-practice-variabel-let-06",
-    title: "Declaring a Variable with let",
-    promptMarkdown: `[Exercise 6] Declaring a Variable with let
+    title: "Immutable Variable Binding",
+    promptMarkdown: `[Exercise 6] Immutable Variable Binding
 
-Task: Store \`12\` in a variable named \`nilai\`, then print \`Value: 12\`.
+Task: Store the string slice \`"Rust"\` in an immutable variable named \`language\`, then print \`I am learning Rust\`.
 
-Hint: Declare the variable with \`let nilai = 12;\`, then print it with a \`{}\` placeholder.
+Hint: Declare the variable with \`let language = "Rust";\`, then print it with a \`{}\` placeholder.
 
 Starter Code:
 
@@ -170,24 +170,24 @@ fn main() {
     // Write your code here
 }`,
     solutionCode: `fn main() {
-    let nilai = 12;
-    println!("Value: {}", nilai);
+    let language = "Rust";
+    println!("I am learning {}", language);
 }`,
-    expectedOutput: "Value: 12\n",
+    expectedOutput: "I am learning Rust\n",
     hintsJson: [
-      "Write `let nilai = 12;` inside `fn main`.",
-      'Print it with `println!("Value: {}", nilai);`.',
+      'Write `let language = "Rust";` inside `fn main`.',
+      'Print it with `println!("I am learning {}", language);`.',
     ],
     estimatedMinutes: 4,
   },
   {
     slug: "rust-practice-variabel-mut-07",
-    title: "Updating a Mutable Variable",
-    promptMarkdown: `[Exercise 7] Updating a Mutable Variable
+    title: "Integer Variable Binding",
+    promptMarkdown: `[Exercise 7] Integer Variable Binding
 
-Task: Create a mutable variable \`poin\` with an initial value of \`0\`, add \`10\`, then print \`Points: 10\`.
+Task: Store the integer \`2026\` in a variable named \`year\`, then print its value.
 
-Hint: Write \`let mut poin = 0;\`, then update it with \`poin = poin + 10;\`.
+Hint: Declare the variable with \`let year: i32 = 2026;\`, then print it with a \`{}\` placeholder.
 
 Starter Code:
 
@@ -200,90 +200,92 @@ fn main() {
     // Write your code here
 }`,
     solutionCode: `fn main() {
-    let mut poin = 0;
-    poin = poin + 10;
-    println!("Points: {}", poin);
+    let year: i32 = 2026;
+    println!("{}", year);
 }`,
-    expectedOutput: "Points: 10\n",
+    expectedOutput: "2026\n",
     hintsJson: [
-      "Use `mut` so the variable can be changed: `let mut poin = 0;`.",
-      'After updating it, print it with `println!("Points: {}", poin);`.',
+      "Write `let year: i32 = 2026;` inside `fn main`.",
+      'Print it with `println!("{}", year);`.',
     ],
     estimatedMinutes: 5,
   },
   {
     slug: "rust-practice-operasi-aritmatika-08",
-    title: "Multiplying Numbers",
-    promptMarkdown: `[Exercise 8] Multiplying Numbers
+    title: "Fixing a Mutability Error",
+    promptMarkdown: `[Exercise 8] Fixing a Mutability Error
 
-Task: Print \`Result: 42\` by calculating \`7 * 6\` directly inside \`println!\`.
+Task: Fix the mutability error so \`score\` can change from \`50\` to \`100\`, then print its value.
 
-Hint: The multiplication operator is \`*\`. For example: \`println!("{}", 2 + 3);\`
+Hint: Add the \`mut\` keyword to the variable declaration.
 
 Starter Code:
 
 \`\`\`rust
 fn main() {
-    println!("{}", 2 + 3);
+    let score: i32 = 50;
+    score = 100;
+    println!("{}", score);
 }
 \`\`\``,
     starterCode: `fn main() {
-    println!("{}", 2 + 3);
+    let score: i32 = 50;
+    score = 100;
+    println!("{}", score);
 }`,
     solutionCode: `fn main() {
-    println!("Result: {}", 7 * 6);
+    let mut score: i32 = 50;
+    score = 100;
+    println!("{}", score);
 }`,
-    expectedOutput: "Result: 42\n",
+    expectedOutput: "100\n",
     hintsJson: [
-      "Add the text `Result: ` and replace `2 + 3` with `7 * 6` inside `println!`.",
-      'The final expression is `println!("Result: {}", 7 * 6);`.',
+      "Write `let mut score: i32 = 50;` so the variable can be reassigned.",
+      "Keep `score = 100;` and print the updated value.",
     ],
     estimatedMinutes: 4,
   },
   {
     slug: "rust-practice-percabangan-if-09",
-    title: "Using an if/else Condition",
-    promptMarkdown: `[Exercise 9] Using an if/else Condition
+    title: "Mutating a Variable's Value",
+    promptMarkdown: `[Exercise 9] Mutating a Variable's Value
 
-Task: Print \`Passed\` if the score \`80\` is greater than or equal to \`75\`; otherwise, print \`Failed\`.
+Task: Subtract \`15000\` from the mutable balance \`65000\`, then print the remaining balance.
 
-Hint: Use \`if nilai >= 75 { ... } else { ... }\`.
+Hint: Use \`balance -= 15000;\` to subtract the amount.
 
 Starter Code:
 
 \`\`\`rust
 fn main() {
-    let nilai = 80;
-    // Write the condition here
+    let mut balance = 65000;
+    // Subtract 15000, then print the balance
 }
 \`\`\``,
     starterCode: `fn main() {
-    let nilai = 80;
-    // Write the condition here
+    let mut balance = 65000;
+    // Subtract 15000, then print the balance
 }`,
     solutionCode: `fn main() {
-    let nilai = 80;
-    if nilai >= 75 {
-        println!("Passed");
-    } else {
-        println!("Failed");
-    }
+    let mut balance = 65000;
+    balance -= 15000;
+    println!("{}", balance);
 }`,
-    expectedOutput: "Passed\n",
+    expectedOutput: "50000\n",
     hintsJson: [
-      "Use `if nilai >= 75 { ... } else { ... }` below `let nilai = 80;`.",
-      'Put `println!("Passed");` in the `if` block and `println!("Failed");` in the `else` block.',
+      "Use `let mut balance = 65000;` so the value can be changed.",
+      "Subtract `15000` with `balance -= 15000;`, then print `balance`.",
     ],
     estimatedMinutes: 6,
   },
   {
     slug: "rust-practice-perulangan-for-10",
-    title: "Counting with a for Loop",
-    promptMarkdown: `[Exercise 10] Counting with a for Loop
+    title: "Basic Variable Shadowing",
+    promptMarkdown: `[Exercise 10] Basic Variable Shadowing
 
-Task: Use a \`for\` loop to print \`1\`, \`2\`, and \`3\`, each on a separate line.
+Task: Create \`x\` with the value \`5\`, then shadow it with a new \`x\` equal to the old value plus \`10\`. Print the new value.
 
-Hint: \`for i in 1..=3\` includes the number \`3\`.
+Hint: Write \`let x = x + 10;\` after the first \`let x = 5;\`.
 
 Starter Code:
 
@@ -296,14 +298,14 @@ fn main() {
     // Write your code here
 }`,
     solutionCode: `fn main() {
-    for i in 1..=3 {
-        println!("{}", i);
-    }
+    let x = 5;
+    let x = x + 10;
+    println!("{}", x);
 }`,
-    expectedOutput: "1\n2\n3\n",
+    expectedOutput: "15\n",
     hintsJson: [
-      "Write `for i in 1..=3 { ... }` inside `fn main`.",
-      'Inside the loop, print the current value with `println!("{}", i);`.',
+      "Declare the first value with `let x = 5;`.",
+      'Shadow it with `let x = x + 10;`, then print it with `println!("{}", x);`.',
     ],
     estimatedMinutes: 6,
   },
@@ -312,9 +314,9 @@ fn main() {
     title: "Changing a Variable's Type with Shadowing",
     promptMarkdown: `[Exercise 11] Changing a Variable's Type with Shadowing
 
-Task: Start with \`teks: &str = "Rust"\`, shadow \`teks\` with its byte length using \`.len()\`, then print the result.
+Task: Start with \`text: &str = "Rust"\`, shadow \`text\` with its byte length using \`.len()\`, then print the result.
 
-Hint: Use the \`println!\` macro inside the \`main\` function.
+Hint: Use \`let text = text.len();\` to shadow the string slice with its byte length.
 
 Starter Code:
 
@@ -327,13 +329,13 @@ fn main() {
     // Write your code here
 }`,
     solutionCode: `fn main() {
-    let teks: &str = "Rust";
-    let teks = teks.len();
-    println!("{}", teks);
+    let text: &str = "Rust";
+    let text = text.len();
+    println!("{}", text);
 }`,
     expectedOutput: "4\n",
     hintsJson: [
-      'Write `let teks: &str = "Rust";`, then shadow it with `let teks = teks.len();`.',
+      'Write `let text: &str = "Rust";`, then shadow it with `let text = text.len();`.',
       "`.len()` returns the length in bytes as a `usize`.",
     ],
     estimatedMinutes: 6,
@@ -343,28 +345,33 @@ fn main() {
     title: "Declaring a Constant",
     promptMarkdown: `[Exercise 12] Declaring a Constant
 
-Task: Define the constant \`MAX_POIN: u32 = 1000\`, then print its value.
+Task: Define the constant \`MAX_POINTS: u32 = 1000\` outside \`main\`, then print its value.
 
-Hint: Use the \`println!\` macro inside the \`main\` function.
+Hint: Constants are declared outside functions. Define \`MAX_POINTS\` after \`main\` and print it inside \`main\`.
 
 Starter Code:
 
 \`\`\`rust
 fn main() {
-    // Write your code here
+    // Print MAX_POINTS here
 }
+
+const MAX_POINTS: u32 = 0;
 \`\`\``,
     starterCode: `fn main() {
-    // Write your code here
-}`,
+    // Print MAX_POINTS here
+}
+
+const MAX_POINTS: u32 = 0;`,
     solutionCode: `fn main() {
-    const MAX_POIN: u32 = 1000;
-    println!("{}", MAX_POIN);
-}`,
+    println!("{}", MAX_POINTS);
+}
+
+const MAX_POINTS: u32 = 1000;`,
     expectedOutput: "1000\n",
     hintsJson: [
-      "Write `const MAX_POIN: u32 = 1000;` inside `main`.",
-      'Print the constant with `println!("{}", MAX_POIN);`.',
+      "Declare the constant outside `main`.",
+      'Print the constant with `println!("{}", MAX_POINTS);`.',
     ],
     estimatedMinutes: 5,
   },
@@ -388,13 +395,13 @@ fn main() {
     // Write your code here
 }`,
     solutionCode: `fn main() {
-    let populasi: u64 = 275_000_000;
-    println!("{}", populasi);
+    let population: u64 = 275_000_000;
+    println!("{}", population);
 }`,
     expectedOutput: "275000000\n",
     hintsJson: [
       "Underscores in numeric literals are visual separators; they are not part of the value.",
-      'Write `let populasi: u64 = 275_000_000;`, then print it with `println!("{}", populasi);`.',
+      'Write `let population: u64 = 275_000_000;`, then print it with `println!("{}", population);`.',
     ],
     estimatedMinutes: 5,
   },
@@ -1156,7 +1163,10 @@ fn main() {
     let mut count = 0;
     let result = loop {
         count += 1;
-        // Break with count * 2 when count reaches 5
+        if count == 5 {
+            // Replace 0 with count * 2
+            break 0;
+        }
     };
     println!("{}", result);
 }
@@ -1165,7 +1175,10 @@ fn main() {
     let mut count = 0;
     let result = loop {
         count += 1;
-        // Break with count * 2 when count reaches 5
+        if count == 5 {
+            // Replace 0 with count * 2
+            break 0;
+        }
     };
     println!("{}", result);
 }`,
@@ -1200,14 +1213,14 @@ Starter Code:
 \`\`\`rust
 fn main() {
     let mut n = 5;
-    let mut numbers = Vec::new();
+    let mut numbers: Vec<i32> = Vec::new();
     // Write your while loop here
     println!("{:?}", numbers);
 }
 \`\`\``,
     starterCode: `fn main() {
     let mut n = 5;
-    let mut numbers = Vec::new();
+    let mut numbers: Vec<i32> = Vec::new();
     // Write your while loop here
     println!("{:?}", numbers);
 }`,
@@ -1240,13 +1253,13 @@ Starter Code:
 
 \`\`\`rust
 fn main() {
-    let mut numbers = Vec::new();
+    let mut numbers: Vec<i32> = Vec::new();
     // Write your for loop here
     println!("{:?}", numbers);
 }
 \`\`\``,
     starterCode: `fn main() {
-    let mut numbers = Vec::new();
+    let mut numbers: Vec<i32> = Vec::new();
     // Write your for loop here
     println!("{:?}", numbers);
 }`,
@@ -1277,13 +1290,13 @@ Starter Code:
 
 \`\`\`rust
 fn main() {
-    let mut numbers = Vec::new();
+    let mut numbers: Vec<i32> = Vec::new();
     // Write your for loop here
     println!("{:?}", numbers);
 }
 \`\`\``,
     starterCode: `fn main() {
-    let mut numbers = Vec::new();
+    let mut numbers: Vec<i32> = Vec::new();
     // Write your for loop here
     println!("{:?}", numbers);
 }`,
@@ -1314,13 +1327,13 @@ Starter Code:
 
 \`\`\`rust
 fn main() {
-    let mut numbers = Vec::new();
+    let mut numbers: Vec<i32> = Vec::new();
     // Write your for loop here
     println!("{:?}", numbers);
 }
 \`\`\``,
     starterCode: `fn main() {
-    let mut numbers = Vec::new();
+    let mut numbers: Vec<i32> = Vec::new();
     // Write your for loop here
     println!("{:?}", numbers);
 }`,
@@ -1351,13 +1364,13 @@ Starter Code:
 
 \`\`\`rust
 fn main() {
-    let mut numbers = Vec::new();
+    let mut numbers: Vec<i32> = Vec::new();
     // Write your for loop here
     println!("{:?}", numbers);
 }
 \`\`\``,
     starterCode: `fn main() {
-    let mut numbers = Vec::new();
+    let mut numbers: Vec<i32> = Vec::new();
     // Write your for loop here
     println!("{:?}", numbers);
 }`,
@@ -1428,13 +1441,13 @@ Starter Code:
 
 \`\`\`rust
 fn main() {
-    let mut numbers = Vec::new();
+    let mut numbers: Vec<i32> = Vec::new();
     // Write your for loop here
     println!("{:?}", numbers);
 }
 \`\`\``,
     starterCode: `fn main() {
-    let mut numbers = Vec::new();
+    let mut numbers: Vec<i32> = Vec::new();
     // Write your for loop here
     println!("{:?}", numbers);
 }`,
@@ -1467,13 +1480,13 @@ Starter Code:
 
 \`\`\`rust
 fn main() {
-    let mut pairs = Vec::new();
+    let mut pairs: Vec<(i32, i32)> = Vec::new();
     // Write the nested loops here
     println!("{:?}", pairs);
 }
 \`\`\``,
     starterCode: `fn main() {
-    let mut pairs = Vec::new();
+    let mut pairs: Vec<(i32, i32)> = Vec::new();
     // Write the nested loops here
     println!("{:?}", pairs);
 }`,
@@ -1506,13 +1519,13 @@ Starter Code:
 
 \`\`\`rust
 fn main() {
-    let mut pairs = Vec::new();
+    let mut pairs: Vec<(i32, i32)> = Vec::new();
     // Write the labeled loops here
     println!("{:?}", pairs);
 }
 \`\`\``,
     starterCode: `fn main() {
-    let mut pairs = Vec::new();
+    let mut pairs: Vec<(i32, i32)> = Vec::new();
     // Write the labeled loops here
     println!("{:?}", pairs);
 }`,
@@ -2345,7 +2358,7 @@ fn main() {
     title: "Mutable Iteration",
     promptMarkdown: `[Exercise 67] Mutable Iteration
 
-Task: Use a mutable loop over the array \`[1, 2, 3, 4]\` to double each item, then print the array.
+Task: Use a mutable loop over the vector \`[1, 2, 3, 4]\` to double each item, then print the vector.
 
 Hint: Iterate with \`for n in &mut numbers\` and change the item through the reference with \`*n *= 2;\`.
 
@@ -2353,18 +2366,18 @@ Starter Code:
 
 \`\`\`rust
 fn main() {
-    let mut numbers = [1, 2, 3, 4];
-    // Double every item using a mutable loop, then print the array
+    let mut numbers = vec![1, 2, 3, 4];
+    // Double every item using a mutable loop, then print the vector
     println!("{:?}", numbers);
 }
 \`\`\``,
     starterCode: `fn main() {
-    let mut numbers = [1, 2, 3, 4];
-    // Double every item using a mutable loop, then print the array
+    let mut numbers = vec![1, 2, 3, 4];
+    // Double every item using a mutable loop, then print the vector
     println!("{:?}", numbers);
 }`,
     solutionCode: `fn main() {
-    let mut numbers = [1, 2, 3, 4];
+    let mut numbers = vec![1, 2, 3, 4];
     for n in &mut numbers {
         *n *= 2;
     }
@@ -2988,7 +3001,7 @@ fn main() {
         age: 22,
     };
     // TODO: change the age from 22 to 23, then print the new age
-    println!("{}", user.name);
+    println!("{}", user.age);
 }
 
 struct User {
@@ -3002,7 +3015,7 @@ struct User {
         age: 22,
     };
     // TODO: change the age from 22 to 23, then print the new age
-    println!("{}", user.name);
+    println!("{}", user.age);
 }
 
 struct User {
@@ -3505,14 +3518,12 @@ fn main() {
     let score: Option<i32> = None;
     let best: Option<i32> = Some(85);
     // TODO: use .unwrap_or(0) on both values, then print the results
-    println!("{:?} {:?}", score, best);
 }
 \`\`\``,
     starterCode: `fn main() {
     let score: Option<i32> = None;
     let best: Option<i32> = Some(85);
     // TODO: use .unwrap_or(0) on both values, then print the results
-    println!("{:?} {:?}", score, best);
 }`,
     solutionCode: `fn main() {
     let score: Option<i32> = None;
@@ -3590,7 +3601,6 @@ Starter Code:
 \`\`\`rust
 fn main() {
     // TODO: print the message from check_age for ages 15 and 20 using match
-    println!("{:?}", check_age(15));
 }
 
 fn check_age(age: u32) -> Result<&'static str, &'static str> {
@@ -3601,7 +3611,6 @@ fn check_age(age: u32) -> Result<&'static str, &'static str> {
 \`\`\``,
     starterCode: `fn main() {
     // TODO: print the message from check_age for ages 15 and 20 using match
-    println!("{:?}", check_age(15));
 }
 
 fn check_age(age: u32) -> Result<&'static str, &'static str> {
@@ -3698,7 +3707,6 @@ Starter Code:
 fn main() {
     // TODO: print the successful result for "25",
     // then print whether "abc" produces an error
-    println!("{:?}", add_ten("25"));
 }
 
 fn add_ten(text: &str) -> Result<i32, std::num::ParseIntError> {
@@ -3709,7 +3717,6 @@ fn add_ten(text: &str) -> Result<i32, std::num::ParseIntError> {
     starterCode: `fn main() {
     // TODO: print the successful result for "25",
     // then print whether "abc" produces an error
-    println!("{:?}", add_ten("25"));
 }
 
 fn add_ten(text: &str) -> Result<i32, std::num::ParseIntError> {
