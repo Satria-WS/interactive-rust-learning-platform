@@ -2471,6 +2471,1410 @@ fn main() {
       'Print the result with \`println!("{:?}", numbers);`.',
     ],
     estimatedMinutes: 3,
+  },
+  {
+    slug: "rust-practice-owned-string-71",
+    title: "Owned String Allocation",
+    promptMarkdown: `[Exercise 71] Owned String Allocation
+
+Task: Convert the string slice \`"Hello"\` into an owned \`String\` using \`String::from\`, then print it.
+
+Hint: Build the owned value with \`let greeting = String::from("Hello");\` and print it with \`println!\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    // TODO: convert the string slice "Hello" into an owned String using String::from, then print it
+}
+\`\`\``,
+    starterCode: `fn main() {
+    // TODO: convert the string slice "Hello" into an owned String using String::from, then print it
+}`,
+    solutionCode: `fn main() {
+    let greeting = String::from("Hello");
+    println!("{}", greeting);
+}`,
+    expectedOutput: "Hello\n",
+    hintsJson: [
+      "Create the owned string with `let greeting = String::from(\"Hello\");`.",
+      "Print the owned value with `println!(\"{}\", greeting);`.",
+    ],
+    estimatedMinutes: 3,
+  },
+  {
+    slug: "rust-practice-push-string-72",
+    title: "Appending to a String",
+    promptMarkdown: `[Exercise 72] Appending to a String
+
+Task: Append \`" World"\` to the string \`String::from("Hello")\` using \`.push_str()\`, then print the result.
+
+Hint: The string must be declared with \`let mut\` before you can append to it.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let mut greeting = String::from("Hello");
+    // TODO: append " World" to the string, then print the result
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let mut greeting = String::from("Hello");
+    // TODO: append " World" to the string, then print the result
+}`,
+    solutionCode: `fn main() {
+    let mut greeting = String::from("Hello");
+    greeting.push_str(" World");
+    println!("{}", greeting);
+}`,
+    expectedOutput: "Hello World\n",
+    hintsJson: [
+      "Write `greeting.push_str(\" World\");` including the leading space.",
+      "Print the modified string with `println!(\"{}\", greeting);`.",
+    ],
+    estimatedMinutes: 3,
+  },
+  {
+    slug: "rust-practice-format-combine-73",
+    title: "Combining Strings with format!",
+    promptMarkdown: `[Exercise 73] Combining Strings with format!
+
+Task: Combine the two owned strings \`first\` and \`last\` into one full name using \`format!\` without consuming either original, then print the full name and print both originals again.
+
+Hint: \`format!\` borrows its arguments, so both originals stay usable afterwards.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let first = String::from("Budi");
+    let last = String::from("Santoso");
+    // TODO: combine both names with format! without moving either original
+    // then print the full name and print both originals again
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let first = String::from("Budi");
+    let last = String::from("Santoso");
+    // TODO: combine both names with format! without moving either original
+    // then print the full name and print both originals again
+}`,
+    solutionCode: `fn main() {
+    let first = String::from("Budi");
+    let last = String::from("Santoso");
+    let full_name = format!("{} {}", first, last);
+    println!("{}", full_name);
+    println!("{} {}", first, last);
+}`,
+    expectedOutput: "Budi Santoso\nBudi Santoso\n",
+    hintsJson: [
+      "Build the combined name with `let full_name = format!(\"{} {}\", first, last);`.",
+      "Print the full name first, then print `first` and `last` again to show they are still usable.",
+    ],
+    estimatedMinutes: 4,
+  },
+  {
+    slug: "rust-practice-clone-string-74",
+    title: "Cloning a String",
+    promptMarkdown: `[Exercise 74] Cloning a String
+
+Task: Clone the owned string \`"Rust"\` into a second variable so both values remain valid, then print both.
+
+Hint: Calling \`.clone()\` on a \`String\` creates an independent copy instead of moving it.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let word = String::from("Rust");
+    // TODO: clone the string into a second variable, then print both values
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let word = String::from("Rust");
+    // TODO: clone the string into a second variable, then print both values
+}`,
+    solutionCode: `fn main() {
+    let word = String::from("Rust");
+    let copy = word.clone();
+    println!("{}", word);
+    println!("{}", copy);
+}`,
+    expectedOutput: "Rust\nRust\n",
+    hintsJson: [
+      "Write `let copy = word.clone();` — the original `word` stays valid.",
+      "Print both values on separate lines with `println!`.",
+    ],
+    estimatedMinutes: 3,
+  },
+  {
+    slug: "rust-practice-copy-integer-75",
+    title: "Copy Semantics of i32",
+    promptMarkdown: `[Exercise 75] Copy Semantics of i32
+
+Task: Show that \`i32\` implements \`Copy\` by assigning \`42\` to a second variable, then print both values.
+
+Hint: Copy types are duplicated on assignment, so the original variable stays usable.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let x: i32 = 42;
+    // TODO: assign x to another variable to show that i32 is Copy, then print both values
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let x: i32 = 42;
+    // TODO: assign x to another variable to show that i32 is Copy, then print both values
+}`,
+    solutionCode: `fn main() {
+    let x: i32 = 42;
+    let y = x;
+    println!("{} {}", x, y);
+}`,
+    expectedOutput: "42 42\n",
+    hintsJson: [
+      "Write `let y = x;` — because `i32` is `Copy`, `x` remains usable.",
+      "Print both values in one line with `println!(\"{} {}\", x, y);`.",
+    ],
+    estimatedMinutes: 3,
+  },
+  {
+    slug: "rust-practice-immutable-borrow-76",
+    title: "Immutable Borrowing",
+    promptMarkdown: `[Exercise 76] Immutable Borrowing
+
+Task: Define a function that takes a \`&String\` and returns its length. Borrow the string \`"Secret"\` with that function, print its length, and then print the original string to prove it is still usable.
+
+Hint: Passing \`&message\` borrows the value, so the function does not take ownership.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let message = String::from("Secret");
+    // TODO: borrow the message with byte_length and print its length,
+    // then print the message itself
+    println!("{}", message);
+}
+
+fn byte_length(s: &String) -> usize {
+    // TODO: return the length of the borrowed string
+    0
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let message = String::from("Secret");
+    // TODO: borrow the message with byte_length and print its length,
+    // then print the message itself
+    println!("{}", message);
+}
+
+fn byte_length(s: &String) -> usize {
+    // TODO: return the length of the borrowed string
+    0
+}`,
+    solutionCode: `fn main() {
+    let message = String::from("Secret");
+    let length = byte_length(&message);
+    println!("{}", length);
+    println!("{}", message);
+}
+
+fn byte_length(s: &String) -> usize {
+    s.len()
+}`,
+    expectedOutput: "6\nSecret\n",
+    hintsJson: [
+      "Call the function with a borrow: `let length = byte_length(&message);`.",
+      "Inside `byte_length`, return `s.len()`; `\"Secret\"` has 6 bytes.",
+    ],
+    estimatedMinutes: 5,
+  },
+  {
+    slug: "rust-practice-double-borrow-77",
+    title: "Multiple Immutable Borrows",
+    promptMarkdown: `[Exercise 77] Multiple Immutable Borrows
+
+Task: Create two immutable references to the string \`"Shared"\` at the same time and print both values.
+
+Hint: Rust allows any number of simultaneous immutable references to the same value.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let data = String::from("Shared");
+    // TODO: create two immutable references to data, then print both
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let data = String::from("Shared");
+    // TODO: create two immutable references to data, then print both
+}`,
+    solutionCode: `fn main() {
+    let data = String::from("Shared");
+    let r1 = &data;
+    let r2 = &data;
+    println!("{} {}", r1, r2);
+}`,
+    expectedOutput: "Shared Shared\n",
+    hintsJson: [
+      "Write `let r1 = &data;` and `let r2 = &data;` — several `&` borrows can coexist.",
+      "Print both references with `println!(\"{} {}\", r1, r2);`.",
+    ],
+    estimatedMinutes: 4,
+  },
+  {
+    slug: "rust-practice-mutable-borrow-78",
+    title: "Mutable Borrowing",
+    promptMarkdown: `[Exercise 78] Mutable Borrowing
+
+Task: Mutably borrow the string \`"Hello"\` and append \`" Rust"\` through the reference, then print the result.
+
+Hint: Declare the string with \`let mut\`, then create the reference with \`&mut\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let mut text = String::from("Hello");
+    // TODO: borrow the string mutably and append " Rust" through the reference,
+    // then print the result
+    println!("{}", text);
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let mut text = String::from("Hello");
+    // TODO: borrow the string mutably and append " Rust" through the reference,
+    // then print the result
+    println!("{}", text);
+}`,
+    solutionCode: `fn main() {
+    let mut text = String::from("Hello");
+    let r = &mut text;
+    r.push_str(" Rust");
+    println!("{}", text);
+}`,
+    expectedOutput: "Hello Rust\n",
+    hintsJson: [
+      "Create the mutable reference with `let r = &mut text;`.",
+      "Append through the reference with `r.push_str(\" Rust\");`.",
+    ],
+    estimatedMinutes: 4,
+  },
+  {
+    slug: "rust-practice-nll-borrows-79",
+    title: "Non-Lexical Lifetimes",
+    promptMarkdown: `[Exercise 79] Non-Lexical Lifetimes
+
+Task: Append \`"1"\` with one mutable reference, stop using that reference, then create a second mutable reference to append \`"2"\`. Print the final string.
+
+Hint: With non-lexical lifetimes, the first mutable borrow ends after its last use, so the second borrow does not overlap.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let mut s = String::from("text");
+    // TODO: append "1" with one mutable reference, then append "2"
+    // with a second mutable reference, and print the result
+    println!("{}", s);
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let mut s = String::from("text");
+    // TODO: append "1" with one mutable reference, then append "2"
+    // with a second mutable reference, and print the result
+    println!("{}", s);
+}`,
+    solutionCode: `fn main() {
+    let mut s = String::from("text");
+    let r1 = &mut s;
+    r1.push_str("1");
+    let r2 = &mut s;
+    r2.push_str("2");
+    println!("{}", s);
+}`,
+    expectedOutput: "text12\n",
+    hintsJson: [
+      "Write `let r1 = &mut s;` and use it to append \`\"1\"`.",
+      "After the last use of `r1`, create `let r2 = &mut s;` and append \`\"2\"` — the borrows never overlap.",
+    ],
+    estimatedMinutes: 5,
+  },
+  {
+    slug: "rust-practice-string-slice-80",
+    title: "String Slices",
+    promptMarkdown: `[Exercise 80] String Slices
+
+Task: Slice the first five characters of \`"Learn Rust"\` using \`[0..5]\` and print the slice.
+
+Hint: String indexing must land on a valid UTF-8 byte boundary; with ASCII text every boundary is valid.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let sentence = String::from("Learn Rust");
+    // TODO: slice the first five characters with a valid byte range, then print the slice
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let sentence = String::from("Learn Rust");
+    // TODO: slice the first five characters with a valid byte range, then print the slice
+}`,
+    solutionCode: `fn main() {
+    let sentence = String::from("Learn Rust");
+    let slice = &sentence[0..5];
+    println!("{}", slice);
+}`,
+    expectedOutput: "Learn\n",
+    hintsJson: [
+      "Write `let slice = &sentence[0..5];` — the range ends on an ASCII byte boundary.",
+      "Print the slice with `println!(\"{}\", slice);`.",
+    ],
+    estimatedMinutes: 4,
+  },
+  {
+    slug: "rust-practice-deref-str-81",
+    title: "Working with &str Parameters",
+    promptMarkdown: `[Exercise 81] Working with &str Parameters
+
+Task: Define a function that takes a \`&str\` parameter and returns its length. Call it once with the owned string \`"Hello"\` and once with the literal \`"World"\`, and print both lengths.
+
+Hint: A \`&str\` parameter accepts both \`&String\` (through deref coercion) and string literals.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let greeting = String::from("Hello");
+    // TODO: call word_length with the greeting and with the literal "World",
+    // then print both lengths
+    println!("{}", greeting);
+}
+
+fn word_length(s: &str) -> usize {
+    // TODO: return the length of the borrowed string
+    0
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let greeting = String::from("Hello");
+    // TODO: call word_length with the greeting and with the literal "World",
+    // then print both lengths
+    println!("{}", greeting);
+}
+
+fn word_length(s: &str) -> usize {
+    // TODO: return the length of the borrowed string
+    0
+}`,
+    solutionCode: `fn main() {
+    let greeting = String::from("Hello");
+    println!("{}", word_length(&greeting));
+    println!("{}", word_length("World"));
+}
+
+fn word_length(s: &str) -> usize {
+    s.len()
+}`,
+    expectedOutput: "5\n5\n",
+    hintsJson: [
+      "Pass the owned string as `&greeting`; coercion turns it into a `&str` automatically.",
+      "Pass the literal directly with `word_length(\"World\")`.",
+    ],
+    estimatedMinutes: 5,
+  },
+  {
+    slug: "rust-practice-case-conversion-82",
+    title: "Case Conversion",
+    promptMarkdown: `[Exercise 82] Case Conversion
+
+Task: Print the uppercase and lowercase versions of the string \`"RustLang"\`.
+
+Hint: Use the \`.to_uppercase()\` and \`.to_lowercase()\` methods; both return new owned strings.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let word = "RustLang";
+    // TODO: print the uppercase version, then print the lowercase version
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let word = "RustLang";
+    // TODO: print the uppercase version, then print the lowercase version
+}`,
+    solutionCode: `fn main() {
+    let word = "RustLang";
+    println!("{}", word.to_uppercase());
+    println!("{}", word.to_lowercase());
+}`,
+    expectedOutput: "RUSTLANG\nrustlang\n",
+    hintsJson: [
+      "Write `word.to_uppercase()` inside the first `println!`.",
+      "Write `word.to_lowercase()` inside the second `println!`.",
+    ],
+    estimatedMinutes: 3,
+  },
+  {
+    slug: "rust-practice-user-struct-83",
+    title: "Defining a Struct",
+    promptMarkdown: `[Exercise 83] Defining a Struct
+
+Task: Define a \`User\` struct with an owned \`name: String\` and an \`age: u32\`. Create a user named \`"Alice"\` with age \`22\`, then print the name.
+
+Hint: Struct fields are initialized with the \`Field { field: value }\` syntax.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    // TODO: create a User named "Alice" with age 22, then print the name
+}
+
+struct User {
+    name: String,
+    age: u32,
+}
+\`\`\``,
+    starterCode: `fn main() {
+    // TODO: create a User named "Alice" with age 22, then print the name
+}
+
+struct User {
+    name: String,
+    age: u32,
+}`,
+    solutionCode: `fn main() {
+    let user = User {
+        name: String::from("Alice"),
+        age: 22,
+    };
+    println!("{}", user.name);
+}
+
+struct User {
+    name: String,
+    age: u32,
+}`,
+    expectedOutput: "Alice\n",
+    hintsJson: [
+      "Build the instance with `let user = User { name: String::from(\"Alice\"), age: 22 };`.",
+      "Print the field with `println!(\"{}\", user.name);`.",
+    ],
+    estimatedMinutes: 4,
+  },
+  {
+    slug: "rust-practice-mutate-struct-84",
+    title: "Mutating Struct Fields",
+    promptMarkdown: `[Exercise 84] Mutating Struct Fields
+
+Task: Change Alice's age from \`22\` to \`23\` in a mutable struct instance, then print the new age.
+
+Hint: The variable needs \`let mut\`, and the field is updated with dot assignment.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let mut user = User {
+        name: String::from("Alice"),
+        age: 22,
+    };
+    // TODO: change the age from 22 to 23, then print the new age
+    println!("{}", user.name);
+}
+
+struct User {
+    name: String,
+    age: u32,
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let mut user = User {
+        name: String::from("Alice"),
+        age: 22,
+    };
+    // TODO: change the age from 22 to 23, then print the new age
+    println!("{}", user.name);
+}
+
+struct User {
+    name: String,
+    age: u32,
+}`,
+    solutionCode: `fn main() {
+    let mut user = User {
+        name: String::from("Alice"),
+        age: 22,
+    };
+    user.age = 23;
+    println!("{}", user.age);
+}
+
+struct User {
+    name: String,
+    age: u32,
+}`,
+    expectedOutput: "23\n",
+    hintsJson: [
+      "Assign the new value with `user.age = 23;`.",
+      "Print the updated field with `println!(\"{}\", user.age);`.",
+    ],
+    estimatedMinutes: 4,
+  },
+  {
+    slug: "rust-practice-tuple-struct-85",
+    title: "Tuple Structs",
+    promptMarkdown: `[Exercise 85] Tuple Structs
+
+Task: Define a tuple struct \`Color(u8, u8, u8)\`, create a red color with \`(255, 0, 0)\`, and print its first field.
+
+Hint: Tuple struct fields are accessed by index, like \`red.0\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    // TODO: create a Color representing red with rgb (255, 0, 0), then print the first field
+}
+
+struct Color(u8, u8, u8);
+\`\`\``,
+    starterCode: `fn main() {
+    // TODO: create a Color representing red with rgb (255, 0, 0), then print the first field
+}
+
+struct Color(u8, u8, u8);`,
+    solutionCode: `fn main() {
+    let red = Color(255, 0, 0);
+    println!("{}", red.0);
+}
+
+struct Color(u8, u8, u8);`,
+    expectedOutput: "255\n",
+    hintsJson: [
+      "Create the instance with `let red = Color(255, 0, 0);`.",
+      "Read the first field with `println!(\"{}\", red.0);`.",
+    ],
+    estimatedMinutes: 4,
+  },
+  {
+    slug: "rust-practice-square-method-86",
+    title: "Struct Methods",
+    promptMarkdown: `[Exercise 86] Struct Methods
+
+Task: Implement an \`area(&self) -> u32\` method on the \`Square\` struct that returns the side multiplied by itself. Create a square with side \`6\` and print its area.
+
+Hint: A method takes \`&self\` as its first parameter and is defined inside an \`impl\` block.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    // TODO: create a Square with side 6, then print its area
+}
+
+struct Square {
+    side: u32,
+}
+
+impl Square {
+    fn area(&self) -> u32 {
+        // TODO: return the side length multiplied by itself
+        0
+    }
+}
+\`\`\``,
+    starterCode: `fn main() {
+    // TODO: create a Square with side 6, then print its area
+}
+
+struct Square {
+    side: u32,
+}
+
+impl Square {
+    fn area(&self) -> u32 {
+        // TODO: return the side length multiplied by itself
+        0
+    }
+}`,
+    solutionCode: `fn main() {
+    let square = Square { side: 6 };
+    println!("{}", square.area());
+}
+
+struct Square {
+    side: u32,
+}
+
+impl Square {
+    fn area(&self) -> u32 {
+        self.side * self.side
+    }
+}`,
+    expectedOutput: "36\n",
+    hintsJson: [
+      "Inside the method, return `self.side * self.side`.",
+      "Create the instance with `let square = Square { side: 6 };` and print `square.area()`.",
+    ],
+    estimatedMinutes: 5,
+  },
+  {
+    slug: "rust-practice-square-constructor-87",
+    title: "Associated Constructors",
+    promptMarkdown: `[Exercise 87] Associated Constructors
+
+Task: Implement an associated function \`Square::new(side: u32) -> Self\` that constructs a square. Create a square with side \`8\` and print its \`side\` field.
+
+Hint: An associated function has no \`self\` parameter; call it as \`Square::new(8)\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    // TODO: create a Square with side 8 through the new constructor, then print the side field
+}
+
+struct Square {
+    side: u32,
+}
+
+impl Square {
+    fn new(side: u32) -> Self {
+        // TODO: return a Square that stores the given side
+        Square { side: 0 }
+    }
+}
+\`\`\``,
+    starterCode: `fn main() {
+    // TODO: create a Square with side 8 through the new constructor, then print the side field
+}
+
+struct Square {
+    side: u32,
+}
+
+impl Square {
+    fn new(side: u32) -> Self {
+        // TODO: return a Square that stores the given side
+        Square { side: 0 }
+    }
+}`,
+    solutionCode: `fn main() {
+    let square = Square::new(8);
+    println!("{}", square.side);
+}
+
+struct Square {
+    side: u32,
+}
+
+impl Square {
+    fn new(side: u32) -> Self {
+        Square { side }
+    }
+}`,
+    expectedOutput: "8\n",
+    hintsJson: [
+      "Shorthand the field with `Square { side }` inside the constructor.",
+      "Call it in `main` with `let square = Square::new(8);`.",
+    ],
+    estimatedMinutes: 5,
+  },
+  {
+    slug: "rust-practice-traffic-light-88",
+    title: "Defining an Enum",
+    promptMarkdown: `[Exercise 88] Defining an Enum
+
+Task: Define a \`TrafficLight\` enum with the variants \`Red\`, \`Yellow\`, and \`Green\`. Create a value representing \`Green\` and print it.
+
+Hint: Derive \`Debug\` so the value can be printed with the \`{:?}\` placeholder.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    // TODO: create a TrafficLight value that represents Green, then print it
+}
+
+#[derive(Debug)]
+enum TrafficLight {
+    Red,
+    Yellow,
+    Green,
+}
+\`\`\``,
+    starterCode: `fn main() {
+    // TODO: create a TrafficLight value that represents Green, then print it
+}
+
+#[derive(Debug)]
+enum TrafficLight {
+    Red,
+    Yellow,
+    Green,
+}`,
+    solutionCode: `fn main() {
+    let light = TrafficLight::Green;
+    println!("{:?}", light);
+}
+
+#[derive(Debug)]
+enum TrafficLight {
+    Red,
+    Yellow,
+    Green,
+}`,
+    expectedOutput: "Green\n",
+    hintsJson: [
+      "Pick the variant with `let light = TrafficLight::Green;`.",
+      "Print it with `println!(\"{:?}\", light);`, which needs the `Debug` derive.",
+    ],
+    estimatedMinutes: 4,
+  },
+  {
+    slug: "rust-practice-traffic-light-match-89",
+    title: "Exhaustive Enum Match",
+    promptMarkdown: `[Exercise 89] Exhaustive Enum Match
+
+Task: Use an exhaustive \`match\` on the traffic-light variants to return \`"Stop"\`, \`"Caution"\`, or \`"Go"\`. Demonstrate every variant and print each result.
+
+Hint: A \`match\` on an enum must cover all variants, with no wildcard needed.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    // TODO: print the action for each traffic light using the function below
+    println!("{}", traffic_light_action(TrafficLight::Red));
+}
+
+enum TrafficLight {
+    Red,
+    Yellow,
+    Green,
+}
+
+fn traffic_light_action(light: TrafficLight) -> &'static str {
+    // TODO: return "Stop" for Red, "Caution" for Yellow, and "Go" for Green
+    match light {
+        TrafficLight::Red => "Stop",
+        TrafficLight::Yellow => "Stop",
+        TrafficLight::Green => "Stop",
+    }
+}
+\`\`\``,
+    starterCode: `fn main() {
+    // TODO: print the action for each traffic light using the function below
+    println!("{}", traffic_light_action(TrafficLight::Red));
+}
+
+enum TrafficLight {
+    Red,
+    Yellow,
+    Green,
+}
+
+fn traffic_light_action(light: TrafficLight) -> &'static str {
+    // TODO: return "Stop" for Red, "Caution" for Yellow, and "Go" for Green
+    match light {
+        TrafficLight::Red => "Stop",
+        TrafficLight::Yellow => "Stop",
+        TrafficLight::Green => "Stop",
+    }
+}`,
+    solutionCode: `fn main() {
+    println!("{}", traffic_light_action(TrafficLight::Red));
+    println!("{}", traffic_light_action(TrafficLight::Yellow));
+    println!("{}", traffic_light_action(TrafficLight::Green));
+}
+
+enum TrafficLight {
+    Red,
+    Yellow,
+    Green,
+}
+
+fn traffic_light_action(light: TrafficLight) -> &'static str {
+    match light {
+        TrafficLight::Red => "Stop",
+        TrafficLight::Yellow => "Caution",
+        TrafficLight::Green => "Go",
+    }
+}`,
+    expectedOutput: "Stop\nCaution\nGo\n",
+    hintsJson: [
+      "Fix the arms so `TrafficLight::Yellow` returns \`\"Caution\"` and `TrafficLight::Green` returns \`\"Go\"`.",
+      "Add one `println!` call for each variant inside `main`.",
+    ],
+    estimatedMinutes: 6,
+  },
+  {
+    slug: "rust-practice-match-integers-90",
+    title: "Matching Integers",
+    promptMarkdown: `[Exercise 90] Matching Integers
+
+Task: Write a function that matches the integer \`1\` to \`"One"\`, \`2\` to \`"Two"\`, and every other number to \`"Other"\`. Demonstrate it with \`5\`, \`1\`, and \`2\`.
+
+Hint: The wildcard arm \`_\` catches every value that the numbered arms do not match.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    // TODO: print the name for 5, 1, and 2 using the function below
+    println!("{}", number_name(5));
+}
+
+fn number_name(n: i32) -> &'static str {
+    // TODO: return "One" for 1, "Two" for 2, and "Other" for every other number
+    "Other"
+}
+\`\`\``,
+    starterCode: `fn main() {
+    // TODO: print the name for 5, 1, and 2 using the function below
+    println!("{}", number_name(5));
+}
+
+fn number_name(n: i32) -> &'static str {
+    // TODO: return "One" for 1, "Two" for 2, and "Other" for every other number
+    "Other"
+}`,
+    solutionCode: `fn main() {
+    println!("{}", number_name(5));
+    println!("{}", number_name(1));
+    println!("{}", number_name(2));
+}
+
+fn number_name(n: i32) -> &'static str {
+    match n {
+        1 => "One",
+        2 => "Two",
+        _ => "Other",
+    }
+}`,
+    expectedOutput: "Other\nOne\nTwo\n",
+    hintsJson: [
+      "Match on `n` with arms `1 => \"One\"`, `2 => \"Two\"`, and `_ => \"Other\"`.",
+      "Add `println!` calls for 1 and 2 after the existing call for 5.",
+    ],
+    estimatedMinutes: 5,
+  },
+  {
+    slug: "rust-practice-message-enum-91",
+    title: "Enum Variants with Data",
+    promptMarkdown: `[Exercise 91] Enum Variants with Data
+
+Task: Define an enum with a no-data \`Quit\` variant and a \`Text(String)\` variant. Use an exhaustive \`match\` to process both variants, and demonstrate them with \`"Hello Rust"\` as the text.
+
+Hint: The \`Text(text)\` arm binds the inner string, which the function can return directly.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    // TODO: print the processed result for both message variants
+    println!("{}", process_message(Message::Text(String::from("Hello Rust"))));
+}
+
+enum Message {
+    Quit,
+    Text(String),
+}
+
+fn process_message(message: Message) -> String {
+    // TODO: for the Text variant, return the inner text instead of the placeholder
+    match message {
+        Message::Quit => String::from("Quitting"),
+        Message::Text(_) => String::from("placeholder"),
+    }
+}
+\`\`\``,
+    starterCode: `fn main() {
+    // TODO: print the processed result for both message variants
+    println!("{}", process_message(Message::Text(String::from("Hello Rust"))));
+}
+
+enum Message {
+    Quit,
+    Text(String),
+}
+
+fn process_message(message: Message) -> String {
+    // TODO: for the Text variant, return the inner text instead of the placeholder
+    match message {
+        Message::Quit => String::from("Quitting"),
+        Message::Text(_) => String::from("placeholder"),
+    }
+}`,
+    solutionCode: `fn main() {
+    println!("{}", process_message(Message::Quit));
+    println!("{}", process_message(Message::Text(String::from("Hello Rust"))));
+}
+
+enum Message {
+    Quit,
+    Text(String),
+}
+
+fn process_message(message: Message) -> String {
+    match message {
+        Message::Quit => String::from("Quitting"),
+        Message::Text(text) => text,
+    }
+}`,
+    expectedOutput: "Quitting\nHello Rust\n",
+    hintsJson: [
+      "Bind the inner value in the arm: `Message::Text(text) => text`.",
+      "Add a second `println!` call in `main` for `Message::Quit`.",
+    ],
+    estimatedMinutes: 6,
+  },
+  {
+    slug: "rust-practice-if-let-92",
+    title: "Concise Matching with if let",
+    promptMarkdown: `[Exercise 92] Concise Matching with if let
+
+Task: Use \`if let\` to extract the value inside \`Some(value)\`, or use \`0\` for \`None\`. Demonstrate it with \`Some(99)\` and \`None\`, and print both results.
+
+Hint: \`if let Some(number) = value { ... }\` only runs when the option holds a value.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    // TODO: use if let to return the number inside Some, or 0 for None
+    println!("{}", or_zero(Some(99)));
+    println!("{}", or_zero(None));
+}
+
+fn or_zero(value: Option<i32>) -> i32 {
+    // TODO: use if let Some(number) to extract the value, and return 0 for None
+    0
+}
+\`\`\``,
+    starterCode: `fn main() {
+    // TODO: use if let to return the number inside Some, or 0 for None
+    println!("{}", or_zero(Some(99)));
+    println!("{}", or_zero(None));
+}
+
+fn or_zero(value: Option<i32>) -> i32 {
+    // TODO: use if let Some(number) to extract the value, and return 0 for None
+    0
+}`,
+    solutionCode: `fn main() {
+    println!("{}", or_zero(Some(99)));
+    println!("{}", or_zero(None));
+}
+
+fn or_zero(value: Option<i32>) -> i32 {
+    if let Some(number) = value {
+        return number;
+    }
+    0
+}`,
+    expectedOutput: "99\n0\n",
+    hintsJson: [
+      "Write `if let Some(number) = value { return number; }` at the top of the function.",
+      "Keep `0` as the final expression for the `None` case.",
+    ],
+    estimatedMinutes: 5,
+  },
+  {
+    slug: "rust-practice-unwrap-or-93",
+    title: "Default Values with unwrap_or",
+    promptMarkdown: `[Exercise 93] Default Values with unwrap_or
+
+Task: Use \`.unwrap_or(0)\` on two \`Option<i32>\` values: \`None\` and \`Some(85)\`. Print both results.
+
+Hint: \`unwrap_or\` returns the inner value when present, and the default when the option is \`None\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let score: Option<i32> = None;
+    let best: Option<i32> = Some(85);
+    // TODO: use .unwrap_or(0) on both values, then print the results
+    println!("{:?} {:?}", score, best);
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let score: Option<i32> = None;
+    let best: Option<i32> = Some(85);
+    // TODO: use .unwrap_or(0) on both values, then print the results
+    println!("{:?} {:?}", score, best);
+}`,
+    solutionCode: `fn main() {
+    let score: Option<i32> = None;
+    let best: Option<i32> = Some(85);
+    println!("{}", score.unwrap_or(0));
+    println!("{}", best.unwrap_or(0));
+}`,
+    expectedOutput: "0\n85\n",
+    hintsJson: [
+      "Write `score.unwrap_or(0)` to replace `None` with the default.",
+      "Print each unwrapped value on its own line with `println!`.",
+    ],
+    estimatedMinutes: 4,
+  },
+  {
+    slug: "rust-practice-first-option-94",
+    title: "Returning an Option",
+    promptMarkdown: `[Exercise 94] Returning an Option
+
+Task: Define a function that returns the first item of a slice as \`Option<i32>\`: \`Some(value)\` when the slice has items, and \`None\` when it is empty. Demonstrate it with \`[10, 20]\` and with an empty slice.
+
+Hint: Check \`items.is_empty()\` first and return \`None\` early.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    // TODO: call first_item with [10, 20] and with an empty slice, then print both results
+    println!("{:?}", first_item(&[10, 20]));
+}
+
+fn first_item(items: &[i32]) -> Option<i32> {
+    // TODO: return Some(first item) when the slice is not empty, otherwise None
+    None
+}
+\`\`\``,
+    starterCode: `fn main() {
+    // TODO: call first_item with [10, 20] and with an empty slice, then print both results
+    println!("{:?}", first_item(&[10, 20]));
+}
+
+fn first_item(items: &[i32]) -> Option<i32> {
+    // TODO: return Some(first item) when the slice is not empty, otherwise None
+    None
+}`,
+    solutionCode: `fn main() {
+    println!("{:?}", first_item(&[10, 20]));
+    println!("{:?}", first_item(&[]));
+}
+
+fn first_item(items: &[i32]) -> Option<i32> {
+    if items.is_empty() {
+        return None;
+    }
+    Some(items[0])
+}`,
+    expectedOutput: "Some(10)\nNone\n",
+    hintsJson: [
+      "Return early with `None` when `items.is_empty()`.",
+      "Otherwise return `Some(items[0])`, and print the empty-slice case in `main` with `first_item(&[])`.",
+    ],
+    estimatedMinutes: 5,
+  },
+  {
+    slug: "rust-practice-result-age-95",
+    title: "Handling a Result",
+    promptMarkdown: `[Exercise 95] Handling a Result
+
+Task: Define a function that returns \`Ok("You can get a driver's license")\` when the age is \`17\` or more, and an \`Err\` with an English message otherwise. Use \`match\` to demonstrate ages \`15\` and \`20\`, printing the message in each case.
+
+Hint: \`match\` on a \`Result\` needs arms for both \`Ok\` and \`Err\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    // TODO: print the message from check_age for ages 15 and 20 using match
+    println!("{:?}", check_age(15));
+}
+
+fn check_age(age: u32) -> Result<&'static str, &'static str> {
+    // TODO: return Ok("You can get a driver's license") when age is 17 or more,
+    // otherwise return Err("You are not eligible to get a driver's license yet")
+    Err("You are not eligible to get a driver's license yet")
+}
+\`\`\``,
+    starterCode: `fn main() {
+    // TODO: print the message from check_age for ages 15 and 20 using match
+    println!("{:?}", check_age(15));
+}
+
+fn check_age(age: u32) -> Result<&'static str, &'static str> {
+    // TODO: return Ok("You can get a driver's license") when age is 17 or more,
+    // otherwise return Err("You are not eligible to get a driver's license yet")
+    Err("You are not eligible to get a driver's license yet")
+}`,
+    solutionCode: `fn main() {
+    for age in [15, 20] {
+        match check_age(age) {
+            Ok(message) => println!("{}", message),
+            Err(message) => println!("{}", message),
+        }
+    }
+}
+
+fn check_age(age: u32) -> Result<&'static str, &'static str> {
+    if age >= 17 {
+        Ok("You can get a driver's license")
+    } else {
+        Err("You are not eligible to get a driver's license yet")
+    }
+}`,
+    expectedOutput: "You are not eligible to get a driver's license yet\nYou can get a driver's license\n",
+    hintsJson: [
+      "In `check_age`, compare with `age >= 17` and return the matching `Ok` or `Err`.",
+      "In `main`, match the result and print the message from either arm for both ages.",
+    ],
+    estimatedMinutes: 6,
+  },
+  {
+    slug: "rust-practice-parse-result-96",
+    title: "Parsing with Result",
+    promptMarkdown: `[Exercise 96] Parsing with Result
+
+Task: Parse a string as \`i32\` and map a parse failure to \`Err("Conversion failed")\`. Demonstrate it with \`"123"\` and \`"abc"\`, and print both results.
+
+Hint: \`text.parse::<i32>()\` returns a \`Result\`, which you can match on directly.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    // TODO: print the parse result for "123" and for "abc"
+    println!("{:?}", parse_number("123"));
+}
+
+fn parse_number(text: &str) -> Result<i32, &'static str> {
+    // TODO: return Ok(number) when the string parses as i32,
+    // otherwise return Err("Conversion failed")
+    Err("Conversion failed")
+}
+\`\`\``,
+    starterCode: `fn main() {
+    // TODO: print the parse result for "123" and for "abc"
+    println!("{:?}", parse_number("123"));
+}
+
+fn parse_number(text: &str) -> Result<i32, &'static str> {
+    // TODO: return Ok(number) when the string parses as i32,
+    // otherwise return Err("Conversion failed")
+    Err("Conversion failed")
+}`,
+    solutionCode: `fn main() {
+    println!("{:?}", parse_number("123"));
+    println!("{:?}", parse_number("abc"));
+}
+
+fn parse_number(text: &str) -> Result<i32, &'static str> {
+    match text.parse::<i32>() {
+        Ok(number) => Ok(number),
+        Err(_) => Err("Conversion failed"),
+    }
+}`,
+    expectedOutput: "Ok(123)\nErr(\"Conversion failed\")\n",
+    hintsJson: [
+      "Match on `text.parse::<i32>()` with arms `Ok(number) => Ok(number)` and `Err(_) => Err(\"Conversion failed\")`.",
+      "Add a second `println!` call in `main` for `parse_number(\"abc\")`.",
+    ],
+    estimatedMinutes: 6,
+  },
+  {
+    slug: "rust-practice-error-propagation-97",
+    title: "Error Propagation with ?",
+    promptMarkdown: `[Exercise 97] Error Propagation with ?
+
+Task: Use the \`?\` operator to parse a string into an integer and return \`Ok(number + 10)\`. Demonstrate it with \`"25"\` by printing the successful result, and with \`"abc"\` by printing whether the result is an error.
+
+Hint: The \`?\` operator returns early from the function when parsing fails, so only the boolean check needs the failed case.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    // TODO: print the successful result for "25",
+    // then print whether "abc" produces an error
+    println!("{:?}", add_ten("25"));
+}
+
+fn add_ten(text: &str) -> Result<i32, std::num::ParseIntError> {
+    // TODO: parse the string with the ? operator, then return number + 10
+    Ok(0)
+}
+\`\`\``,
+    starterCode: `fn main() {
+    // TODO: print the successful result for "25",
+    // then print whether "abc" produces an error
+    println!("{:?}", add_ten("25"));
+}
+
+fn add_ten(text: &str) -> Result<i32, std::num::ParseIntError> {
+    // TODO: parse the string with the ? operator, then return number + 10
+    Ok(0)
+}`,
+    solutionCode: `fn main() {
+    println!("{}", add_ten("25").unwrap());
+    println!("{}", add_ten("abc").is_err());
+}
+
+fn add_ten(text: &str) -> Result<i32, std::num::ParseIntError> {
+    let number: i32 = text.parse::<i32>()?;
+    Ok(number + 10)
+}`,
+    expectedOutput: "35\ntrue\n",
+    hintsJson: [
+      "Write `let number: i32 = text.parse::<i32>()?;` and finish with `Ok(number + 10)`.",
+      "Print the successful value with `add_ten(\"25\").unwrap()` and the failure check with `add_ten(\"abc\").is_err()`.",
+    ],
+    estimatedMinutes: 7,
+  },
+  {
+    slug: "rust-practice-hashmap-capital-98",
+    title: "HashMap Insert and Lookup",
+    promptMarkdown: `[Exercise 98] HashMap Insert and Lookup
+
+Task: Insert the pair \`("Indonesia", "Jakarta")\` into a \`HashMap\` and safely look up the capital of \`"Indonesia"\`. Print the lookup result.
+
+Hint: \`.get()\` returns an \`Option\`, so the lookup is safe even when the key is missing.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let mut capitals: std::collections::HashMap<&str, &str> = std::collections::HashMap::new();
+    // TODO: insert ("Indonesia", "Jakarta") into the map, then print the capital
+    println!("{:?}", capitals.get("Indonesia"));
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let mut capitals: std::collections::HashMap<&str, &str> = std::collections::HashMap::new();
+    // TODO: insert ("Indonesia", "Jakarta") into the map, then print the capital
+    println!("{:?}", capitals.get("Indonesia"));
+}`,
+    solutionCode: `fn main() {
+    let mut capitals: std::collections::HashMap<&str, &str> = std::collections::HashMap::new();
+    capitals.insert("Indonesia", "Jakarta");
+    println!("{:?}", capitals.get("Indonesia"));
+}`,
+    expectedOutput: "Some(\"Jakarta\")\n",
+    hintsJson: [
+      "Write `capitals.insert(\"Indonesia\", \"Jakarta\");` before the lookup.",
+      "Keep the lookup with `capitals.get(\"Indonesia\")`; printing it shows `Some(\"Jakarta\")`.",
+    ],
+    estimatedMinutes: 5,
+  },
+  {
+    slug: "rust-practice-multiply-closure-99",
+    title: "Typed Closures",
+    promptMarkdown: `[Exercise 99] Typed Closures
+
+Task: Define a closure named \`multiply\` that takes two \`i32\` values and returns their product, with explicit types on both parameters and the return value. Call it with \`4\` and \`5\`, and print the result.
+
+Hint: The full syntax is \`|a: i32, b: i32| -> i32 { a * b }\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    // TODO: define a closure named multiply that takes two i32 values and
+    // returns their product, then call it with 4 and 5 and print the result
+    println!("{}", 0);
+}
+\`\`\``,
+    starterCode: `fn main() {
+    // TODO: define a closure named multiply that takes two i32 values and
+    // returns their product, then call it with 4 and 5 and print the result
+    println!("{}", 0);
+}`,
+    solutionCode: `fn main() {
+    let multiply = |a: i32, b: i32| -> i32 { a * b };
+    println!("{}", multiply(4, 5));
+}`,
+    expectedOutput: "20\n",
+    hintsJson: [
+      "Store the closure with `let multiply = |a: i32, b: i32| -> i32 { a * b };`.",
+      "Call it like a function with `multiply(4, 5)` inside `println!`.",
+    ],
+    estimatedMinutes: 4,
+  },
+  {
+    slug: "rust-practice-discount-capstone-100",
+    title: "Discount Calculator Capstone",
+    promptMarkdown: `[Exercise 100] Discount Calculator Capstone
+
+Task: Define a \`Product\` struct with a \`name: String\` and a \`price: f64\`, and implement a method that applies a \`10%\` discount (multiply by \`0.9\`) only when the price is strictly greater than \`100000.0\`. Demonstrate it with a running shoe priced \`250000.0\`, a shirt priced \`50000.0\`, and a product priced exactly \`100000.0\`, printing each final price.
+
+Hint: The exact-price product must not be discounted; the condition is \`>\`, not \`>=\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    // TODO: create the three products and print each final price
+    println!("{:.1}", Product { name: String::from("Running Shoes"), price: 250000.0 }.final_price());
+}
+
+struct Product {
+    name: String,
+    price: f64,
+}
+
+impl Product {
+    fn final_price(&self) -> f64 {
+        // TODO: apply a 10% discount only when the price is strictly greater than 100000.0
+        self.price
+    }
+}
+\`\`\``,
+    starterCode: `fn main() {
+    // TODO: create the three products and print each final price
+    println!("{:.1}", Product { name: String::from("Running Shoes"), price: 250000.0 }.final_price());
+}
+
+struct Product {
+    name: String,
+    price: f64,
+}
+
+impl Product {
+    fn final_price(&self) -> f64 {
+        // TODO: apply a 10% discount only when the price is strictly greater than 100000.0
+        self.price
+    }
+}`,
+    solutionCode: `fn main() {
+    let shoes = Product { name: String::from("Running Shoes"), price: 250000.0 };
+    let shirt = Product { name: String::from("Shirt"), price: 50000.0 };
+    let exact = Product { name: String::from("No Discount Product"), price: 100000.0 };
+    println!("{}: {:.1}", shoes.name, shoes.final_price());
+    println!("{}: {:.1}", shirt.name, shirt.final_price());
+    println!("{}: {:.1}", exact.name, exact.final_price());
+}
+
+struct Product {
+    name: String,
+    price: f64,
+}
+
+impl Product {
+    fn final_price(&self) -> f64 {
+        if self.price > 100000.0 {
+            self.price * 0.9
+        } else {
+            self.price
+        }
+    }
+}`,
+    expectedOutput: "Running Shoes: 225000.0\nShirt: 50000.0\nNo Discount Product: 100000.0\n",
+    hintsJson: [
+      "In `final_price`, return `self.price * 0.9` only inside `if self.price > 100000.0`, otherwise return `self.price`.",
+      "Create all three products in `main` and print each name with its final price using `{:.1}`.",
+    ],
+    estimatedMinutes: 10,
   },];
 
 export type { PracticeExerciseSpec } from "./types";
