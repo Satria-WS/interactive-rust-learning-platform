@@ -5,16 +5,22 @@ import Link from "next/link";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import MarkdownContent from "@/components/markdown-content";
 import HintDrawer from "@/features/workspace/components/hint-drawer";
+import LessonGuideSteps from "@/features/workspace/components/lesson-guide-steps";
+import { parseLessonGuide } from "@/features/workspace/lib/parse-lesson-guide";
 
 export default function InstructionPane({
   contentMarkdown,
   hints,
   lessonSlug,
+  hasRunResult,
 }: {
   contentMarkdown: string;
   hints: string[];
   lessonSlug: string;
+  hasRunResult?: boolean;
 }) {
+  const guide = parseLessonGuide(contentMarkdown);
+
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 p-3">
       <div className="flex items-center justify-between gap-3">
@@ -23,15 +29,48 @@ export default function InstructionPane({
           <HintDrawer hints={hints} lessonSlug={lessonSlug} />
         ) : null}
       </div>
+      <LessonGuideSteps checkCompleted={hasRunResult === true} />
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-surface">
         <div className="border-b border-border px-4 py-3">
           <h3 className="text-sm font-semibold text-foreground">
-            Read and complete
+            {guide.recognized ? guide.title : "Read and complete"}
           </h3>
         </div>
         <ScrollArea className="min-h-0 flex-1">
           <div className="p-4">
-            <MarkdownContent content={contentMarkdown} />
+            {guide.recognized ? (
+              <div className="flex flex-col gap-4">
+                <section
+                  aria-label="Your task"
+                  className="rounded-lg border border-brand/30 bg-brand-soft px-3 py-3"
+                >
+                  <h4 className="text-xs font-bold uppercase tracking-wide text-brand">
+                    Your task
+                  </h4>
+                  <MarkdownContent
+                    content={guide.task}
+                    className="mt-2 [&>p]:font-medium [&>p]:text-foreground"
+                  />
+                </section>
+                <section
+                  aria-label="Starter code"
+                  className="rounded-lg border border-border bg-surface-muted px-3 py-3"
+                >
+                  <h4 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                    Starter code
+                  </h4>
+                  <MarkdownContent
+                    content={`\`\`\`rust\n${guide.starterCode}\n\`\`\``}
+                    className="mt-2"
+                  />
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Write or edit your solution in the workspace editor.
+                  </p>
+                </section>
+              </div>
+            ) : (
+              <MarkdownContent content={guide.contentMarkdown} />
+            )}
           </div>
         </ScrollArea>
       </div>

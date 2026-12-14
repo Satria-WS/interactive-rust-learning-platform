@@ -421,6 +421,7 @@ export default function WorkspaceShell({
               contentMarkdown={lesson.contentMarkdown}
               hints={lesson.hints}
               lessonSlug={lesson.slug}
+              hasRunResult={output !== null}
             />
           </Panel>
           <PanelResizeHandle
@@ -475,6 +476,7 @@ export default function WorkspaceShell({
               contentMarkdown={lesson.contentMarkdown}
               hints={lesson.hints}
               lessonSlug={lesson.slug}
+              hasRunResult={output !== null}
             />
           </TabsContent>
           <TabsContent value="code" className="mt-0 min-h-0 flex-1 overflow-hidden">
