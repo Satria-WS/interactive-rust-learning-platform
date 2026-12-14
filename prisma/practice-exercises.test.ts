@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PRACTICE_EXERCISES } from "./practice-exercises";
 
 describe("Rust practice exercises", () => {
-  it("contains the first thirty exercises in order with unique slugs", () => {
+  it("contains the first seventy exercises in order with unique slugs", () => {
     expect(PRACTICE_EXERCISES.map((exercise) => exercise.title)).toEqual([
       "Hello Rust",
       "Print Two Lines",
@@ -34,8 +34,48 @@ describe("Rust practice exercises", () => {
       "Logical OR",
       "Logical NOT",
       "Parse a String to a Number",
+      "Basic if Statement",
+      "Even or Odd with if/else",
+      "Chained else if Grading",
+      "if as an Expression",
+      "loop with break",
+      "Returning a Value from loop",
+      "while Countdown",
+      "Exclusive Range 0..5",
+      "Inclusive Range 1..=5",
+      "Reversed Inclusive Range",
+      "continue Skips an Item",
+      "Accumulate a Loop Sum",
+      "Collect Only Even Numbers",
+      "Nested Loops Build Pairs",
+      "Labeled Outer Loop Break",
+      "A Function with No Parameters",
+      "A Square Function",
+      "A Function with Two Parameters",
+      "Implicit Return Value",
+      "Early Return",
+      "Triangle Area Function",
+      "Composing Functions",
+      "Returning a Swapped Tuple",
+      "Even-Number Predicate",
+      "Block Expression",
+      "Reading a Tuple Index",
+      "Destructuring a Tuple",
+      "Reading an Array Index",
+      "Initializing an Array with Zeros",
+      "Array Length with len()",
+      "Mutating an Array Item",
+      "Taking a Slice",
+      "Creating a Vector",
+      "Pushing Items onto a Vector",
+      "Removing the Last Item with pop",
+      "Safe Lookup with get",
+      "Mutable Iteration",
+      "Checking if a Vector is Empty",
+      "Checking Vector Contents",
+      "Extending a Vector",
     ]);
-    expect(new Set(PRACTICE_EXERCISES.map((exercise) => exercise.slug)).size).toBe(30);
+    expect(new Set(PRACTICE_EXERCISES.map((exercise) => exercise.slug)).size).toBe(70);
   });
 
   it("has main-based starter programs and expected stdout for all exercises", () => {
