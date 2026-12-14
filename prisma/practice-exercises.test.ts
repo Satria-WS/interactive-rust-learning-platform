@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PRACTICE_EXERCISES } from "./practice-exercises";
 
 describe("Rust practice exercises", () => {
-  it("contains the first seventy exercises in order with unique slugs", () => {
+  it("contains the first one hundred exercises in order with unique slugs", () => {
     expect(PRACTICE_EXERCISES.map((exercise) => exercise.title)).toEqual([
       "Hello Rust",
       "Print Two Lines",
@@ -74,8 +74,38 @@ describe("Rust practice exercises", () => {
       "Checking if a Vector is Empty",
       "Checking Vector Contents",
       "Extending a Vector",
+      "Owned String Allocation",
+      "Appending to a String",
+      "Combining Strings with format!",
+      "Cloning a String",
+      "Copy Semantics of i32",
+      "Immutable Borrowing",
+      "Multiple Immutable Borrows",
+      "Mutable Borrowing",
+      "Non-Lexical Lifetimes",
+      "String Slices",
+      "Working with &str Parameters",
+      "Case Conversion",
+      "Defining a Struct",
+      "Mutating Struct Fields",
+      "Tuple Structs",
+      "Struct Methods",
+      "Associated Constructors",
+      "Defining an Enum",
+      "Exhaustive Enum Match",
+      "Matching Integers",
+      "Enum Variants with Data",
+      "Concise Matching with if let",
+      "Default Values with unwrap_or",
+      "Returning an Option",
+      "Handling a Result",
+      "Parsing with Result",
+      "Error Propagation with ?",
+      "HashMap Insert and Lookup",
+      "Typed Closures",
+      "Discount Calculator Capstone",
     ]);
-    expect(new Set(PRACTICE_EXERCISES.map((exercise) => exercise.slug)).size).toBe(70);
+    expect(new Set(PRACTICE_EXERCISES.map((exercise) => exercise.slug)).size).toBe(100);
   });
 
   it("has main-based starter programs and expected stdout for all exercises", () => {
