@@ -31,7 +31,6 @@ import {
 } from "@/components/ui/dialog";
 import { Kbd } from "@/components/ui/kbd";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { runRustCode } from "@/features/workspace/actions/run-rust-code";
 import { submitLessonSolution } from "@/features/workspace/actions/submit-lesson-solution";
 import { useAutoSaveCode } from "@/features/workspace/hooks/use-auto-save-code";
@@ -40,6 +39,7 @@ import {
   useViewportMatch,
 } from "@/features/workspace/hooks/use-viewport";
 import InstructionPane from "@/features/workspace/components/instruction-pane";
+import MobileWorkspaceTabs from "@/features/workspace/components/mobile-workspace-tabs";
 import WorkspaceHeader from "@/features/workspace/components/workspace-header";
 import RustMonacoEditor from "@/features/workspace/components/rust-monaco-editor";
 import RunnerSettings, {
@@ -54,7 +54,6 @@ import type { RustExecutionResult } from "@/types/rust-execution";
 import { didAllTestsPass } from "@/lib/cargo-test";
 
 type PendingAction = "run" | "submit" | "reset" | null;
-type MobileTab = "instructions" | "code" | "output";
 
 export default function WorkspaceShell({
   lesson,
@@ -97,7 +96,9 @@ export default function WorkspaceShell({
   const [awardedBadges, setAwardedBadges] = useState<AchievementAward[]>([]);
   const [completionOpen, setCompletionOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<MobileTab>("instructions");
+  // Bumped when a run/submit starts so the mobile tabs switch to Output
+  // without WorkspaceShell owning the selected-tab state.
+  const [outputRequestCount, setOutputRequestCount] = useState(0);
   const autosave = useAutoSaveCode(code, lesson.slug, {
     enabled: !previewMode,
   });
@@ -141,7 +142,7 @@ export default function WorkspaceShell({
     setOutput(null);
     setOutcome("idle");
     setMessage("");
-    setActiveTab("output");
+    setOutputRequestCount((count) => count + 1);
     try {
       const response = await runRustCode(null, getFormData());
       setMessage(response.message);
@@ -182,7 +183,7 @@ export default function WorkspaceShell({
     setOutput(null);
     setOutcome("idle");
     setMessage("");
-    setActiveTab("output");
+    setOutputRequestCount((count) => count + 1);
     try {
       const response = await submitLessonSolution(null, getFormData());
       setMessage(response.message);
@@ -459,54 +460,25 @@ export default function WorkspaceShell({
   function renderMobile() {
     return (
       <div className="flex min-h-0 flex-1 flex-col">
-        <Tabs
-          value={activeTab}
-          onValueChange={(value) => setActiveTab(value as MobileTab)}
-          className="flex min-h-0 flex-1 flex-col"
-        >
-          <div className="border-b border-border bg-surface px-2 py-2">
-            <TabsList className="w-full">
-              <TabsTrigger value="instructions" className="flex-1">
-                Instructions
-              </TabsTrigger>
-              <TabsTrigger value="code" className="flex-1">
-                Code
-              </TabsTrigger>
-              <TabsTrigger value="output" className="flex-1">
-                Output
-              </TabsTrigger>
-            </TabsList>
-          </div>
-          <TabsContent value="instructions" className="mt-0 min-h-0 flex-1 overflow-hidden">
-            <InstructionPane
-              contentMarkdown={lesson.contentMarkdown}
-              hints={lesson.hints}
-              lessonSlug={lesson.slug}
-              hasRunResult={output !== null}
-            />
-          </TabsContent>
-          <TabsContent value="code" className="mt-0 min-h-0 flex-1 overflow-hidden">
-            <div className="flex h-full min-h-0 flex-col bg-surface">
-              <div className="border-b border-border px-3 py-2">{renderSaveStatus()}</div>
-              <div className="min-h-0 flex-1 bg-zinc-950">
-                <RustMonacoEditor
-                  code={code}
-                  onChange={setCode}
-                  path={`karatrust/workspace/${lesson.slug}.rs`}
-                  readOnly={previewMode}
-                />
-              </div>
-            </div>
-          </TabsContent>
-          <TabsContent value="output" className="mt-0 min-h-0 flex-1 overflow-hidden">
-            <TerminalOutputPane
-              result={output}
-              mode={outputMode}
-              status={pendingAction === "run" || pendingAction === "submit" ? pendingAction : "idle"}
-              outcome={outcome}
-            />
-          </TabsContent>
-        </Tabs>
+        <MobileWorkspaceTabs
+          contentMarkdown={lesson.contentMarkdown}
+          hints={lesson.hints}
+          lessonSlug={lesson.slug}
+          hasRunResult={output !== null}
+          code={code}
+          onCodeChange={setCode}
+          editorPath={`karatrust/workspace/${lesson.slug}.rs`}
+          editorReadOnly={previewMode}
+          previewMode={previewMode}
+          saveStatus={autosave.status}
+          attemptsCount={lesson.attemptsCount}
+          runner={runner}
+          output={output}
+          outputMode={outputMode}
+          outputStatus={pendingAction === "run" || pendingAction === "submit" ? pendingAction : "idle"}
+          outcome={outcome}
+          outputRequestCount={outputRequestCount}
+        />
 
         <div className="shrink-0 border-t border-border bg-surface p-3">
           <div className="mb-2 flex items-center justify-between gap-3">

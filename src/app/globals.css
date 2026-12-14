@@ -152,6 +152,12 @@
   animation: test-bar-fill 750ms ease-out both;
 }
 
+html {
+  /* Reserve the scrollbar gutter so page content does not shift
+     horizontally when vertical overflow appears or disappears. */
+  scrollbar-gutter: stable;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

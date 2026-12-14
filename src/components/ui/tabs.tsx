@@ -29,7 +29,9 @@ const TabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-semibold ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-surface data-[state=active]:text-foreground data-[state=active]:shadow-sm",
+      // Reserved border geometry keeps trigger dimensions identical between
+      // active and inactive states; only colors/shadow/transform animate.
+      "relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-3 py-1.5 text-sm font-semibold ring-offset-background transition-[color,background-color,border-color,box-shadow] duration-200 before:absolute before:inset-x-3 before:bottom-0.5 before:h-0.5 before:origin-left before:scale-x-0 before:rounded-full before:bg-brand before:content-[''] before:pointer-events-none before:transition-transform before:duration-200 data-[state=active]:before:scale-x-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-surface data-[state=active]:text-foreground data-[state=active]:shadow-sm",
       className,
     )}
     {...props}
