@@ -9,11 +9,11 @@ describe("Rust practice exercises", () => {
       "Formatting with a Single Placeholder",
       "Formatting with Multiple Placeholders",
       "Commenting Out a Line",
-      "Declaring a Variable with let",
-      "Updating a Mutable Variable",
-      "Multiplying Numbers",
-      "Using an if/else Condition",
-      "Counting with a for Loop",
+      "Immutable Variable Binding",
+      "Integer Variable Binding",
+      "Fixing a Mutability Error",
+      "Mutating a Variable's Value",
+      "Basic Variable Shadowing",
       "Changing a Variable's Type with Shadowing",
       "Declaring a Constant",
       "Numeric Literals with Underscores",
@@ -138,6 +138,75 @@ describe("Rust practice exercises", () => {
     expect(commentsExercise.promptMarkdown).toContain("Prevent the second line from running");
     expect(commentsExercise.solutionCode).toContain('// println!("This line should be hidden");');
     expect(commentsExercise.expectedOutput).toBe("This line will appear\n");
+  });
+
+  it("preserves the reference concepts for Exercises 6–10", () => {
+    const [binding, integer, mutability, mutation, shadowing] = PRACTICE_EXERCISES.slice(5, 10);
+
+    expect(binding.promptMarkdown).toContain('variable named `language`');
+    expect(binding.solutionCode).toContain('let language = "Rust";');
+    expect(binding.expectedOutput).toBe("I am learning Rust\n");
+
+    expect(integer.promptMarkdown).toContain("variable named `year`");
+    expect(integer.solutionCode).toContain("let year: i32 = 2026;");
+    expect(integer.expectedOutput).toBe("2026\n");
+
+    expect(mutability.promptMarkdown).toContain("Fix the mutability error");
+    expect(mutability.starterCode).toContain("let score: i32 = 50;");
+    expect(mutability.starterCode).toContain("score = 100;");
+    expect(mutability.solutionCode).toContain("let mut score: i32 = 50;");
+    expect(mutability.expectedOutput).toBe("100\n");
+
+    expect(mutation.promptMarkdown).toContain("Subtract `15000`");
+    expect(mutation.solutionCode).toContain("balance -= 15000;");
+    expect(mutation.expectedOutput).toBe("50000\n");
+
+    expect(shadowing.promptMarkdown).toContain("shadow it");
+    expect(shadowing.solutionCode).toContain("let x = x + 10;");
+    expect(shadowing.expectedOutput).toBe("15\n");
+  });
+
+  it("keeps loop exercise starters typed and terminating", () => {
+    const returningLoop = PRACTICE_EXERCISES[35].starterCode;
+    expect(returningLoop).toContain("if count == 5");
+    expect(returningLoop).toContain("break 0;");
+
+    for (const number of [37, 38, 39, 40, 41, 43]) {
+      expect(PRACTICE_EXERCISES[number - 1].starterCode).toContain(
+        "let mut numbers: Vec<i32> = Vec::new();",
+      );
+    }
+
+    for (const number of [44, 45]) {
+      expect(PRACTICE_EXERCISES[number - 1].starterCode).toContain(
+        "let mut pairs: Vec<(i32, i32)> = Vec::new();",
+      );
+    }
+  });
+
+  it("keeps task-specific starters aligned with their expected output", () => {
+    expect(PRACTICE_EXERCISES[66].promptMarkdown).toContain("vector");
+    expect(PRACTICE_EXERCISES[66].starterCode).toContain("vec![1, 2, 3, 4]");
+
+    expect(PRACTICE_EXERCISES[83].starterCode).toContain('println!("{}", user.age);');
+    expect(PRACTICE_EXERCISES[92].starterCode).not.toContain('println!("{:?} {:?}", score, best);');
+    expect(PRACTICE_EXERCISES[94].starterCode).not.toContain('println!("{:?}", check_age(15));');
+    expect(PRACTICE_EXERCISES[96].starterCode).not.toContain('println!("{:?}", add_ten("25"));');
+  });
+
+  it("uses English identifiers in learner-facing early exercises", () => {
+    const content = PRACTICE_EXERCISES.slice(5, 13)
+      .map((exercise) =>
+        [
+          exercise.promptMarkdown,
+          exercise.starterCode,
+          exercise.solutionCode,
+          exercise.hintsJson.join("\n"),
+        ].join("\n"),
+      )
+      .join("\n");
+
+    expect(content).not.toMatch(/\b(nilai|poin|teks|populasi|MAX_POIN)\b/i);
   });
 
   it("uses English for every learner-facing exercise prompt and hint", () => {
