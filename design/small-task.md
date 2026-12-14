@@ -18,6 +18,10 @@ Before editing:
 2. Inspect the files listed in the selected task.
 3. Check real examples of coding lesson content. Do not assume every lesson uses the same Markdown format.
 
+## Implementation Plan Detail Rule
+
+Every implementation plan used by a local AI must include technical coding guidance, not only a UI/UX goal. Name the likely files and components, explain the existing data flow and relevant props/types/state, list concrete ordered code steps, describe edge cases and fallback behavior, and specify focused tests and commands. Mark uncertain details as items to inspect rather than inventing APIs or behavior.
+
 ## Task 1 — Safely Read Lesson Instruction Content
 
 **Goal:** Prepare task and starter-code content for the new guide without breaking lessons that use other formats.

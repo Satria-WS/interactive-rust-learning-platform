@@ -32,7 +32,7 @@ export async function getLessonNavigation(
 
   const index = lessons.findIndex((lesson) => lesson.slug === slug);
   if (index === -1) {
-    return { previous: null, next: null, position: 0, total: 0 };
+    return { previous: null, next: null, position: 0, total: 0, lessons };
   }
 
   return {
@@ -40,5 +40,6 @@ export async function getLessonNavigation(
     next: index < lessons.length - 1 ? lessons[index + 1] : null,
     position: index + 1,
     total: lessons.length,
+    lessons,
   };
 }

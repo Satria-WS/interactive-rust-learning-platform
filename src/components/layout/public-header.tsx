@@ -7,13 +7,8 @@ import { LogIn, Menu } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
+import { PRIMARY_NAV_ITEMS } from "@/components/layout/primary-nav-items";
 import { cn } from "@/lib/utils";
-
-const NAV_ITEMS = [
-  { href: "/syllabus", label: "Syllabus" },
-  { href: "/cheatsheet", label: "Cheatsheet" },
-  { href: "/glossary", label: "Glossary" },
-];
 
 export function PublicHeader({
   isAuthed,
@@ -38,8 +33,8 @@ export function PublicHeader({
           KaratRust
         </Link>
 
-        <nav aria-label="Public navigation" className="hidden items-center gap-1 md:flex">
-          {NAV_ITEMS.map((item) => (
+        <nav aria-label="Public navigation" className="hidden items-center gap-1 lg:flex">
+          {PRIMARY_NAV_ITEMS.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -83,7 +78,7 @@ export function PublicHeader({
             type="button"
             variant="ghost"
             size="icon"
-            className="md:hidden"
+            className="lg:hidden"
             aria-label="Open menu"
             aria-expanded={open}
             onClick={() => setOpen(true)}
@@ -101,7 +96,7 @@ export function PublicHeader({
         description="KaratRust navigation"
       >
         <nav aria-label="Mobile public navigation" className="flex flex-col gap-1">
-          {NAV_ITEMS.map((item) => (
+          {PRIMARY_NAV_ITEMS.map((item) => (
             <Link
               key={item.href}
               href={item.href}

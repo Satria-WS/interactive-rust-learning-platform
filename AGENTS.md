@@ -81,6 +81,12 @@ Main parts:
 - `e2e/smoke.spec.ts` + `playwright.config.ts`: Playwright smoke coverage (landing page, `/api/health`). `.github/workflows/ci.yml`: CI for typecheck/lint/unit/build/e2e.
 - `project_implementation_plan_karatrust.md` and `add_feature.md` are planning/roadmap docs; update their checkboxes as work is completed. `GAMIFICATION_SUMMARY.md` documents the gamification design. `design/plan.md` is the workspace lesson-guide redesign plan, and `100_rust_practice_exercises_english_pseudocode_format.txt` is the raw exercise source doc.
 
+## Implementation Plan Requirements
+
+- Every new or updated implementation plan must include a technical implementation section that a local coding AI can follow: likely files/components, existing data flow and relevant props/types/state, concrete changes per step, edge cases, focused tests and validation commands, and explicit out-of-scope boundaries.
+- Break implementation into ordered, bounded steps. Identify assumptions and direct the coding AI to inspect current code and follow repository patterns instead of guessing when a symbol or behavior is uncertain.
+- Keep design goals and code instructions distinct: do not claim a code change is implemented merely because it appears in the plan.
+
 ## Conventions
 
 - Import boundaries: `src/app/` may import `features/`, `components/`, `lib/`, `types/`; features may import `components/`, `lib/`, `types/` but never `src/app/` or sibling features. `src/app/` never imports `@prisma/client` or `@/lib/db` (pages go through feature queries). Use the `@/*` alias for `src/`. These boundaries are enforced by `src/lib/architecture.test.ts`.

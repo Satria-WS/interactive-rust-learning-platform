@@ -16,16 +16,9 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
+import { PRIMARY_NAV_ITEMS } from "@/components/layout/primary-nav-items";
 import { logout } from "@/features/auth/actions/logout";
 import { cn } from "@/lib/utils";
-
-const NAV_ITEMS = [
-  { href: "/learn", label: "Learn" },
-  { href: "/courses", label: "Courses" },
-  { href: "/paths", label: "Paths" },
-  { href: "/cheatsheet", label: "Cheatsheet" },
-  { href: "/glossary", label: "Glossary" },
-];
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -57,7 +50,7 @@ export function AppHeader({
           </Link>
 
           <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
-            {NAV_ITEMS.map((item) => (
+            {PRIMARY_NAV_ITEMS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -135,7 +128,7 @@ export function AppHeader({
         description="Navigate KaratRust"
       >
         <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
-          {NAV_ITEMS.map((item) => (
+          {PRIMARY_NAV_ITEMS.map((item) => (
             <Link
               key={item.href}
               href={item.href}

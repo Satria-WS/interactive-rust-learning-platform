@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { getLessonBySlug } from "@/features/curriculum/queries/get-lesson-by-slug";
 import { getLessonNavigation } from "@/features/curriculum/queries/get-lesson-navigation";
 import { getQuizByLessonSlug } from "@/features/curriculum/queries/get-quiz-by-lesson-slug";
+import { getUserHeaderStats } from "@/features/progress/queries/get-user-header-stats";
 import ArticleLesson from "@/features/workspace/components/article-lesson";
 import QuizLesson from "@/features/workspace/components/quiz-lesson";
 import WorkspaceShell from "@/features/workspace/components/workspace-shell";
@@ -105,6 +106,8 @@ export default async function WorkspacePage({
     );
   }
 
+  const headerStats = await getUserHeaderStats(session.user.id);
+
   return (
     <div className="flex h-full min-h-0 flex-col">
       {previewBanner}
@@ -115,8 +118,11 @@ export default async function WorkspacePage({
             ...lessonView,
             starterCode: lesson.starterCode,
             initialCode: progress?.savedCode ?? lesson.starterCode,
+            courseSlug: lesson.module.course.slug,
           }}
           navigation={navigation}
+          learner={{ name: session.user.name ?? session.user.email, role: session.user.role ?? "STUDENT" }}
+          stats={headerStats}
           previewMode={previewMode}
         />
       </div>

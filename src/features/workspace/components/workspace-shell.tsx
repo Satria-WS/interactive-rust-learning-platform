@@ -40,13 +40,14 @@ import {
   useViewportMatch,
 } from "@/features/workspace/hooks/use-viewport";
 import InstructionPane from "@/features/workspace/components/instruction-pane";
-import LessonPageHeader from "@/features/workspace/components/lesson-page-header";
+import WorkspaceHeader from "@/features/workspace/components/workspace-header";
 import RustMonacoEditor from "@/features/workspace/components/rust-monaco-editor";
 import RunnerSettings, {
   defaultRunnerForm,
   type RunnerFormState,
 } from "@/features/workspace/components/runner-settings";
 import TerminalOutputPane from "@/features/workspace/components/terminal-output-pane";
+import { getCodingBackHref } from "@/features/workspace/lib/workspace-navigation";
 import type { AchievementAward } from "@/lib/gamification";
 import type { LessonNavigation as LessonNavigationData } from "@/types/lesson-navigation";
 import type { RustExecutionResult } from "@/types/rust-execution";
@@ -58,6 +59,8 @@ type MobileTab = "instructions" | "code" | "output";
 export default function WorkspaceShell({
   lesson,
   navigation,
+  learner,
+  stats,
   previewMode = false,
 }: {
   lesson: {
@@ -72,8 +75,11 @@ export default function WorkspaceShell({
     xpReward: number;
     status: string | null;
     attemptsCount: number;
+    courseSlug?: string;
   };
   navigation: LessonNavigationData;
+  learner: { name: string; role: string };
+  stats: { totalXp: number; currentStreak: number };
   previewMode?: boolean;
 }) {
   const router = useRouter();
@@ -524,11 +530,16 @@ export default function WorkspaceShell({
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
-      <LessonPageHeader
+      <WorkspaceHeader
+        learner={learner}
+        stats={stats}
         courseTitle={lesson.courseTitle}
         moduleTitle={lesson.moduleTitle}
-        title={lesson.title}
-        navigation={navigation}
+        lessonSlug={lesson.slug}
+        lessonTitle={lesson.title}
+        courseHref={getCodingBackHref(lesson.courseSlug, previewMode)}
+        lessons={navigation.lessons}
+        onLessonSelect={(slug) => router.push(`/workspace/${slug}`)}
       />
 
       {!mounted ? (
