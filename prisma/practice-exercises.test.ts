@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PRACTICE_EXERCISES } from "./practice-exercises";
 
 describe("Rust practice exercises", () => {
-  it("contains the first fifteen exercises with unique slugs", () => {
+  it("contains the first thirty exercises in order with unique slugs", () => {
     expect(PRACTICE_EXERCISES.map((exercise) => exercise.title)).toEqual([
       "Hello Rust",
       "Print Two Lines",
@@ -19,8 +19,23 @@ describe("Rust practice exercises", () => {
       "Numeric Literals with Underscores",
       "Appending to a String with push_str",
       "Debug-Formatting a Tuple",
+      "Signed Integer (i32)",
+      "Unsigned Integer (u32)",
+      "Floating Point Number (f64)",
+      "Boolean Values (bool)",
+      "Character Values (char)",
+      "Addition and Subtraction",
+      "Multiplication and Integer Division",
+      "Remainder (Modulo)",
+      "Type Casting",
+      "Greater-Than Comparison",
+      "Not-Equal Comparison",
+      "Logical AND",
+      "Logical OR",
+      "Logical NOT",
+      "Parse a String to a Number",
     ]);
-    expect(new Set(PRACTICE_EXERCISES.map((exercise) => exercise.slug)).size).toBe(15);
+    expect(new Set(PRACTICE_EXERCISES.map((exercise) => exercise.slug)).size).toBe(30);
   });
 
   it("has main-based starter programs and expected stdout for all exercises", () => {
