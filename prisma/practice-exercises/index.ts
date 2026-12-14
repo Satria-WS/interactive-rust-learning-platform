@@ -916,6 +916,1561 @@ fn main() {
     ],
     estimatedMinutes: 5,
   },
-];
+  {
+    slug: "rust-practice-basic-if-31",
+    title: "Basic if Statement",
+    promptMarkdown: `[Exercise 31] Basic if Statement
+
+Task: For each number below, print \`Positive number\` when it is greater than zero, and \`Not positive\` otherwise. Check \`12\` and \`-3\`.
+
+Hint: Use \`if n > 0 { ... } else { ... }\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let first = 12;
+    let second = -3;
+    // Write your code here
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let first = 12;
+    let second = -3;
+    // Write your code here
+}`,
+    solutionCode: `fn main() {
+    let first = 12;
+    let second = -3;
+    if first > 0 {
+        println!("Positive number");
+    } else {
+        println!("Not positive");
+    }
+    if second > 0 {
+        println!("Positive number");
+    } else {
+        println!("Not positive");
+    }
+}`,
+    expectedOutput: "Positive number\nNot positive\n",
+    hintsJson: [
+      "Write \`if first > 0 { ... } else { ... }\` and repeat the same check for \`second\`.",
+      'Put \`println!("Positive number");\` in the if block and \`println!("Not positive");\` in the else block.',
+    ],
+    estimatedMinutes: 4,
+  },
+  {
+    slug: "rust-practice-even-or-odd-32",
+    title: "Even or Odd with if/else",
+    promptMarkdown: `[Exercise 32] Even or Odd with if/else
+
+Task: Print \`Even\` when a number is divisible by \`2\`, and \`Odd\` otherwise. Check \`9\` and \`4\`.
+
+Hint: The remainder operator is \`%\`, so \`n % 2 == 0\` means the number is even.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let first = 9;
+    let second = 4;
+    // Write your code here
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let first = 9;
+    let second = 4;
+    // Write your code here
+}`,
+    solutionCode: `fn main() {
+    let first = 9;
+    let second = 4;
+    if first % 2 == 0 {
+        println!("Even");
+    } else {
+        println!("Odd");
+    }
+    if second % 2 == 0 {
+        println!("Even");
+    } else {
+        println!("Odd");
+    }
+}`,
+    expectedOutput: "Odd\nEven\n",
+    hintsJson: [
+      "Check \`n % 2 == 0\` inside the \`if\` condition.",
+      'Print \`"Even"\` when the condition is true and \`"Odd"\` in the else block.',
+    ],
+    estimatedMinutes: 4,
+  },
+  {
+    slug: "rust-practice-chained-else-if-33",
+    title: "Chained else if Grading",
+    promptMarkdown: `[Exercise 33] Chained else if Grading
+
+Task: Grade each score: print \`A\` for \`85\` or more, \`B\` for \`70\` or more, and \`C\` otherwise. Check the scores \`90\`, \`78\`, and \`55\`.
+
+Hint: Chain the checks with \`else if\`: \`if score >= 85 { ... } else if score >= 70 { ... } else { ... }\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let a = 90;
+    let b = 78;
+    let c = 55;
+    // Write your grading logic here
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let a = 90;
+    let b = 78;
+    let c = 55;
+    // Write your grading logic here
+}`,
+    solutionCode: `fn main() {
+    let a = 90;
+    let b = 78;
+    let c = 55;
+    if a >= 85 {
+        println!("A");
+    } else if a >= 70 {
+        println!("B");
+    } else {
+        println!("C");
+    }
+    if b >= 85 {
+        println!("A");
+    } else if b >= 70 {
+        println!("B");
+    } else {
+        println!("C");
+    }
+    if c >= 85 {
+        println!("A");
+    } else if c >= 70 {
+        println!("B");
+    } else {
+        println!("C");
+    }
+}`,
+    expectedOutput: "A\nB\nC\n",
+    hintsJson: [
+      "Start the chain with \`if score >= 85\` and add \`else if score >= 70\` before the final \`else\`.",
+      "Repeat the same chain for each of the three scores.",
+    ],
+    estimatedMinutes: 5,
+  },
+  {
+    slug: "rust-practice-if-expression-34",
+    title: "if as an Expression",
+    promptMarkdown: `[Exercise 34] if as an Expression
+
+Task: Assign a status directly from an \`if\` expression: \`Adult\` when the age is \`17\` or more, otherwise \`Child\`. Check ages \`16\` and \`17\` and print each status.
+
+Hint: \`let status = if age >= 17 { "Adult" } else { "Child" };\` works because \`if\` returns a value.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let first_age = 16;
+    let second_age = 17;
+    // Write your code here
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let first_age = 16;
+    let second_age = 17;
+    // Write your code here
+}`,
+    solutionCode: `fn main() {
+    let first_age = 16;
+    let second_age = 17;
+    let first_status = if first_age >= 17 { "Adult" } else { "Child" };
+    println!("{}", first_status);
+    let second_status = if second_age >= 17 { "Adult" } else { "Child" };
+    println!("{}", second_status);
+}`,
+    expectedOutput: "Child\nAdult\n",
+    hintsJson: [
+      "Write the \`if\` expression without a trailing semicolon inside each branch's braces.",
+      "Assign the whole expression to a variable, then print it with \`{}\`.",
+    ],
+    estimatedMinutes: 4,
+  },
+  {
+    slug: "rust-practice-loop-break-35",
+    title: "loop with break",
+    promptMarkdown: `[Exercise 35] loop with break
+
+Task: Start a counter at \`0\`, increase it inside a \`loop\`, and stop the loop with \`break\` when the counter reaches \`3\`. Print the counter after the loop.
+
+Hint: Inside the loop, check \`if i == 3 { break; }\` before increasing the counter.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let mut i = 0;
+    // Write your loop here
+    println!("{}", i);
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let mut i = 0;
+    // Write your loop here
+    println!("{}", i);
+}`,
+    solutionCode: `fn main() {
+    let mut i = 0;
+    loop {
+        if i == 3 {
+            break;
+        }
+        i += 1;
+    }
+    println!("{}", i);
+}`,
+    expectedOutput: "3\n",
+    hintsJson: [
+      "Declare the counter with \`let mut i = 0;\` so it can be increased.",
+      "Inside the loop, use \`if i == 3 { break; }\` and then write \`i += 1;\`.",
+    ],
+    estimatedMinutes: 5,
+  },
+  {
+    slug: "rust-practice-loop-return-value-36",
+    title: "Returning a Value from loop",
+    promptMarkdown: `[Exercise 36] Returning a Value from loop
+
+Task: Count up from \`0\`, and when the counter reaches \`5\`, break out of the loop with the value \`count * 2\`. Print the returned value.
+
+Hint: A loop can return a value: \`break count * 2;\` becomes the value of the whole \`loop\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let mut count = 0;
+    let result = loop {
+        count += 1;
+        // Break with count * 2 when count reaches 5
+    };
+    println!("{}", result);
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let mut count = 0;
+    let result = loop {
+        count += 1;
+        // Break with count * 2 when count reaches 5
+    };
+    println!("{}", result);
+}`,
+    solutionCode: `fn main() {
+    let mut count = 0;
+    let result = loop {
+        count += 1;
+        if count == 5 {
+            break count * 2;
+        }
+    };
+    println!("{}", result);
+}`,
+    expectedOutput: "10\n",
+    hintsJson: [
+      "Inside the loop, add \`if count == 5 { break count * 2; }\`.",
+      "The \`break\` value becomes the value of \`result\`, which is printed after the loop.",
+    ],
+    estimatedMinutes: 5,
+  },
+  {
+    slug: "rust-practice-while-countdown-37",
+    title: "while Countdown",
+    promptMarkdown: `[Exercise 37] while Countdown
+
+Task: Use a \`while\` loop to collect the numbers from \`5\` down to \`1\` into a vector, then print the vector.
+
+Hint: Start with \`let mut n = 5;\` and keep looping while \`n > 0\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let mut n = 5;
+    let mut numbers = Vec::new();
+    // Write your while loop here
+    println!("{:?}", numbers);
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let mut n = 5;
+    let mut numbers = Vec::new();
+    // Write your while loop here
+    println!("{:?}", numbers);
+}`,
+    solutionCode: `fn main() {
+    let mut n = 5;
+    let mut numbers = Vec::new();
+    while n > 0 {
+        numbers.push(n);
+        n -= 1;
+    }
+    println!("{:?}", numbers);
+}`,
+    expectedOutput: "[5, 4, 3, 2, 1]\n",
+    hintsJson: [
+      "Write \`while n > 0 { ... }\` and inside the loop push \`n\` into the vector.",
+      "Decrease the counter with \`n -= 1;\` so the loop eventually stops.",
+    ],
+    estimatedMinutes: 4,
+  },
+  {
+    slug: "rust-practice-exclusive-range-38",
+    title: "Exclusive Range 0..5",
+    promptMarkdown: `[Exercise 38] Exclusive Range 0..5
+
+Task: Collect the numbers from the exclusive range \`0..5\` into a vector and print it.
+
+Hint: The range \`0..5\` stops before \`5\`, so it produces \`0\` through \`4\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let mut numbers = Vec::new();
+    // Write your for loop here
+    println!("{:?}", numbers);
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let mut numbers = Vec::new();
+    // Write your for loop here
+    println!("{:?}", numbers);
+}`,
+    solutionCode: `fn main() {
+    let mut numbers = Vec::new();
+    for i in 0..5 {
+        numbers.push(i);
+    }
+    println!("{:?}", numbers);
+}`,
+    expectedOutput: "[0, 1, 2, 3, 4]\n",
+    hintsJson: [
+      "Write \`for i in 0..5 { numbers.push(i); }\`.",
+      "The exclusive range stops at \`4\`; the value \`5\` is never included.",
+    ],
+    estimatedMinutes: 3,
+  },
+  {
+    slug: "rust-practice-inclusive-range-39",
+    title: "Inclusive Range 1..=5",
+    promptMarkdown: `[Exercise 39] Inclusive Range 1..=5
+
+Task: Collect the numbers from the inclusive range \`1..=5\` into a vector and print it.
+
+Hint: The range \`1..=5\` includes both endpoints, \`1\` and \`5\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let mut numbers = Vec::new();
+    // Write your for loop here
+    println!("{:?}", numbers);
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let mut numbers = Vec::new();
+    // Write your for loop here
+    println!("{:?}", numbers);
+}`,
+    solutionCode: `fn main() {
+    let mut numbers = Vec::new();
+    for i in 1..=5 {
+        numbers.push(i);
+    }
+    println!("{:?}", numbers);
+}`,
+    expectedOutput: "[1, 2, 3, 4, 5]\n",
+    hintsJson: [
+      "Write \`for i in 1..=5 { numbers.push(i); }\`.",
+      "The \`..\` operator with \`=\` includes the last number, unlike a plain \`..\`.",
+    ],
+    estimatedMinutes: 3,
+  },
+  {
+    slug: "rust-practice-reversed-range-40",
+    title: "Reversed Inclusive Range",
+    promptMarkdown: `[Exercise 40] Reversed Inclusive Range
+
+Task: Collect the numbers from \`(1..=5).rev()\` into a vector and print it.
+
+Hint: Call \`rev()\` on the range to walk it backwards.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let mut numbers = Vec::new();
+    // Write your for loop here
+    println!("{:?}", numbers);
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let mut numbers = Vec::new();
+    // Write your for loop here
+    println!("{:?}", numbers);
+}`,
+    solutionCode: `fn main() {
+    let mut numbers = Vec::new();
+    for i in (1..=5).rev() {
+        numbers.push(i);
+    }
+    println!("{:?}", numbers);
+}`,
+    expectedOutput: "[5, 4, 3, 2, 1]\n",
+    hintsJson: [
+      "Write \`for i in (1..=5).rev() { numbers.push(i); }\`.",
+      "\`rev()\` flips the direction, so the loop starts at \`5\` and ends at \`1\`.",
+    ],
+    estimatedMinutes: 3,
+  },
+  {
+    slug: "rust-practice-continue-skip-41",
+    title: "continue Skips an Item",
+    promptMarkdown: `[Exercise 41] continue Skips an Item
+
+Task: Collect the numbers from \`1\` to \`5\` into a vector while skipping \`3\`, then print the vector.
+
+Hint: Use \`continue\` to jump to the next item when the number is \`3\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let mut numbers = Vec::new();
+    // Write your for loop here
+    println!("{:?}", numbers);
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let mut numbers = Vec::new();
+    // Write your for loop here
+    println!("{:?}", numbers);
+}`,
+    solutionCode: `fn main() {
+    let mut numbers = Vec::new();
+    for i in 1..=5 {
+        if i == 3 {
+            continue;
+        }
+        numbers.push(i);
+    }
+    println!("{:?}", numbers);
+}`,
+    expectedOutput: "[1, 2, 4, 5]\n",
+    hintsJson: [
+      "Loop with \`for i in 1..=5\` and check \`if i == 3\` inside the loop.",
+      "Use \`continue;\` to skip the push for the value \`3\`.",
+    ],
+    estimatedMinutes: 4,
+  },
+  {
+    slug: "rust-practice-loop-sum-42",
+    title: "Accumulate a Loop Sum",
+    promptMarkdown: `[Exercise 42] Accumulate a Loop Sum
+
+Task: Add up every number from \`1\` to \`10\` and print the total.
+
+Hint: Start with \`let mut sum = 0;\` and add each number with \`sum += i;\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let mut sum = 0;
+    // Write your for loop here
+    println!("{}", sum);
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let mut sum = 0;
+    // Write your for loop here
+    println!("{}", sum);
+}`,
+    solutionCode: `fn main() {
+    let mut sum = 0;
+    for i in 1..=10 {
+        sum += i;
+    }
+    println!("{}", sum);
+}`,
+    expectedOutput: "55\n",
+    hintsJson: [
+      "Write \`for i in 1..=10 { sum += i; }\`.",
+      "The inclusive range makes sure \`10\` itself is added too.",
+    ],
+    estimatedMinutes: 3,
+  },
+  {
+    slug: "rust-practice-collect-even-43",
+    title: "Collect Only Even Numbers",
+    promptMarkdown: `[Exercise 43] Collect Only Even Numbers
+
+Task: Collect only the even numbers from \`1\` to \`10\` into a vector and print it.
+
+Hint: A number is even when \`n % 2 == 0\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let mut numbers = Vec::new();
+    // Write your for loop here
+    println!("{:?}", numbers);
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let mut numbers = Vec::new();
+    // Write your for loop here
+    println!("{:?}", numbers);
+}`,
+    solutionCode: `fn main() {
+    let mut numbers = Vec::new();
+    for i in 1..=10 {
+        if i % 2 == 0 {
+            numbers.push(i);
+        }
+    }
+    println!("{:?}", numbers);
+}`,
+    expectedOutput: "[2, 4, 6, 8, 10]\n",
+    hintsJson: [
+      "Loop with \`for i in 1..=10\` and check \`if i % 2 == 0\` inside the loop.",
+      "Only push \`i\` into the vector when the check is true.",
+    ],
+    estimatedMinutes: 4,
+  },
+  {
+    slug: "rust-practice-nested-loops-44",
+    title: "Nested Loops Build Pairs",
+    promptMarkdown: `[Exercise 44] Nested Loops Build Pairs
+
+Task: Use two nested loops to create coordinate pairs for both values of \`i\` and \`j\` from \`1\` to \`2\`, and print the pairs in loop order.
+
+Hint: Push the tuple \`(i, j)\` inside the inner loop, and print the vector with \`{:?}\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let mut pairs = Vec::new();
+    // Write the nested loops here
+    println!("{:?}", pairs);
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let mut pairs = Vec::new();
+    // Write the nested loops here
+    println!("{:?}", pairs);
+}`,
+    solutionCode: `fn main() {
+    let mut pairs = Vec::new();
+    for i in 1..=2 {
+        for j in 1..=2 {
+            pairs.push((i, j));
+        }
+    }
+    println!("{:?}", pairs);
+}`,
+    expectedOutput: "[(1, 1), (1, 2), (2, 1), (2, 2)]\n",
+    hintsJson: [
+      "Write an outer \`for i in 1..=2\` and an inner \`for j in 1..=2\`.",
+      "Inside the inner loop, push the tuple \`(i, j)\` so the pairs follow loop order.",
+    ],
+    estimatedMinutes: 5,
+  },
+  {
+    slug: "rust-practice-labeled-loop-break-45",
+    title: "Labeled Outer Loop Break",
+    promptMarkdown: `[Exercise 45] Labeled Outer Loop Break
+
+Task: Label the outer loop, collect coordinate pairs while both \`i\` and \`j\` run from \`1\` to \`3\`, and stop everything when \`i == 2 && j == 2\`. Print the pairs collected before the break.
+
+Hint: Write the label as \`'outer: for ...\` and stop the outer loop with \`break 'outer;\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let mut pairs = Vec::new();
+    // Write the labeled loops here
+    println!("{:?}", pairs);
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let mut pairs = Vec::new();
+    // Write the labeled loops here
+    println!("{:?}", pairs);
+}`,
+    solutionCode: `fn main() {
+    let mut pairs = Vec::new();
+    'outer: for i in 1..=3 {
+        for j in 1..=3 {
+            if i == 2 && j == 2 {
+                break 'outer;
+            }
+            pairs.push((i, j));
+        }
+    }
+    println!("{:?}", pairs);
+}`,
+    expectedOutput: "[(1, 1), (1, 2), (1, 3), (2, 1)]\n",
+    hintsJson: [
+      "Put the label in front of the outer loop: \`'outer: for i in 1..=3\`.",
+      "Inside the inner loop, check \`if i == 2 && j == 2\` and run \`break 'outer;\` before pushing the pair.",
+    ],
+    estimatedMinutes: 6,
+  },
+  {
+    slug: "rust-practice-basic-function-46",
+    title: "A Function with No Parameters",
+    promptMarkdown: `[Exercise 46] A Function with No Parameters
+
+Task: Define a function that returns ten hyphens, call it from \`main\`, and print the result.
+
+Hint: Give the function a return type of \`&'static str\` and make its body a single string value.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    println!("{}", divider());
+}
+
+fn divider() -> &'static str {
+    // Return ten hyphens
+    ""
+}
+\`\`\``,
+    starterCode: `fn main() {
+    println!("{}", divider());
+}
+
+fn divider() -> &'static str {
+    // Return ten hyphens
+    ""
+}`,
+    solutionCode: `fn main() {
+    println!("{}", divider());
+}
+
+fn divider() -> &'static str {
+    "----------"
+}`,
+    expectedOutput: "----------\n",
+    hintsJson: [
+      "Replace the empty string in \`divider\` with a string containing exactly ten \`-\` characters.",
+      "A function body's last expression without a semicolon is its return value.",
+    ],
+    estimatedMinutes: 4,
+  },
+  {
+    slug: "rust-practice-square-function-47",
+    title: "A Square Function",
+    promptMarkdown: `[Exercise 47] A Square Function
+
+Task: Define a function that squares a number, then call it with \`6\` and print the result.
+
+Hint: The body can simply be \`n * n\` without a \`return\` keyword.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    println!("{}", square(6));
+}
+
+fn square(n: i32) -> i32 {
+    // Return n * n
+    0
+}
+\`\`\``,
+    starterCode: `fn main() {
+    println!("{}", square(6));
+}
+
+fn square(n: i32) -> i32 {
+    // Return n * n
+    0
+}`,
+    solutionCode: `fn main() {
+    println!("{}", square(6));
+}
+
+fn square(n: i32) -> i32 {
+    n * n
+}`,
+    expectedOutput: "36\n",
+    hintsJson: [
+      "Replace the placeholder \`0\` with the expression \`n * n\`.",
+      "The last expression of a function is returned automatically, so no \`return\` is needed.",
+    ],
+    estimatedMinutes: 4,
+  },
+  {
+    slug: "rust-practice-two-parameter-function-48",
+    title: "A Function with Two Parameters",
+    promptMarkdown: `[Exercise 48] A Function with Two Parameters
+
+Task: Define a function that adds two numbers, then call it with \`12\` and \`8\` and print the result.
+
+Hint: Declare both parameters with their types: \`fn add(a: i32, b: i32) -> i32\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    println!("{}", add(12, 8));
+}
+
+fn add(a: i32, b: i32) -> i32 {
+    // Return a + b
+    0
+}
+\`\`\``,
+    starterCode: `fn main() {
+    println!("{}", add(12, 8));
+}
+
+fn add(a: i32, b: i32) -> i32 {
+    // Return a + b
+    0
+}`,
+    solutionCode: `fn main() {
+    println!("{}", add(12, 8));
+}
+
+fn add(a: i32, b: i32) -> i32 {
+    a + b
+}`,
+    expectedOutput: "20\n",
+    hintsJson: [
+      "Replace the placeholder with the expression \`a + b\`.",
+      "Each parameter needs its own type annotation, like \`a: i32\`.",
+    ],
+    estimatedMinutes: 4,
+  },
+  {
+    slug: "rust-practice-implicit-return-49",
+    title: "Implicit Return Value",
+    promptMarkdown: `[Exercise 49] Implicit Return Value
+
+Task: Write a function that returns \`x * 2\` without using the \`return\` keyword or a trailing semicolon, then call it with \`7\` and print the result.
+
+Hint: The last line of the function body is the returned value, so write \`x * 2\` with no semicolon.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    println!("{}", double(7));
+}
+
+fn double(x: i32) -> i32 {
+    // Return x * 2 without return or a trailing semicolon
+    0
+}
+\`\`\``,
+    starterCode: `fn main() {
+    println!("{}", double(7));
+}
+
+fn double(x: i32) -> i32 {
+    // Return x * 2 without return or a trailing semicolon
+    0
+}`,
+    solutionCode: `fn main() {
+    println!("{}", double(7));
+}
+
+fn double(x: i32) -> i32 {
+    x * 2
+}`,
+    expectedOutput: "14\n",
+    hintsJson: [
+      "Replace the placeholder \`0\` with the expression \`x * 2\`.",
+      "Do not add a semicolon after \`x * 2\`; a semicolon turns it into a statement instead of the returned value.",
+    ],
+    estimatedMinutes: 4,
+  },
+  {
+    slug: "rust-practice-early-return-50",
+    title: "Early Return",
+    promptMarkdown: `[Exercise 50] Early Return
+
+Task: Write a function that returns \`true\` early when a number is negative and \`false\` otherwise, then print the results for \`-5\` and \`5\`.
+
+Hint: Use \`if n < 0 { return true; }\` and then return \`false\` for every other case.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    println!("{}", check_negative(-5));
+    println!("{}", check_negative(5));
+}
+
+fn check_negative(n: i32) -> bool {
+    // Return true early for negative numbers
+    false
+}
+\`\`\``,
+    starterCode: `fn main() {
+    println!("{}", check_negative(-5));
+    println!("{}", check_negative(5));
+}
+
+fn check_negative(n: i32) -> bool {
+    // Return true early for negative numbers
+    false
+}`,
+    solutionCode: `fn main() {
+    println!("{}", check_negative(-5));
+    println!("{}", check_negative(5));
+}
+
+fn check_negative(n: i32) -> bool {
+    if n < 0 {
+        return true;
+    }
+    false
+}`,
+    expectedOutput: "true\nfalse\n",
+    hintsJson: [
+      "Add \`if n < 0 { return true; }\` before the rest of the function body.",
+      "Leave \`false\` as the final expression so it is returned when the number is not negative.",
+    ],
+    estimatedMinutes: 5,
+  },  {
+    slug: "rust-practice-triangle-area-51",
+    title: "Triangle Area Function",
+    promptMarkdown: `[Exercise 51] Triangle Area Function
+
+Task: Define a function that returns the area of a triangle as \`0.5 * base * height\`, then call it with base \`10.0\` and height \`5.0\` and print the result.
+
+Hint: Use \`f64\` for both parameters and the return type so the math works with decimals.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    println!("{}", triangle_area(10.0, 5.0));
+}
+
+fn triangle_area(base: f64, height: f64) -> f64 {
+    // Return 0.5 * base * height
+    0.0
+}
+\`\`\``,
+    starterCode: `fn main() {
+    println!("{}", triangle_area(10.0, 5.0));
+}
+
+fn triangle_area(base: f64, height: f64) -> f64 {
+    // Return 0.5 * base * height
+    0.0
+}`,
+    solutionCode: `fn main() {
+    println!("{}", triangle_area(10.0, 5.0));
+}
+
+fn triangle_area(base: f64, height: f64) -> f64 {
+    0.5 * base * height
+}`,
+    expectedOutput: "25\n",
+    hintsJson: [
+      "Replace the placeholder with the expression \`0.5 * base * height\`.",
+      "Printing an \`f64\` value of \`25.0\` shows \`25\` because trailing zeros are dropped.",
+    ],
+    estimatedMinutes: 5,
+  },
+  {
+    slug: "rust-practice-compose-functions-52",
+    title: "Composing Functions",
+    promptMarkdown: `[Exercise 52] Composing Functions
+
+Task: Call the add-one function twice from inside \`add_two\`, then print the result of \`add_two(10)\`.
+
+Hint: The body of \`add_two\` can simply be \`add_one(add_one(x))\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    println!("{}", add_two(10));
+}
+
+fn add_one(x: i32) -> i32 {
+    x + 1
+}
+
+fn add_two(x: i32) -> i32 {
+    // Call add_one twice
+    x
+}
+\`\`\``,
+    starterCode: `fn main() {
+    println!("{}", add_two(10));
+}
+
+fn add_one(x: i32) -> i32 {
+    x + 1
+}
+
+fn add_two(x: i32) -> i32 {
+    // Call add_one twice
+    x
+}`,
+    solutionCode: `fn main() {
+    println!("{}", add_two(10));
+}
+
+fn add_one(x: i32) -> i32 {
+    x + 1
+}
+
+fn add_two(x: i32) -> i32 {
+    add_one(add_one(x))
+}`,
+    expectedOutput: "12\n",
+    hintsJson: [
+      "Replace the placeholder \`x\` with \`add_one(add_one(x))\`.",
+      "Functions can be called from inside other functions, so the results compose.",
+    ],
+    estimatedMinutes: 5,
+  },
+  {
+    slug: "rust-practice-swap-tuple-53",
+    title: "Returning a Swapped Tuple",
+    promptMarkdown: `[Exercise 53] Returning a Swapped Tuple
+
+Task: Define a function that takes two numbers and returns them as a tuple in reverse order, then print the result of swapping \`1\` and \`2\`.
+
+Hint: Return \`(b, a)\` instead of \`(a, b)\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let swapped = swap(1, 2);
+    println!("{:?}", swapped);
+}
+
+fn swap(a: i32, b: i32) -> (i32, i32) {
+    // Return the two values in reverse order
+    (a, b)
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let swapped = swap(1, 2);
+    println!("{:?}", swapped);
+}
+
+fn swap(a: i32, b: i32) -> (i32, i32) {
+    // Return the two values in reverse order
+    (a, b)
+}`,
+    solutionCode: `fn main() {
+    let swapped = swap(1, 2);
+    println!("{:?}", swapped);
+}
+
+fn swap(a: i32, b: i32) -> (i32, i32) {
+    (b, a)
+}`,
+    expectedOutput: "(2, 1)\n",
+    hintsJson: [
+      "Change the returned tuple from \`(a, b)\` to \`(b, a)\`.",
+      "Print the tuple with \`{:?}\` so it shows as \`(2, 1)\`.",
+    ],
+    estimatedMinutes: 4,
+  },
+  {
+    slug: "rust-practice-even-predicate-54",
+    title: "Even-Number Predicate",
+    promptMarkdown: `[Exercise 54] Even-Number Predicate
+
+Task: Define a function that returns \`true\` when a number is even and \`false\` otherwise, then print the results for \`4\` and \`3\`.
+
+Hint: A number is even when \`n % 2 == 0\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    println!("{}", is_even(4));
+    println!("{}", is_even(3));
+}
+
+fn is_even(n: i32) -> bool {
+    // Return true when n is even
+    false
+}
+\`\`\``,
+    starterCode: `fn main() {
+    println!("{}", is_even(4));
+    println!("{}", is_even(3));
+}
+
+fn is_even(n: i32) -> bool {
+    // Return true when n is even
+    false
+}`,
+    solutionCode: `fn main() {
+    println!("{}", is_even(4));
+    println!("{}", is_even(3));
+}
+
+fn is_even(n: i32) -> bool {
+    n % 2 == 0
+}`,
+    expectedOutput: "true\nfalse\n",
+    hintsJson: [
+      "Replace the placeholder with the expression \`n % 2 == 0\`.",
+      "A comparison already produces a \`bool\`, so no \`if\` is needed.",
+    ],
+    estimatedMinutes: 4,
+  },
+  {
+    slug: "rust-practice-block-expression-55",
+    title: "Block Expression",
+    promptMarkdown: `[Exercise 55] Block Expression
+
+Task: Inside a block, create a local \`x = 3\`, then make \`x + 4\` the value of the block and print the result.
+
+Hint: The last expression in a block is its value, so write \`x + 4\` with no semicolon.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let result = {
+        let x = 3;
+        // Use x as the value of this block by adding 4
+        0
+    };
+    println!("{}", result);
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let result = {
+        let x = 3;
+        // Use x as the value of this block by adding 4
+        0
+    };
+    println!("{}", result);
+}`,
+    solutionCode: `fn main() {
+    let result = {
+        let x = 3;
+        x + 4
+    };
+    println!("{}", result);
+}`,
+    expectedOutput: "7\n",
+    hintsJson: [
+      "Replace the placeholder \`0\` with the expression \`x + 4\`.",
+      "Do not add a semicolon after \`x + 4\`; the last expression becomes the block's value.",
+    ],
+    estimatedMinutes: 5,
+  },  {
+    slug: "rust-practice-tuple-index-56",
+    title: "Reading a Tuple Index",
+    promptMarkdown: `[Exercise 56] Reading a Tuple Index
+
+Task: Read the value stored at index \`.1\` of the tuple \`("Rust", 200, true)\` and print it.
+
+Hint: Tuple fields are accessed by number: \`item.0\`, \`item.1\`, and so on.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let item = ("Rust", 200, true);
+    // Print the value stored at index .1
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let item = ("Rust", 200, true);
+    // Print the value stored at index .1
+}`,
+    solutionCode: `fn main() {
+    let item = ("Rust", 200, true);
+    println!("{}", item.1);
+}`,
+    expectedOutput: "200\n",
+    hintsJson: [
+      "Use \`item.1\` to read the middle value of the tuple.",
+      'Print it with \`println!("{}", item.1);\`.',
+    ],
+    estimatedMinutes: 3,
+  },
+  {
+    slug: "rust-practice-destructure-tuple-57",
+    title: "Destructuring a Tuple",
+    promptMarkdown: `[Exercise 57] Destructuring a Tuple
+
+Task: Destructure the tuple \`(15, 30)\` into two variables and print their sum.
+
+Hint: Write \`let (a, b) = (15, 30);\` to pull the values apart.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let (a, b) = (15, 30);
+    // Print the sum of the two values
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let (a, b) = (15, 30);
+    // Print the sum of the two values
+}`,
+    solutionCode: `fn main() {
+    let (a, b) = (15, 30);
+    println!("{}", a + b);
+}`,
+    expectedOutput: "45\n",
+    hintsJson: [
+      "Keep the destructuring line \`let (a, b) = (15, 30);\`.",
+      'Print the total with \`println!("{}", a + b);\`.',
+    ],
+    estimatedMinutes: 3,
+  },
+  {
+    slug: "rust-practice-array-index-58",
+    title: "Reading an Array Index",
+    promptMarkdown: `[Exercise 58] Reading an Array Index
+
+Task: Read the item at index \`2\` of the array \`[10, 20, 30, 40]\` and print it.
+
+Hint: Arrays are indexed from zero, so index \`2\` holds the third item.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let values = [10, 20, 30, 40];
+    // Print the item at index 2
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let values = [10, 20, 30, 40];
+    // Print the item at index 2
+}`,
+    solutionCode: `fn main() {
+    let values = [10, 20, 30, 40];
+    println!("{}", values[2]);
+}`,
+    expectedOutput: "30\n",
+    hintsJson: [
+      "Access the item with \`values[2]\`.",
+      'Print it with \`println!("{}", values[2]);\`.',
+    ],
+    estimatedMinutes: 3,
+  },
+  {
+    slug: "rust-practice-array-init-59",
+    title: "Initializing an Array with Zeros",
+    promptMarkdown: `[Exercise 59] Initializing an Array with Zeros
+
+Task: Create an \`[i32; 5]\` filled with zeros and print it.
+
+Hint: The repeat syntax \`[0; 5]\` creates five copies of \`0\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    // Create an [i32; 5] filled with zeros, then print it
+}
+\`\`\``,
+    starterCode: `fn main() {
+    // Create an [i32; 5] filled with zeros, then print it
+}`,
+    solutionCode: `fn main() {
+    let numbers = [0; 5];
+    println!("{:?}", numbers);
+}`,
+    expectedOutput: "[0, 0, 0, 0, 0]\n",
+    hintsJson: [
+      "Write \`let numbers = [0; 5];` inside \`fn main`.",
+      'Print the array with \`println!("{:?}", numbers);`.',
+    ],
+    estimatedMinutes: 3,
+  },
+  {
+    slug: "rust-practice-array-len-60",
+    title: "Array Length with len()",
+    promptMarkdown: `[Exercise 60] Array Length with len()
+
+Task: Print how many items the array of five characters holds.
+
+Hint: Call \`.len()\` on the array to get its item count.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let letters = ['a', 'b', 'c', 'd', 'e'];
+    // Print how many items the array holds
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let letters = ['a', 'b', 'c', 'd', 'e'];
+    // Print how many items the array holds
+}`,
+    solutionCode: `fn main() {
+    let letters = ['a', 'b', 'c', 'd', 'e'];
+    println!("{}", letters.len());
+}`,
+    expectedOutput: "5\n",
+    hintsJson: [
+      "Use the method call \`letters.len()\`.",
+      'Print the result with \`println!("{}", letters.len());`.',
+    ],
+    estimatedMinutes: 3,
+  },  {
+    slug: "rust-practice-mutate-array-61",
+    title: "Mutating an Array Item",
+    promptMarkdown: `[Exercise 61] Mutating an Array Item
+
+Task: Change the first item of the array \`[50, 60, 70]\` to \`100\`, then print the array.
+
+Hint: Declare the array with \`let mut\` before changing an item.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let mut values = [50, 60, 70];
+    // Change the first item to 100, then print the array
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let mut values = [50, 60, 70];
+    // Change the first item to 100, then print the array
+}`,
+    solutionCode: `fn main() {
+    let mut values = [50, 60, 70];
+    values[0] = 100;
+    println!("{:?}", values);
+}`,
+    expectedOutput: "[100, 60, 70]\n",
+    hintsJson: [
+      "Write the assignment \`values[0] = 100;\` inside \`fn main`.",
+      'Print the array with \`println!("{:?}", values);`.',
+    ],
+    estimatedMinutes: 3,
+  },
+  {
+    slug: "rust-practice-slice-range-62",
+    title: "Taking a Slice",
+    promptMarkdown: `[Exercise 62] Taking a Slice
+
+Task: Take the slice \`&values[1..4]\` from the array \`[10, 20, 30, 40, 50]\` and print the slice.
+
+Hint: The range \`1..4\` covers indexes 1, 2, and 3, and stops before index 4.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let values = [10, 20, 30, 40, 50];
+    // Take the slice &values[1..4] and print it
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let values = [10, 20, 30, 40, 50];
+    // Take the slice &values[1..4] and print it
+}`,
+    solutionCode: `fn main() {
+    let values = [10, 20, 30, 40, 50];
+    let slice = &values[1..4];
+    println!("{:?}", slice);
+}`,
+    expectedOutput: "[20, 30, 40]\n",
+    hintsJson: [
+      "Bind the slice with \`let slice = &values[1..4];`.",
+      'Print the slice with \`println!("{:?}", slice);`.',
+    ],
+    estimatedMinutes: 4,
+  },
+  {
+    slug: "rust-practice-vec-macro-63",
+    title: "Creating a Vector",
+    promptMarkdown: `[Exercise 63] Creating a Vector
+
+Task: Create a vector containing the names \`"Mango"\`, \`"Banana"\`, and \`"Pineapple"\`, then print it.
+
+Hint: The \`vec!\` macro builds a vector from a list of values.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    // Create the vector, then print it
+}
+\`\`\``,
+    starterCode: `fn main() {
+    // Create the vector, then print it
+}`,
+    solutionCode: `fn main() {
+    let fruits = vec!["Mango", "Banana", "Pineapple"];
+    println!("{:?}", fruits);
+}`,
+    expectedOutput: "[\"Mango\", \"Banana\", \"Pineapple\"]\n",
+    hintsJson: [
+      "Write \`let fruits = vec![\"Mango\", \"Banana\", \"Pineapple\"];` inside \`fn main`.",
+      'Print the vector with \`println!("{:?}", fruits);`.',
+    ],
+    estimatedMinutes: 3,
+  },
+  {
+    slug: "rust-practice-vec-push-64",
+    title: "Pushing Items onto a Vector",
+    promptMarkdown: `[Exercise 64] Pushing Items onto a Vector
+
+Task: Push \`4\` and \`5\` onto the vector \`[1, 2, 3]\`, then print the resulting vector.
+
+Hint: Use \`numbers.push(value);\` once for each new item.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let mut numbers = vec![1, 2, 3];
+    // Push 4 and 5 onto the vector, then print it
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let mut numbers = vec![1, 2, 3];
+    // Push 4 and 5 onto the vector, then print it
+}`,
+    solutionCode: `fn main() {
+    let mut numbers = vec![1, 2, 3];
+    numbers.push(4);
+    numbers.push(5);
+    println!("{:?}", numbers);
+}`,
+    expectedOutput: "[1, 2, 3, 4, 5]\n",
+    hintsJson: [
+      "Call \`numbers.push(4);\` and then \`numbers.push(5);\`.",
+      'Print the result with \`println!("{:?}", numbers);`.',
+    ],
+    estimatedMinutes: 3,
+  },
+  {
+    slug: "rust-practice-vec-pop-65",
+    title: "Removing the Last Item with pop",
+    promptMarkdown: `[Exercise 65] Removing the Last Item with pop
+
+Task: Remove the last item from the vector \`["A", "B", "C"]\`, then print both the remaining vector and the removed value.
+
+Hint: \`pop()\` returns an \`Option\`, so print its result with \`{:?}\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let mut items = vec!["A", "B", "C"];
+    // Remove the last item, then print the remaining vector and the removed value
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let mut items = vec!["A", "B", "C"];
+    // Remove the last item, then print the remaining vector and the removed value
+}`,
+    solutionCode: `fn main() {
+    let mut items = vec!["A", "B", "C"];
+    let last = items.pop();
+    println!("{:?}", items);
+    println!("{:?}", last);
+}`,
+    expectedOutput: "[\"A\", \"B\"]\nSome(\"C\")\n",
+    hintsJson: [
+      "Save the result with \`let last = items.pop();`.",
+      'Print the vector first, then print \`last\`, which shows as \`Some("C")\`.',
+    ],
+    estimatedMinutes: 4,
+  },  {
+    slug: "rust-practice-safe-get-66",
+    title: "Safe Lookup with get",
+    promptMarkdown: `[Exercise 66] Safe Lookup with get
+
+Task: Read index \`10\` of the array \`[10, 20, 30]\` safely without panicking, then print the result.
+
+Hint: \`.get()\` returns an \`Option\`, and \`.copied()\` turns it into an \`Option<i32>\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let values = [10, 20, 30];
+    // Read index 10 safely without panicking, then print the result
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let values = [10, 20, 30];
+    // Read index 10 safely without panicking, then print the result
+}`,
+    solutionCode: `fn main() {
+    let values = [10, 20, 30];
+    let item = values.get(10).copied();
+    println!("{:?}", item);
+}`,
+    expectedOutput: "None\n",
+    hintsJson: [
+      "Write \`let item = values.get(10).copied();` inside \`fn main`.",
+      'Print the option with \`println!("{:?}", item);`, which shows \`None\` for an out-of-range index.',
+    ],
+    estimatedMinutes: 4,
+  },
+  {
+    slug: "rust-practice-mutable-iteration-67",
+    title: "Mutable Iteration",
+    promptMarkdown: `[Exercise 67] Mutable Iteration
+
+Task: Use a mutable loop over the array \`[1, 2, 3, 4]\` to double each item, then print the array.
+
+Hint: Iterate with \`for n in &mut numbers\` and change the item through the reference with \`*n *= 2;\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let mut numbers = [1, 2, 3, 4];
+    // Double every item using a mutable loop, then print the array
+    println!("{:?}", numbers);
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let mut numbers = [1, 2, 3, 4];
+    // Double every item using a mutable loop, then print the array
+    println!("{:?}", numbers);
+}`,
+    solutionCode: `fn main() {
+    let mut numbers = [1, 2, 3, 4];
+    for n in &mut numbers {
+        *n *= 2;
+    }
+    println!("{:?}", numbers);
+}`,
+    expectedOutput: "[2, 4, 6, 8]\n",
+    hintsJson: [
+      "Write \`for n in &mut numbers { *n *= 2; }\` before the print.",
+      "The \`&mut\` pattern lets each \`n\` be a mutable reference, and \`*\` reaches through it to change the item.",
+    ],
+    estimatedMinutes: 5,
+  },
+  {
+    slug: "rust-practice-empty-vector-68",
+    title: "Checking if a Vector is Empty",
+    promptMarkdown: `[Exercise 68] Checking if a Vector is Empty
+
+Task: Create an empty vector and print whether it is empty.
+
+Hint: Build the vector with \`Vec::new()\` and check it with \`.is_empty()\`.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    // Create an empty vector, then print whether it is empty
+}
+\`\`\``,
+    starterCode: `fn main() {
+    // Create an empty vector, then print whether it is empty
+}`,
+    solutionCode: `fn main() {
+    let numbers: Vec<i32> = Vec::new();
+    println!("{}", numbers.is_empty());
+}`,
+    expectedOutput: "true\n",
+    hintsJson: [
+      "Write \`let numbers: Vec<i32> = Vec::new();` inside \`fn main\`.",
+      'Print the check with \`println!("{}", numbers.is_empty());`.',
+    ],
+    estimatedMinutes: 3,
+  },
+  {
+    slug: "rust-practice-vec-contains-69",
+    title: "Checking Vector Contents",
+    promptMarkdown: `[Exercise 69] Checking Vector Contents
+
+Task: Check whether the vector containing \`"Python"\`, \`"Rust"\`, and \`"Go"\` contains \`"Rust"\`, then print the result.
+
+Hint: Call \`.contains(&"Rust")\` on the vector.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let languages = vec!["Python", "Rust", "Go"];
+    // Check whether the vector contains "Rust", then print the result
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let languages = vec!["Python", "Rust", "Go"];
+    // Check whether the vector contains "Rust", then print the result
+}`,
+    solutionCode: `fn main() {
+    let languages = vec!["Python", "Rust", "Go"];
+    println!("{}", languages.contains(&"Rust"));
+}`,
+    expectedOutput: "true\n",
+    hintsJson: [
+      "Use the method call \`languages.contains(&\"Rust\")\`.",
+      'Print the result with \`println!("{}", languages.contains(&"Rust"));`.',
+    ],
+    estimatedMinutes: 3,
+  },
+  {
+    slug: "rust-practice-vec-extend-70",
+    title: "Extending a Vector",
+    promptMarkdown: `[Exercise 70] Extending a Vector
+
+Task: Add the items \`3\` and \`4\` to the vector \`[1, 2]\`, then print the result.
+
+Hint: Call \`numbers.extend([3, 4]);\` to add every item of the second list.
+
+Starter Code:
+
+\`\`\`rust
+fn main() {
+    let mut numbers = vec![1, 2];
+    // Add the items 3 and 4 to the vector, then print it
+}
+\`\`\``,
+    starterCode: `fn main() {
+    let mut numbers = vec![1, 2];
+    // Add the items 3 and 4 to the vector, then print it
+}`,
+    solutionCode: `fn main() {
+    let mut numbers = vec![1, 2];
+    numbers.extend([3, 4]);
+    println!("{:?}", numbers);
+}`,
+    expectedOutput: "[1, 2, 3, 4]\n",
+    hintsJson: [
+      "Write \`numbers.extend([3, 4]);` inside \`fn main`.",
+      'Print the result with \`println!("{:?}", numbers);`.',
+    ],
+    estimatedMinutes: 3,
+  },];
 
 export type { PracticeExerciseSpec } from "./types";
