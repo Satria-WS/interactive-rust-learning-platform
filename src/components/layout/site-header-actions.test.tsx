@@ -9,7 +9,7 @@ vi.mock("next/navigation", () => ({
 import { SiteHeaderActions } from "./site-header-actions";
 
 describe("SiteHeaderActions", () => {
-  it("keeps the public CTA for a signed-in user on reference pages", () => {
+  it("keeps learner stats and profile actions on reference pages", () => {
     currentPath = "/cheatsheet";
     const html = renderToStaticMarkup(
       <SiteHeaderActions
@@ -19,8 +19,9 @@ describe("SiteHeaderActions", () => {
     );
 
     expect(html).toContain("Ferris");
-    expect(html).toContain("Continue learning");
-    expect(html).not.toContain("120 XP");
+    expect(html).toContain("120 XP");
+    expect(html).toContain("Sign out");
+    expect(html).not.toContain("Continue learning");
   });
 
   it("keeps learner stats and profile actions on learner pages", () => {

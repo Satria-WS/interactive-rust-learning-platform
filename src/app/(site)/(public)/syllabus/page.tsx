@@ -23,14 +23,6 @@ export const metadata = {
         eyebrow="Rust curriculum"
         title="Syllabus preview"
         description="Every published course, module, and lesson in KaratRust. Lessons are graded coding exercises, articles, or quizzes."
-        actions={
-          <Link
-            href="/register"
-            className="inline-flex h-10 items-center rounded-lg bg-brand px-4 text-sm font-semibold text-brand-foreground hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          >
-            Start learning
-          </Link>
-        }
       />
 
       <div className="mt-8 space-y-6">

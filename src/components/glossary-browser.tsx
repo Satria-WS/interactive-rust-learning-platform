@@ -110,12 +110,12 @@ export function GlossaryBrowser({ entries }: { entries: RustGlossaryEntry[] }) {
                 >
                   {letter}
                 </h2>
-                <dl className="mt-4 grid gap-4 sm:grid-cols-2">
+                <dl className="mt-4 grid min-w-0 gap-4 sm:grid-cols-2">
                   {groupEntries.map((entry) => (
                     <div
                       key={entry.slug}
                       id={entry.slug}
-                      className="scroll-mt-24 rounded-xl border border-border bg-surface p-4"
+                      className="scroll-mt-24 min-w-0 rounded-xl border border-border bg-surface p-4"
                     >
                       <dt className="font-semibold text-foreground">{entry.term}</dt>
                       <dd className="mt-1 text-sm text-muted-foreground">

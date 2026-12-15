@@ -95,6 +95,16 @@ let mut count = 0;   // mutable binding
 count += 1;`,
   },
   {
+    id: "shadowing",
+    categoryId: "basics",
+    title: "Shadowing",
+    description:
+      "Declare a new binding with the same name to replace the value or change its type.",
+    code: `let value = "42";
+let value: i32 = value.parse().unwrap();`,
+    relatedGlossarySlug: "shadowing",
+  },
+  {
     id: "constants",
     categoryId: "basics",
     title: "Constants",
@@ -142,6 +152,7 @@ let (x, y) = point;`,
     description:
       "A fixed-size sequence of one type, allocated on the stack.",
     code: `let board = [1, 2, 3, 4, 5];`,
+    relatedGlossarySlug: "stack",
   },
   {
     id: "printing",
@@ -254,6 +265,7 @@ while n > 0 {
     code: `fn greet(name: &str) -> String {
     format!("Hello, {name}!")
 }`,
+    relatedGlossarySlug: "string",
   },
   {
     id: "return-expression",
@@ -273,6 +285,7 @@ while n > 0 {
       "Anonymous functions that capture their environment; used with iterators.",
     code: `let square = |n: i32| n * n;
 let result = square(4);`,
+        relatedGlossarySlug: "closure",
   },
   {
     id: "method-call",
@@ -312,7 +325,7 @@ text.push('!');`,
       "`Vec<T>` is a resizable list on the heap; `vec!` builds one from a list.",
     code: `let mut scores = vec![5, 10];
 scores.push(15);`,
-    relatedGlossarySlug: "heap",
+        relatedGlossarySlug: "vec",
   },
   {
     id: "slice",
@@ -322,6 +335,7 @@ scores.push(15);`,
       "A borrowed view into a contiguous range of elements.",
     code: `let numbers = [1, 2, 3, 4];
 let middle = &numbers[1..3]; // &[2, 3]`,
+        relatedGlossarySlug: "slice",
   },
   {
     id: "array-iteration",
@@ -342,6 +356,7 @@ for value in board.iter() {
     code: `use std::collections::HashMap;
 let mut scores = HashMap::new();
 scores.insert("team", 10);`,
+    relatedGlossarySlug: "hashmap",
   },
   {
     id: "hashset",
@@ -519,6 +534,17 @@ let value = maybe.unwrap_or(0);`,
 let b = a; // a moved into b; a is no longer usable`,
     relatedGlossarySlug: "move",
   },
+      {
+        id: "copy",
+        categoryId: "ownership",
+        title: "Copy types",
+        description:
+          "Copy types are duplicated on assignment instead of moving, so the original binding remains usable.",
+        code: `let first = 5;
+    let second = first;
+    println!("{first}, {second}");`,
+        relatedGlossarySlug: "copy",
+      },
   {
     id: "clone",
     categoryId: "ownership",
@@ -527,6 +553,18 @@ let b = a; // a moved into b; a is no longer usable`,
     code: `let name = String::from("Ferris");
 let copy = name.clone();`,
     relatedGlossarySlug: "clone",
+  },
+  {
+    id: "unsafe-block",
+    categoryId: "ownership",
+    title: "Unsafe block",
+    description:
+      "Use an unsafe block for operations the compiler cannot verify, such as dereferencing a raw pointer.",
+    code: `let value = 5;
+let pointer = &value as *const i32;
+let copied = unsafe { *pointer };
+println!("{copied}");`,
+    relatedGlossarySlug: "unsafe",
   },
   {
     id: "shared-reference",
@@ -538,7 +576,20 @@ let copy = name.clone();`,
 }
 let name = String::from("Ferris");
 greet(&name);`,
-    relatedGlossarySlug: "borrowing",
+    relatedGlossarySlug: "reference",
+  },
+  {
+    id: "borrow-checker",
+    categoryId: "ownership",
+    title: "Borrow checker",
+    description:
+      "The compiler checks that references do not outlive their data or conflict with other borrows.",
+    code: `let mut value = 1;
+let reference = &value;
+println!("{reference}");
+let mutable = &mut value;
+*mutable += 1;`,
+    relatedGlossarySlug: "borrow-checker",
   },
   {
     id: "mutable-reference",
@@ -572,6 +623,7 @@ greet(&name);`,
     code: `fn largest<T: PartialOrd>(list: &[T]) -> &T {
     &list[0]
 }`,
+        relatedGlossarySlug: "generics",
   },
   {
     id: "generic-struct",
@@ -642,7 +694,7 @@ let owned: Vec<String> = words.into_iter().map(String::from).collect();`,
     title: "map",
     description: "Apply a closure to every element, producing a new lazy stream.",
     code: `let doubled: Vec<i32> = values.iter().map(|n| n * 2).collect();`,
-    relatedGlossarySlug: "iterator",
+    relatedGlossarySlug: "zero-cost-abstraction",
   },
   {
     id: "filter",

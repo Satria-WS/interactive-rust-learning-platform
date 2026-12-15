@@ -6,7 +6,6 @@ import { Flame, LogIn, LogOut, Shield, Sparkles, UserRound } from "lucide-react"
 
 import { SiteMobileNavigation } from "@/components/layout/site-mobile-navigation";
 import { Button } from "@/components/ui/button";
-import { isPublicSiteRoute } from "@/components/layout/primary-nav-items";
 import type { UserHeaderStats } from "@/features/progress/queries/get-user-header-stats";
 import { logout } from "@/features/auth/actions/logout";
 
@@ -22,12 +21,13 @@ export function SiteHeaderActions({
   user: SiteHeaderUser | null;
   stats: UserHeaderStats | null;
 }) {
-  const isPublicRoute = isPublicSiteRoute(usePathname());
+  const pathname = usePathname();
+  const isLandingRoute = pathname === "/";
   const isAdmin = user?.role === "ADMIN";
 
   return (
     <div className="flex items-center gap-1.5">
-      {user && stats && !isPublicRoute ? (
+      {user && stats && !isLandingRoute ? (
         <>
           <Link
             href="/profile"

@@ -13,6 +13,7 @@ import { SiteMobileNavigation } from "./site-mobile-navigation";
 
 describe("mobile navigation triggers", () => {
   it("starts closed with an accessible label for signed-in users", () => {
+    currentPath = "/cheatsheet";
     const html = renderToStaticMarkup(
       <SiteMobileNavigation user={{ name: "Ferris", role: "STUDENT" }} />,
     );

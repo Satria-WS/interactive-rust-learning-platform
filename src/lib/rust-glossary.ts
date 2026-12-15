@@ -33,6 +33,11 @@ export const rustGlossary: RustGlossaryEntry[] = [
     "Rust's package manager and build tool. It resolves dependencies from crates.io and runs cargo build, cargo test, and cargo run.",
   ),
   entry(
+    "Closure",
+    "An anonymous function value that can capture variables from its surrounding scope.",
+    "let add_one = |x: i32| x + 1;",
+  ),
+  entry(
     "Clone",
     "An explicit deep copy of a value, usually through .clone(). Cloning can be expensive, so Rust never does it implicitly.",
     "let copy = name.clone();",
@@ -56,8 +61,18 @@ export const rustGlossary: RustGlossaryEntry[] = [
     "fn add(a: i32, b: i32) -> i32 { a + b }",
   ),
   entry(
+    "Generics",
+    "Type parameters let functions, structs, enums, and traits work with multiple concrete types.",
+    "fn identity<T>(value: T) -> T { value }",
+  ),
+  entry(
     "Heap",
     "Dynamically allocated memory for values whose size is not known at compile time, such as String and Vec.",
+  ),
+  entry(
+    "HashMap",
+    "A standard-library collection that stores values associated with unique keys.",
+    'let mut scores = std::collections::HashMap::new();\nscores.insert("blue", 10);',
   ),
   entry(
     "Iterator",
@@ -104,6 +119,11 @@ export const rustGlossary: RustGlossaryEntry[] = [
     "match maybe { Some(n) => println!(\"{n}\"), None => println!(\"missing\") }",
   ),
   entry(
+    "Reference",
+    "A value that points to another value without taking ownership of it. Shared references use &T; mutable references use &mut T.",
+    "let borrowed = &value;",
+  ),
+  entry(
     "Result",
     "The Result<T, E> enum for operations that can fail: Ok(T) carries success and Err(E) carries an error.",
     "fn parse(text: &str) -> Result<i32, std::num::ParseIntError> { text.parse() }",
@@ -114,8 +134,18 @@ export const rustGlossary: RustGlossaryEntry[] = [
     "let value = \"42\";\nlet value: i32 = value.parse().unwrap();",
   ),
   entry(
+    "Slice",
+    "A view into a contiguous part of a collection without owning the elements.",
+    "let middle = &values[1..3];",
+  ),
+  entry(
     "Stack",
     "Fast, automatic memory for fixed-size values and function frames. Stack values are dropped when their frame ends.",
+  ),
+  entry(
+    "String",
+    "An owned, growable UTF-8 string stored on the heap.",
+    'let greeting = String::from("hello");',
   ),
   entry(
     "Struct",
@@ -130,6 +160,11 @@ export const rustGlossary: RustGlossaryEntry[] = [
   entry(
     "Unsafe",
     "A block or function that allows operations the compiler cannot verify, such as dereferencing raw pointers.",
+  ),
+  entry(
+    "Vec",
+    "A growable collection of values of the same type, stored contiguously on the heap.",
+    "let numbers = vec![1, 2, 3];",
   ),
   entry(
     "Zero-cost abstraction",

@@ -53,4 +53,19 @@ describe("rust cheatsheet data", () => {
       }
     }
   });
+
+  it("links every glossary term from a relevant cheatsheet entry", () => {
+    const referencedSlugs = new Set(
+      rustCheatSheetEntries.flatMap((entry) =>
+        entry.relatedGlossarySlug ? [entry.relatedGlossarySlug] : [],
+      ),
+    );
+
+    for (const entry of rustGlossary) {
+      expect(
+        referencedSlugs.has(entry.slug),
+        `glossary term ${entry.term} has no cheatsheet link`,
+      ).toBe(true);
+    }
+  });
 });

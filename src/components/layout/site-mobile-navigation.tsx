@@ -29,6 +29,7 @@ export function SiteMobileNavigation({
   const [menuOpen, setMenuOpen] = useState(false);
   const isAdmin = user?.role === "ADMIN";
   const isPublicRoute = isPublicSiteRoute(pathname);
+  const isLandingRoute = pathname === "/";
 
   function closeMenu() {
     setMenuOpen(false);
@@ -41,7 +42,7 @@ export function SiteMobileNavigation({
         variant="ghost"
         size="icon"
         className="lg:hidden"
-        aria-label={isPublicRoute ? "Open menu" : "Open main menu"}
+        aria-label={isPublicRoute && !user ? "Open menu" : "Open main menu"}
         aria-expanded={menuOpen}
         onClick={() => setMenuOpen(true)}
       >
@@ -79,7 +80,7 @@ export function SiteMobileNavigation({
         </nav>
 
         <div className="mt-4 border-t border-border pt-4">
-          {user && !isPublicRoute ? (
+          {user && !isLandingRoute ? (
             <>
               <Link
                 href="/profile"
