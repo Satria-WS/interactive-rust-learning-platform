@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 
-import MarkdownContent from "@/components/markdown-content";
+import { RustCheatSheetBrowser } from "@/components/rust-cheatsheet-browser";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { PageContainer } from "@/components/ui/page-container";
@@ -10,121 +10,16 @@ import {
   commonRustErrors,
   rustErrorCategories,
 } from "@/lib/rust-errors";
+import {
+  rustCheatSheetCategories,
+  rustCheatSheetEntries,
+} from "@/lib/rust-cheatsheet";
 
 export const metadata = {
   title: "Rust cheat sheet",
   description:
     "Rust syntax quick reference plus practical explanations for common compiler errors.",
 };
-
-const CHEATSHEET = [
-  "## Variables and mutability",
-  "",
-  "```rust",
-  'let name = "Rust";      // immutable binding',
-  "let mut count = 0;      // mutable binding",
-  "count += 1;",
-  "const MAX: u32 = 100;   // compile-time constant",
-  "```",
-  "",
-  "## Functions",
-  "",
-  "```rust",
-  "fn add(a: i32, b: i32) -> i32 {",
-  "    a + b",
-  "}",
-  "",
-  "fn main() {",
-  '    println!("{}", add(2, 3));',
-  "}",
-  "```",
-  "",
-  "## Ownership and borrowing",
-  "",
-  "```rust",
-  "fn main() {",
-  '    let name = String::from("Ferris");',
-  "    greet(&name);        // borrow, do not move",
-  '    println!("{name}");  // name is still owned here',
-  "}",
-  "",
-  "fn greet(name: &str) {",
-  '    println!("Hello, {name}!");',
-  "}",
-  "```",
-  "",
-  "## Structs and enums",
-  "",
-  "```rust",
-  "struct Point { x: i32, y: i32 }",
-  "",
-  "enum Shape {",
-  "    Circle(f64),",
-  "    Rectangle { width: f64, height: f64 },",
-  "}",
-  "```",
-  "",
-  "## Pattern matching",
-  "",
-  "```rust",
-  "let value = Some(3);",
-  "",
-  "match value {",
-  '    Some(n) if n > 0 => println!("positive {n}"),',
-  '    Some(_) => println!("not positive"),',
-  '    None => println!("missing"),',
-  "}",
-  "```",
-  "",
-  "## Result and Option",
-  "",
-  "```rust",
-  "fn parse_number(text: &str) -> Result<i32, std::num::ParseIntError> {",
-  "    text.parse()",
-  "}",
-  "",
-  "fn main() {",
-  '    match parse_number("42") {',
-  '        Ok(n) => println!("{n}"),',
-  '        Err(error) => eprintln!("{error}"),',
-  "    }",
-  "}",
-  "```",
-  "",
-  "## Iterators",
-  "",
-  "```rust",
-  "let values = vec![1, 2, 3, 4];",
-  "let doubled: Vec<i32> = values.iter().map(|n| n * 2).collect();",
-  "let total: i32 = values.iter().sum();",
-  "```",
-  "",
-  "## Concurrency",
-  "",
-  "```rust",
-  "use std::thread;",
-  "",
-  "let handle = thread::spawn(|| 21 * 2);",
-  "let answer = handle.join().unwrap();",
-  "```",
-  "",
-  "## Cargo and tooling",
-  "",
-  "```bash",
-  "cargo new my_app",
-  "cargo build",
-  "cargo test",
-  "cargo run",
-  "rustc --explain E0502",
-  "```",
-  "",
-  "## Reading compiler errors",
-  "",
-  "- Read the first error first; later errors are often caused by it.",
-  "- The `-->` line points at the file and line that needs attention.",
-  "- `help:` and `note:` lines usually contain the exact fix.",
-  "- Every `E####` code has an official explanation: `rustc --explain E0502`.",
-].join("\n");
 
 function glossaryHref(category: string): string {
   if (category === "ownership") return "/glossary#ownership";
@@ -138,15 +33,37 @@ const errorCategories = rustErrorCategories.filter((category) =>
   commonRustErrors.some((error) => error.category === category.id),
 );
 
-const TOC = [
+type TocItem = { id: string; label: string; nested?: boolean };
+
+const TOC: TocItem[] = [
   { id: "quick-reference", label: "Quick reference" },
+  ...rustCheatSheetCategories.map((category) => ({
+    id: `reference-${category.id}`,
+    label: category.title,
+    nested: true as const,
+  })),
   { id: "common-errors", label: "Common compiler errors" },
   ...errorCategories.map((category) => ({
     id: category.id,
     label: category.title,
-    nested: true,
+    nested: true as const,
   })),
 ];
+
+function TocLink({ item }: { item: TocItem }) {
+  return (
+    <a
+      href={`#${item.id}`}
+      className={
+        item.nested
+          ? "block rounded-md py-1 pl-3 text-sm text-muted-foreground hover:text-brand"
+          : "block rounded-md py-1 text-sm font-medium text-foreground hover:text-brand"
+      }
+    >
+      {item.label}
+    </a>
+  );
+}
 
 export default function CheatsheetPage() {
   return (
@@ -175,31 +92,37 @@ export default function CheatsheetPage() {
               On this page
             </p>
             {TOC.map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                className={
-                  "nested" in item && item.nested
-                    ? "block rounded-md py-1 pl-3 text-sm text-muted-foreground hover:text-brand"
-                    : "block rounded-md py-1 text-sm font-medium text-foreground hover:text-brand"
-                }
-              >
-                {item.label}
-              </a>
+              <TocLink key={item.id} item={item} />
             ))}
           </nav>
         </aside>
 
         <div className="min-w-0 space-y-12">
+          <nav
+            aria-label="Jump to section"
+            className="flex flex-wrap gap-2 lg:hidden"
+          >
+            {TOC.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className="inline-flex items-center rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-foreground hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
           <section aria-labelledby="quick-reference">
             <h2 id="quick-reference" className="scroll-mt-24 text-2xl font-bold">
               Quick reference
             </h2>
-            <Card className="mt-4">
-              <CardContent className="pt-6">
-                <MarkdownContent content={CHEATSHEET} />
-              </CardContent>
-            </Card>
+            <div className="mt-4">
+              <RustCheatSheetBrowser
+                categories={rustCheatSheetCategories}
+                entries={rustCheatSheetEntries}
+              />
+            </div>
           </section>
 
           <section aria-labelledby="common-errors">

@@ -39,11 +39,8 @@ export function LearningPathCard({ path }: { path: LearningPathProgress }) {
         </div>
         <Progress value={path.percentage} aria-label={`${path.title} progress`} />
         <div className="flex flex-wrap items-center gap-3">
-          <Button asChild size="sm">
-            <Link href={`/paths/${path.slug}`}>View path</Link>
-          </Button>
           {path.nextLesson ? (
-            <Button asChild variant="outline" size="sm">
+            <Button asChild size="sm">
               <Link href={`/workspace/${path.nextLesson.lessonSlug}`}>
                 {path.completedLessons > 0 ? "Continue path" : "Start path"}
               </Link>
