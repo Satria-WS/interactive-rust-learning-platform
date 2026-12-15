@@ -41,6 +41,20 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 Single-repo Next.js 16.5.1 App Router full-stack app: structured lessons, an in-browser Monaco Rust editor, an XP/streak/level/achievement gamification system, guided learning paths, and an admin curriculum studio. Auth is Better Auth (email/password) over SQLite via Prisma (PostgreSQL recommended for production); student code is executed remotely through the Rust Playground API (HTTP, plus the Playground WebSocket API when stdin is provided).
 
+## Tech Stack & Version Guardrails
+
+- Framework: Next.js 16.5 (App Router), React 19.3, TypeScript 5, Tailwind CSS v4 (`@tailwindcss/turbopack`).
+- Validation: Zod v4 (`^4.6.7`) — use Zod v4 APIs, NOT v3 deprecated methods.
+- Auth & DB: Better-Auth (`^1.7.30`) with `@better-auth/prisma-adapter` and Prisma v6 (`^6.19.0`).
+- UI & Editor: Radix UI primitives, `sonner` for toasts, `@monaco-editor/react`, `react-resizable-panels` v3.
+- Testing: Vitest v3 (unit/integration) & Playwright (E2E).
+
+## Documentation & `node_modules` Rules
+
+- NEVER list, grep, or scan `node_modules/`, `.next/`, or `dist/`.
+- When uncertain about APIs for Next.js 16, React 19, Zod v4, Better-Auth, or Prisma v6, query the documentation MCP (e.g., Context7) or web docs first.
+- Only read a single specific `.d.ts` file inside `node_modules/<package>/` as a last resort if a TypeScript type mismatch occurs.
+
 Main parts:
 
 - Public landing (`/`) plus static preview routes (`/syllabus`, `/cheatsheet`, `/glossary`) and auth routes (`/login`, `/register`, `/forgot-password`, `/reset-password`). API routes: `src/app/api/auth/[...all]/route.ts` delegates HTTP auth to Better Auth, and `src/app/api/health/route.ts` reports `{ status: "ok", database: "ok" }` (200) or 503 via `src/lib/health-check.ts`; `src/app/api/gamification/{check,user-stats}/` are still empty scaffold directories with no `route.ts`.
@@ -79,7 +93,7 @@ Main parts:
 - `src/proxy.ts`: route protection for `/learn`, `/courses`, `/paths`, `/profile`, `/settings`, `/workspace`, and `/admin`; redirects to `/login` with `?next=`, and non-admins away from `/admin`.
 - `prisma/`: `schema.prisma` (SQLite datasource; Better Auth tables + curriculum, progress, submission, quiz, achievement, daily-activity, and learning-path models; `Lesson.challengeDifficulty` uses the shared `Difficulty` enum, default `BEGINNER`), `migrations/` (committed; `0_init` is the baseline), `seed.ts` (deterministic, idempotent seed of three courses — `rust-fundamentals` and `rust-beyond-basics` (the 10 Rust Fundamentals modules split across them: module 0 -> fundamentals, the rest -> beyond-basics) with 76 explicit topic-specific coding challenges built from `prisma/challenge-specs/`, plus `rust-practice-exercises` with all 100 output-graded exercises from `prisma/practice-exercises/` (slugs `-01`…`-100`, seeded as BEGINNER CODING lessons with `xpReward` 10, empty `testHarnessCode`, and stdout compared to `expectedOutput`). Upserts by slug/fixed ids; it also un-publishes the `rust-ownership-and-borrowing` and `rust-concurrency` lessons and the `rust-developer` learning path), `challenge-specs/` (`types.ts` with the `ChallengeSpec` shape plus `XP_BY_DIFFICULTY` 10/15/20 and `MINUTES_BY_DIFFICULTY`, `make-spec.ts`, an `index.ts` exporting `ALL_CHALLENGE_SPECS`, and 10 batch files covering lessons 1–76; difficulty spread: BEGINNER 41, INTERMEDIATE 19, ADVANCED 16), `practice-exercises/` (`types.ts` + `index.ts` with `PRACTICE_EXERCISES`), `challenge-specs.test.ts` and `practice-exercises.test.ts` (Vitest invariants: spec count, unique slugs, sequential order, non-empty fields, no `todo!()`/`challenge_XX` in solutions, student queries must not reference hidden fields), `verify-rust-fundamentals.ts` / `verify-practice-exercises.ts` / `verify-practice-catalog-seed.ts` (structural checks + live Playground execution), `seed-badges.ts` (seeds badge slugs `first-lesson`, `seven-day-streak`, `ten-lessons`, `course-complete`, `no-hint-solve` via idempotent slug upserts), and the generated `dev.db` (do not commit).
 - `e2e/smoke.spec.ts` + `playwright.config.ts`: Playwright smoke coverage (landing page, `/api/health`). `.github/workflows/ci.yml`: CI for typecheck/lint/unit/build/e2e.
-- `project_implementation_plan_karatrust.md` and `add_feature.md` are planning/roadmap docs; update their checkboxes as work is completed. `GAMIFICATION_SUMMARY.md` documents the gamification design. `design/` holds implemented plans: `plan.md` and `small-task.md` (workspace lesson-guide redesign), `workspace-navigation-plan.md` (lesson navigation/headers), `header-render-isolation-plan.md` (site-header client-island split), and `tab-navigation-performance-plan.md` (workspace mobile tabs/lazy panes). `100_rust_practice_exercises_english_pseudocode_format.txt` is the raw exercise source doc.
+- `project_implementation_plan_karatrust.md` and `add_feature.md` are planning/roadmap docs; update their checkboxes as work is completed. `design/` holds implemented plans: `plan.md` and `small-task.md` (workspace lesson-guide redesign), `workspace-navigation-plan.md` (lesson navigation/headers), `header-render-isolation-plan.md` (site-header client-island split), and `tab-navigation-performance-plan.md` (workspace mobile tabs/lazy panes). `100_rust_practice_exercises_english_pseudocode_format.txt` is the raw exercise source doc.
 
 ## Implementation Plan Requirements
 
