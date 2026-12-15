@@ -63,7 +63,7 @@ export async function completeArticleLesson(
 
   revalidatePath("/learn");
   revalidatePath(`/workspace/${parsed.data.lessonSlug}`);
-  revalidateLearnerSurfaces(parsed.data.lessonSlug);
+  revalidateLearnerSurfaces(parsed.data.lessonSlug, userId);
 
   return {
     success: true,

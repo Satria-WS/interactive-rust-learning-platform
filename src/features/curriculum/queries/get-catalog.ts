@@ -1,4 +1,7 @@
+import { cacheLife, cacheTag } from "next/cache";
+
 import { db } from "@/lib/db";
+import { CURRICULUM_TAG, userCacheTag } from "@/lib/cache-tags";
 
 type CatalogFilters = {
   query?: string;
@@ -6,6 +9,11 @@ type CatalogFilters = {
 };
 
 export async function getCatalog(userId: string, filters: CatalogFilters) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CURRICULUM_TAG);
+  cacheTag(userCacheTag(userId));
+
   const query = filters.query?.trim();
 
   const courses = await db.course.findMany({

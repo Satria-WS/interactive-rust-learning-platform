@@ -1,4 +1,7 @@
+import { cacheLife, cacheTag } from "next/cache";
+
 import { db } from "@/lib/db";
+import { CURRICULUM_TAG } from "@/lib/cache-tags";
 
 export type PublicSyllabusLesson = {
   id: string;
@@ -24,6 +27,10 @@ export type PublicSyllabusCourse = {
 };
 
 export async function getPublicSyllabus(): Promise<PublicSyllabusCourse[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CURRICULUM_TAG);
+
   return db.course.findMany({
     where: { isPublished: true },
     orderBy: { orderIndex: "asc" },

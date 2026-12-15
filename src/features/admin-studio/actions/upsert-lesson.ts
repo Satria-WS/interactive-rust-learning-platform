@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { requireCurrentSession } from "@/lib/get-current-session";
 import { db } from "@/lib/db";
+import { invalidateCurriculumCaches } from "@/lib/revalidate";
 import { adminLessonSchema } from "@/features/admin-studio/schemas/admin-curriculum-schema";
 import type { ActionResponse } from "@/types/action-response";
 
@@ -80,6 +81,7 @@ export async function upsertLesson(
   revalidatePath("/learn");
   if (oldLesson) revalidatePath(`/workspace/${oldLesson.slug}`);
   revalidatePath(`/workspace/${lessonData.slug}`);
+  invalidateCurriculumCaches();
   return {
     success: true,
     message: "Lesson saved.",

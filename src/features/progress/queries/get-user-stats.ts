@@ -1,5 +1,8 @@
+import { cacheLife, cacheTag } from "next/cache";
+
 import { db } from "@/lib/db";
-import { getActiveStreak, millisecondsPerDay } from "@/lib/streak";
+import { userCacheTag } from "@/lib/cache-tags";
+import { getActiveStreak } from "@/lib/streak";
 import { getLevelProgress, type LevelProgress } from "@/lib/gamification";
 
 export interface UserAchievementSummary {
@@ -31,18 +34,22 @@ export interface UserStatsResponse {
 }
 
 export async function getUserStats(userId: string): Promise<UserStatsResponse> {
-  const [user, completedProgress, achievements, activities] = await Promise.all([
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(userCacheTag(userId));
+
+  const [user, completedLessons, achievements, activities] = await Promise.all([
     db.user.findUnique({
       where: { id: userId },
       select: {
         totalXp: true,
         currentStreak: true,
+        longestStreak: true,
         lastActiveAt: true,
       },
     }),
-    db.userLessonProgress.findMany({
-      where: { userId, status: "COMPLETED", completedAt: { not: null } },
-      select: { completedAt: true },
+    db.userLessonProgress.count({
+      where: { userId, status: "COMPLETED" },
     }),
     db.userAchievement.findMany({
       where: { userId },
@@ -70,35 +77,6 @@ export async function getUserStats(userId: string): Promise<UserStatsResponse> {
 
   if (!user) throw new Error("User not found");
 
-  const activeDays = [
-    ...new Set(
-      completedProgress.flatMap(({ completedAt }) =>
-        completedAt
-          ? [
-              Date.UTC(
-                completedAt.getUTCFullYear(),
-                completedAt.getUTCMonth(),
-                completedAt.getUTCDate(),
-              ),
-            ]
-          : [],
-      ),
-    ),
-  ].sort((a, b) => a - b);
-
-  let longestStreak = 0;
-  let streak = 0;
-  let previousDay: number | undefined;
-  for (const day of activeDays) {
-    if (previousDay !== undefined && day - previousDay === millisecondsPerDay) {
-      streak++;
-    } else {
-      streak = 1;
-    }
-    longestStreak = Math.max(longestStreak, streak);
-    previousDay = day;
-  }
-
   const levelProgress = getLevelProgress(user.totalXp);
 
   return {
@@ -110,8 +88,8 @@ export async function getUserStats(userId: string): Promise<UserStatsResponse> {
       new Date(),
     ),
     totalXp: user.totalXp,
-    completedLessons: completedProgress.length,
-    longestStreak: Math.max(longestStreak, user.currentStreak),
+    completedLessons,
+    longestStreak: user.longestStreak,
     level: levelProgress.level,
     levelProgress,
     xpEarnedLast30Days: activities.reduce(

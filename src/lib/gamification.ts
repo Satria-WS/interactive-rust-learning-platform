@@ -173,40 +173,30 @@ export async function hasCompletedCourse(
   tx: Prisma.TransactionClient,
   userId: string,
 ): Promise<boolean> {
-  const courses = await tx.course.findMany({
-    where: { isPublished: true },
-    select: {
-      id: true,
-      modules: { select: { lessons: { select: { id: true } } } },
-    },
-  });
+  const rows = await tx.$queryRaw<
+    Array<{
+      courseId: string;
+      lessonCount: number | bigint;
+      completedCount: number | bigint;
+    }>
+  >`
+    SELECT c."id" AS "courseId",
+           COUNT(l."id") AS "lessonCount",
+           COALESCE(SUM(CASE WHEN p."status" = 'COMPLETED' THEN 1 ELSE 0 END), 0) AS "completedCount"
+    FROM "Course" c
+    INNER JOIN "Module" m ON m."courseId" = c."id"
+    INNER JOIN "Lesson" l ON l."moduleId" = m."id"
+    LEFT JOIN "UserLessonProgress" p
+      ON p."lessonId" = l."id" AND p."userId" = ${userId}
+    WHERE c."isPublished" = true
+    GROUP BY c."id"
+  `;
 
-  const lessonIds = [
-    ...new Set(
-      courses.flatMap((course) =>
-        course.modules.flatMap((module) =>
-          module.lessons.map((lesson) => lesson.id),
-        ),
-      ),
-    ),
-  ];
-  if (lessonIds.length === 0) return false;
-
-  const completed = await tx.userLessonProgress.findMany({
-    where: { userId, status: "COMPLETED", lessonId: { in: lessonIds } },
-    select: { lessonId: true },
-  });
-  const completedIds = new Set(completed.map((progress) => progress.lessonId));
-
-  return courses.some((course) => {
-    const courseLessonIds = course.modules.flatMap((module) =>
-      module.lessons.map((lesson) => lesson.id),
-    );
-    return (
-      courseLessonIds.length > 0 &&
-      courseLessonIds.every((lessonId) => completedIds.has(lessonId))
-    );
-  });
+  return rows.some(
+    (row) =>
+      Number(row.lessonCount) > 0 &&
+      Number(row.completedCount) === Number(row.lessonCount),
+  );
 }
 
 /** Normalises any timestamp to 00:00 UTC, the bucket key for `UserDailyActivity`. */

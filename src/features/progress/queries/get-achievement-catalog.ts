@@ -1,4 +1,7 @@
+import { cacheLife, cacheTag } from "next/cache";
+
 import { db } from "@/lib/db";
+import { CURRICULUM_TAG, userCacheTag } from "@/lib/cache-tags";
 
 export type AchievementCatalogEntry = {
   slug: string;
@@ -12,6 +15,11 @@ export type AchievementCatalogEntry = {
 export async function getAchievementCatalog(
   userId: string,
 ): Promise<AchievementCatalogEntry[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CURRICULUM_TAG);
+  cacheTag(userCacheTag(userId));
+
   const achievements = await db.achievement.findMany({
     orderBy: [{ title: "asc" }],
     select: {

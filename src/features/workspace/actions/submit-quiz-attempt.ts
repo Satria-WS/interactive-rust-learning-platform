@@ -159,7 +159,7 @@ export async function submitQuizAttempt(
 
   revalidatePath("/learn");
   revalidatePath(`/workspace/${parsed.data.lessonSlug}`);
-  revalidateLearnerSurfaces(parsed.data.lessonSlug);
+  revalidateLearnerSurfaces(parsed.data.lessonSlug, userId);
 
   const badgeMessage = describeAwards(progress.awardedBadges);
 

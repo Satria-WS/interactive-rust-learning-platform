@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { requireCurrentSession } from "@/lib/get-current-session";
 import { db } from "@/lib/db";
-import { revalidateLearnerSurfaces } from "@/lib/revalidate";
+import { invalidateCurriculumCaches, revalidateLearnerSurfaces } from "@/lib/revalidate";
 import { adminModuleSchema } from "@/features/admin-studio/schemas/admin-curriculum-schema";
 import type { ActionResponse } from "@/types/action-response";
 
@@ -36,5 +36,6 @@ export async function createModule(
   revalidatePath("/admin/courses");
   revalidatePath("/learn");
   revalidateLearnerSurfaces();
+  invalidateCurriculumCaches();
   return { success: true, message: "Module created." };
 }

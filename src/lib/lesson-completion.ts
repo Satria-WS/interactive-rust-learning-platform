@@ -118,7 +118,7 @@ export async function recordLessonCompletion(
 
   const user = await tx.user.findUnique({
     where: { id: userId },
-    select: { currentStreak: true, lastActiveAt: true },
+    select: { currentStreak: true, longestStreak: true, lastActiveAt: true },
   });
   if (!user) throw new Error("User not found while completing lesson.");
 
@@ -132,6 +132,7 @@ export async function recordLessonCompletion(
     data: {
       currentStreak: nextStreak,
       lastActiveAt: now,
+      ...(nextStreak > user.longestStreak ? { longestStreak: nextStreak } : {}),
       ...(firstCompletion ? { totalXp: { increment: lesson.xpReward } } : {}),
     },
   });

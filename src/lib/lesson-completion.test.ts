@@ -10,6 +10,7 @@ import {
   recordLessonAttempt,
   recordLessonCompletion,
 } from "./lesson-completion";
+import { hasCompletedCourse } from "./gamification";
 
 let prisma: PrismaClient;
 let tempDirectory: string;
@@ -157,6 +158,7 @@ describe("recordLessonCompletion", () => {
 
     expect(storedUser.totalXp).toBe(60);
     expect(storedUser.currentStreak).toBe(1);
+    expect(storedUser.longestStreak).toBe(1);
     expect(progress.status).toBe("COMPLETED");
     expect(progress.attemptsCount).toBe(2);
     expect(progress.completedAt?.toISOString()).toBe(now.toISOString());
@@ -192,5 +194,29 @@ describe("recordLessonCompletion", () => {
     expect(progress.status).toBe("COMPLETED");
     expect(progress.attemptsCount).toBe(2);
     expect(progress.savedCode).toBe("not valid rust");
+  });
+
+  it("detects a completed published course with a single aggregate query", async () => {
+    const { user, lesson } = await seedLessonFixture(randomUUID());
+
+    const before = await prisma.$transaction((transaction) =>
+      hasCompletedCourse(transaction, user.id),
+    );
+    expect(before).toBe(false);
+
+    await prisma.$transaction((transaction) =>
+      recordLessonCompletion(transaction, {
+        userId: user.id,
+        lesson,
+        now: new Date("2026-01-01T10:00:00.000Z"),
+        savedCode: "fn main() {}",
+        incrementAttempts: true,
+      }),
+    );
+
+    const after = await prisma.$transaction((transaction) =>
+      hasCompletedCourse(transaction, user.id),
+    );
+    expect(after).toBe(true);
   });
 });

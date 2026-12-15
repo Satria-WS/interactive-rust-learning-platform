@@ -1,6 +1,14 @@
+import { cacheLife, cacheTag } from "next/cache";
+
 import { db } from "@/lib/db";
+import { CURRICULUM_TAG, userCacheTag } from "@/lib/cache-tags";
 
 export async function getCoursesWithProgress(userId: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CURRICULUM_TAG);
+  cacheTag(userCacheTag(userId));
+
   return db.course.findMany({
     where: { isPublished: true },
     orderBy: { orderIndex: "asc" },

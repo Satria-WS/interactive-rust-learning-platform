@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { requireCurrentSession } from "@/lib/get-current-session";
 import { db } from "@/lib/db";
-import { revalidateLearnerSurfaces } from "@/lib/revalidate";
+import { invalidateCurriculumCaches, revalidateLearnerSurfaces } from "@/lib/revalidate";
 import { deleteLessonSchema } from "@/features/admin-studio/schemas/admin-curriculum-schema";
 import type { ActionResponse } from "@/types/action-response";
 
@@ -45,6 +45,7 @@ export async function deleteLesson(
   revalidatePath("/learn");
   revalidatePath(`/workspace/${lesson.slug}`);
   revalidateLearnerSurfaces(lesson.slug);
+  invalidateCurriculumCaches();
   return {
     success: true,
     message: "Lesson deleted.",

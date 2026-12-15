@@ -1,4 +1,7 @@
+import { cacheLife, cacheTag } from "next/cache";
+
 import { db } from "@/lib/db";
+import { userCacheTag } from "@/lib/cache-tags";
 import {
   countTestResults,
   type RustTestResult,
@@ -28,6 +31,10 @@ function normalizeTestResults(value: unknown): RustTestResult[] {
 }
 
 export async function getRecentSubmissions(userId: string, limit = 10) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(userCacheTag(userId));
+
   if (!Number.isInteger(limit) || limit < 1) {
     throw new Error("Submission limit must be a positive integer.");
   }

@@ -45,6 +45,7 @@ model User {
   role          Role     @default(STUDENT)
   totalXp       Int      @default(0)
   currentStreak Int      @default(0)
+  longestStreak Int      @default(0)
   lastActiveAt  DateTime?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -124,6 +125,8 @@ model Module {
   updatedAt   DateTime @updatedAt
   course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
   lessons     Lesson[]
+
+  @@index([courseId])
 }
 
 model Lesson {
@@ -150,6 +153,8 @@ model Lesson {
   submissionLogs   SubmissionLog[]
   quizQuestions    QuizQuestion[]
   quizAttempts     QuizAttempt[]
+
+  @@index([moduleId])
 }
 
 model UserLessonProgress {
@@ -166,6 +171,7 @@ model UserLessonProgress {
   lesson        Lesson         @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
   @@unique([userId, lessonId])
+  @@index([userId, status])
 }
 
 model SubmissionLog {
@@ -181,6 +187,8 @@ model SubmissionLog {
   createdAt       DateTime @default(now())
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   lesson          Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 model QuizQuestion {
@@ -212,6 +220,7 @@ model QuizAttempt {
   lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
   @@index([userId, lessonId])
+  @@index([userId, createdAt])
 }
 
 model Achievement {
