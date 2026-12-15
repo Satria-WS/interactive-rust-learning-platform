@@ -11,11 +11,16 @@ vi.mock("next/navigation", () => ({
 
 import { SiteMobileNavigation } from "./site-mobile-navigation";
 
+const logoutAction = async () => {};
+
 describe("mobile navigation triggers", () => {
   it("starts closed with an accessible label for signed-in users", () => {
     currentPath = "/cheatsheet";
     const html = renderToStaticMarkup(
-      <SiteMobileNavigation user={{ name: "Ferris", role: "STUDENT" }} />,
+      <SiteMobileNavigation
+        user={{ name: "Ferris", role: "STUDENT" }}
+        logoutAction={logoutAction}
+      />,
     );
 
     expect(html).toContain('aria-label="Open main menu"');
@@ -24,7 +29,9 @@ describe("mobile navigation triggers", () => {
 
   it("starts closed with an accessible label for guests", () => {
     currentPath = "/";
-    const html = renderToStaticMarkup(<SiteMobileNavigation user={null} />);
+    const html = renderToStaticMarkup(
+      <SiteMobileNavigation user={null} logoutAction={logoutAction} />,
+    );
 
     expect(html).toContain('aria-label="Open menu"');
     expect(html).toContain('aria-expanded="false"');

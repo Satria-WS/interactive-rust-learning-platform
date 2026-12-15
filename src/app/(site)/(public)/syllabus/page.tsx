@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { BookOpen, Clock } from "lucide-react";
 
 import { DifficultyBadge } from "@/components/ui/difficulty-badge";

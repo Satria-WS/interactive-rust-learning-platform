@@ -6,8 +6,8 @@ import { Flame, LogIn, LogOut, Shield, Sparkles, UserRound } from "lucide-react"
 
 import { SiteMobileNavigation } from "@/components/layout/site-mobile-navigation";
 import { Button } from "@/components/ui/button";
-import type { UserHeaderStats } from "@/features/progress/queries/get-user-header-stats";
-import { logout } from "@/features/auth/actions/logout";
+import type { LogoutAction } from "@/types/auth";
+import type { UserHeaderStats } from "@/types/user-header-stats";
 
 type SiteHeaderUser = {
   name: string;
@@ -17,9 +17,11 @@ type SiteHeaderUser = {
 export function SiteHeaderActions({
   user,
   stats,
+  logoutAction,
 }: {
   user: SiteHeaderUser | null;
   stats: UserHeaderStats | null;
+  logoutAction: LogoutAction;
 }) {
   const pathname = usePathname();
   const isLandingRoute = pathname === "/";
@@ -60,7 +62,7 @@ export function SiteHeaderActions({
             </Button>
           ) : null}
 
-          <form action={logout} className="hidden md:block">
+          <form action={logoutAction} className="hidden md:block">
             <Button type="submit" variant="ghost" size="icon" aria-label="Sign out" title="Sign out">
               <LogOut aria-hidden="true" />
             </Button>
@@ -89,7 +91,7 @@ export function SiteHeaderActions({
         </>
       )}
 
-      <SiteMobileNavigation user={user} />
+      <SiteMobileNavigation user={user} logoutAction={logoutAction} />
     </div>
   );
 }

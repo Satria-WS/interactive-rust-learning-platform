@@ -45,28 +45,6 @@ export async function getLessonBySlug(
               id: true,
               slug: true,
               title: true,
-              modules: {
-                orderBy: { orderIndex: "asc" },
-                select: {
-                  id: true,
-                  title: true,
-                  orderIndex: true,
-                  lessons: {
-                    orderBy: { orderIndex: "asc" },
-                    select: {
-                      id: true,
-                      slug: true,
-                      title: true,
-                      lessonType: true,
-                      orderIndex: true,
-                      lessonProgress: {
-                        where: { userId },
-                        select: { status: true },
-                      },
-                    },
-                  },
-                },
-              },
             },
           },
         },

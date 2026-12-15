@@ -1,10 +1,7 @@
 "use server";
 
-import { redirect } from "next/navigation";
-import { headers } from "next/headers";
-
-import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { requireCurrentSession } from "@/lib/get-current-session";
 import { executeRustCode } from "@/lib/rust-runner";
 import { didAllTestsPass } from "@/lib/cargo-test";
 import { createExpectedOutputTestResult } from "@/lib/program-output";
@@ -17,8 +14,7 @@ export async function runRustCode(
   _state: ActionResponse<RustExecutionResult> | null,
   formData: FormData,
 ): Promise<ActionResponse<RustExecutionResult>> {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/login");
+  await requireCurrentSession();
 
   const input = {
     lessonSlug: String(formData.get("lessonSlug") ?? ""),

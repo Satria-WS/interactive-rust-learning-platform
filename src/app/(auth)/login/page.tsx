@@ -1,8 +1,7 @@
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { Alert } from "@/components/ui/alert";
-import { auth } from "@/lib/auth";
+import { getCurrentSession } from "@/lib/get-current-session";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { getSafeReturnPath } from "@/features/auth/lib/safe-return-path";
 import { getEnabledProviders } from "@/features/auth/providers";
@@ -31,7 +30,7 @@ export default async function LoginPage({
     error?: string | string[];
   }>;
 }) {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await getCurrentSession();
   const params = await searchParams;
   const next = typeof params.next === "string" ? params.next : undefined;
 

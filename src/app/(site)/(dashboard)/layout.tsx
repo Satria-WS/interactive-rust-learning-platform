@@ -1,15 +1,12 @@
-import { redirect } from "next/navigation";
-
 import { EmailVerificationBanner } from "@/components/layout/email-verification-banner";
-import { getCurrentSession } from "@/lib/get-current-session";
+import { requireCurrentSession } from "@/lib/get-current-session";
 
 export const instant = false;
 
 export default async function DashboardLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const session = await getCurrentSession();
-  if (!session) redirect("/login");
+  const session = await requireCurrentSession();
 
   return (
     <>

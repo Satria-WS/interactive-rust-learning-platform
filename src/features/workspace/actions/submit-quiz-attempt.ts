@@ -1,19 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 
-import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { revalidateLearnerSurfaces } from "@/lib/revalidate";
-import { getNextStreak } from "@/lib/streak";
+import { requireCurrentSession } from "@/lib/get-current-session";
 import {
-  awardAchievements,
-  describeAwards,
-  hasCompletedCourse,
-  recordDailyActivity,
-} from "@/lib/gamification";
+  recordLessonAttempt,
+  recordLessonCompletion,
+} from "@/lib/lesson-completion";
+import { revalidateLearnerSurfaces } from "@/lib/revalidate";
+import { describeAwards } from "@/lib/gamification";
 import {
   quizAnswersSchema,
   submitQuizAttemptSchema,
@@ -46,8 +42,7 @@ export async function submitQuizAttempt(
   _state: ActionResponse<QuizSubmissionResult> | null,
   formData: FormData,
 ): Promise<ActionResponse<QuizSubmissionResult>> {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/login");
+  const session = await requireCurrentSession();
 
   const parsed = submitQuizAttemptSchema.safeParse({
     lessonSlug: String(formData.get("lessonSlug") ?? ""),
@@ -129,21 +124,6 @@ export async function submitQuizAttempt(
   const now = new Date();
 
   const progress = await db.$transaction(async (transaction) => {
-    const [existing, user] = await Promise.all([
-      transaction.userLessonProgress.findUnique({
-        where: { userId_lessonId: { userId, lessonId: lesson.id } },
-        select: { status: true },
-      }),
-      transaction.user.findUnique({
-        where: { id: userId },
-        select: { currentStreak: true, lastActiveAt: true },
-      }),
-    ]);
-    if (!user) throw new Error("User not found while recording quiz attempt.");
-
-    const firstCompletion = passed && existing?.status !== "COMPLETED";
-    const isCompleted = passed || existing?.status === "COMPLETED";
-
     await transaction.quizAttempt.create({
       data: {
         userId,
@@ -155,65 +135,26 @@ export async function submitQuizAttempt(
       },
     });
 
-    await transaction.userLessonProgress.upsert({
-      where: { userId_lessonId: { userId, lessonId: lesson.id } },
-      update: {
-        status: isCompleted ? "COMPLETED" : "IN_PROGRESS",
-        attemptsCount: { increment: 1 },
-        ...(firstCompletion ? { completedAt: now } : {}),
-      },
-      create: {
+    if (!passed) {
+      await recordLessonAttempt(transaction, {
         userId,
         lessonId: lesson.id,
-        status: passed ? "COMPLETED" : "IN_PROGRESS",
         savedCode: lesson.starterCode,
-        attemptsCount: 1,
-        completedAt: passed ? now : null,
-      },
-    });
-
-    if (passed) {
-      const nextStreak = getNextStreak(
-        user.currentStreak,
-        user.lastActiveAt,
-        now,
-      );
-
-      await transaction.user.update({
-        where: { id: userId },
-        data: {
-          ...(firstCompletion ? { totalXp: { increment: lesson.xpReward } } : {}),
-          currentStreak: nextStreak,
-          lastActiveAt: now,
-        },
       });
-
-      const completedLessons = await transaction.userLessonProgress.count({
-        where: { userId, status: "COMPLETED" },
-      });
-      const { awards, xpAwarded } = await awardAchievements(transaction, userId, {
-        completedLessons,
-        currentStreak: nextStreak,
-        hasCompletedCourse: firstCompletion
-          ? await hasCompletedCourse(transaction, userId)
-          : false,
-        lessonType: lesson.lessonType,
-        lessonCompletedFirstTime: firstCompletion,
-      });
-
-      await recordDailyActivity(transaction, userId, {
-        xpEarned: (firstCompletion ? lesson.xpReward : 0) + xpAwarded,
-        streakCount: nextStreak,
-        date: now,
-      });
-
-      return {
-        xpEarned: (firstCompletion ? lesson.xpReward : 0) + xpAwarded,
-        awardedBadges: awards,
-      };
+      return { xpEarned: 0, awardedBadges: [] };
     }
 
-    return { xpEarned: 0, awardedBadges: [] };
+    const completion = await recordLessonCompletion(transaction, {
+      userId,
+      lesson,
+      now,
+      savedCode: lesson.starterCode,
+      incrementAttempts: true,
+    });
+    return {
+      xpEarned: completion.xpEarned,
+      awardedBadges: completion.awardedBadges,
+    };
   });
 
   revalidatePath("/learn");

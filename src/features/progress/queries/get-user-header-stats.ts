@@ -1,10 +1,6 @@
 import { db } from "@/lib/db";
 import { getActiveStreak } from "@/lib/streak";
-
-export type UserHeaderStats = {
-  totalXp: number;
-  currentStreak: number;
-};
+import type { UserHeaderStats } from "@/types/user-header-stats";
 
 export async function getUserHeaderStats(
   userId: string,

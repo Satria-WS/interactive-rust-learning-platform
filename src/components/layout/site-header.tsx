@@ -1,7 +1,8 @@
 import { PrimaryDesktopNavigation } from "@/components/layout/primary-desktop-navigation";
 import { SiteHeaderActions } from "@/components/layout/site-header-actions";
 import { SiteHeaderBrand } from "@/components/layout/site-header-brand";
-import type { UserHeaderStats } from "@/features/progress/queries/get-user-header-stats";
+import type { LogoutAction } from "@/types/auth";
+import type { UserHeaderStats } from "@/types/user-header-stats";
 
 type SiteHeaderUser = {
   name: string;
@@ -11,9 +12,11 @@ type SiteHeaderUser = {
 export function SiteHeader({
   user,
   stats,
+  logoutAction,
 }: {
   user: SiteHeaderUser | null;
   stats: UserHeaderStats | null;
+  logoutAction: LogoutAction;
 }) {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/80">
@@ -23,7 +26,11 @@ export function SiteHeader({
           <PrimaryDesktopNavigation ariaLabel="Main navigation" />
         </div>
 
-        <SiteHeaderActions user={user} stats={stats} />
+        <SiteHeaderActions
+          user={user}
+          stats={stats}
+          logoutAction={logoutAction}
+        />
       </div>
     </header>
   );

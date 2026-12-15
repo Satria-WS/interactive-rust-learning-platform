@@ -1,10 +1,8 @@
-import { headers } from "next/headers";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 
 import { Alert } from "@/components/ui/alert";
 import { PageHeader } from "@/components/ui/page-header";
-import { auth } from "@/lib/auth";
+import { requireCurrentSession } from "@/lib/get-current-session";
 import SettingsForms from "@/features/profile/components/settings-forms";
 
 export const instant = false;
@@ -18,8 +16,7 @@ export default async function SettingsPage({
 }: {
   searchParams: Promise<{ verified?: string | string[] }>;
 }) {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) notFound();
+  const session = await requireCurrentSession();
   const params = await searchParams;
   const verified = params.verified === "1";
 

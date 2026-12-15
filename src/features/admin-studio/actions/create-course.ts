@@ -1,10 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { headers } from "next/headers";
 
-import { auth } from "@/lib/auth";
+import { requireCurrentSession } from "@/lib/get-current-session";
 import { db } from "@/lib/db";
 import { revalidateLearnerSurfaces } from "@/lib/revalidate";
 import { adminCourseSchema } from "@/features/admin-studio/schemas/admin-curriculum-schema";
@@ -14,8 +12,7 @@ export async function createCourse(
   _state: ActionResponse | null,
   formData: FormData,
 ): Promise<ActionResponse> {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/login");
+  const session = await requireCurrentSession();
 
   if (session.user.role !== "ADMIN") {
     return {

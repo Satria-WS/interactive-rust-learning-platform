@@ -1,9 +1,7 @@
 "use server";
 
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 
-import { auth } from "@/lib/auth";
+import { requireCurrentSession } from "@/lib/get-current-session";
 import { db } from "@/lib/db";
 import { didAllTestsPass } from "@/lib/cargo-test";
 import { DEFAULT_RUNNER_OPTIONS, executeRustCode } from "@/lib/rust-runner";
@@ -18,8 +16,7 @@ import type { ActionResponse } from "@/types/action-response";
 export async function runAdminTestHarness(
   lessonId: string,
 ): Promise<ActionResponse<RustExecutionResult>> {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/login");
+  const session = await requireCurrentSession();
   if (session.user.role !== "ADMIN") {
     return { success: false, message: "Only admins can preview test harnesses." };
   }

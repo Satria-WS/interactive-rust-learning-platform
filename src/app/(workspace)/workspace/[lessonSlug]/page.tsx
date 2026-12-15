@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
-import { headers } from "next/headers";
 import { Eye } from "lucide-react";
 
-import { auth } from "@/lib/auth";
+import { requireCurrentSession } from "@/lib/get-current-session";
 import { getLessonBySlug } from "@/features/curriculum/queries/get-lesson-by-slug";
 import { getLessonNavigation } from "@/features/curriculum/queries/get-lesson-navigation";
 import { getQuizByLessonSlug } from "@/features/curriculum/queries/get-quiz-by-lesson-slug";
@@ -25,8 +24,7 @@ export default async function WorkspacePage({
   params: Promise<{ lessonSlug: string }>;
   searchParams: Promise<{ preview?: string | string[] }>;
 }) {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) notFound();
+  const session = await requireCurrentSession();
 
   const { lessonSlug } = await params;
   const query = await searchParams;
@@ -43,6 +41,7 @@ export default async function WorkspacePage({
   const progress = lesson.lessonProgress[0];
   const navigation = await getLessonNavigation(lessonSlug, {
     includeUnpublished: previewMode,
+    courseId: lesson.module.course.id,
   });
   const lessonView = {
     slug: lesson.slug,

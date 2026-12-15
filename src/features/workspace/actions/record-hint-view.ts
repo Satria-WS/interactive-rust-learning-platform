@@ -1,19 +1,16 @@
 "use server";
 
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { requireCurrentSession } from "@/lib/get-current-session";
 
 const recordHintViewSchema = z.object({
   lessonSlug: z.string().trim().min(1),
 });
 
 export async function recordHintView(lessonSlug: string) {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/login");
+  const session = await requireCurrentSession();
 
   const parsed = recordHintViewSchema.safeParse({ lessonSlug });
   if (!parsed.success) {

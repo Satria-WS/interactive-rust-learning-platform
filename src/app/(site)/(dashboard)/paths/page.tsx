@@ -1,12 +1,10 @@
 import Link from "next/link";
-import { headers } from "next/headers";
-import { notFound } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
-import { auth } from "@/lib/auth";
+import { requireCurrentSession } from "@/lib/get-current-session";
 import { LearningPathCard } from "@/features/learning-path/components/learning-path-card";
 import { getLearningPaths } from "@/features/learning-path/queries/get-learning-paths";
 
@@ -17,8 +15,7 @@ export const metadata = {
 };
 
 export default async function PathsPage() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) notFound();
+  const session = await requireCurrentSession();
 
   const paths = await getLearningPaths(session.user.id);
 

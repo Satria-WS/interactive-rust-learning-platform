@@ -1,13 +1,11 @@
 import Link from "next/link";
-import { headers } from "next/headers";
-import { notFound } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { Progress } from "@/components/ui/progress";
-import { auth } from "@/lib/auth";
+import { requireCurrentSession } from "@/lib/get-current-session";
 import { getUtcDay, millisecondsPerDay } from "@/lib/streak";
 import { getCoursesWithProgress } from "@/features/curriculum/queries/get-courses-with-progress";
 import { getAchievementCatalog } from "@/features/progress/queries/get-achievement-catalog";
@@ -30,8 +28,7 @@ function calendarCellClass(xpEarned: number): string {
 }
 
 export default async function ProfilePage() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) notFound();
+  const session = await requireCurrentSession();
 
   const [stats, courses, achievementCatalog] = await Promise.all([
     getUserStats(session.user.id),

@@ -1,10 +1,7 @@
 "use server";
 
-import { redirect } from "next/navigation";
-import { headers } from "next/headers";
-
-import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { requireCurrentSession } from "@/lib/get-current-session";
 import { saveDraftCodeSchema } from "@/features/workspace/schemas/workspace-schema";
 import type { ActionResponse } from "@/types/action-response";
 
@@ -12,8 +9,7 @@ export async function saveDraftCode(
   _state: ActionResponse | null,
   formData: FormData,
 ): Promise<ActionResponse> {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/login");
+  const session = await requireCurrentSession();
 
   const input = {
     lessonSlug: String(formData.get("lessonSlug") ?? ""),

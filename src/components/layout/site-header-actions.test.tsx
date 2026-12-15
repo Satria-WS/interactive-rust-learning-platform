@@ -8,6 +8,8 @@ vi.mock("next/navigation", () => ({
 
 import { SiteHeaderActions } from "./site-header-actions";
 
+const logoutAction = async () => {};
+
 describe("SiteHeaderActions", () => {
   it("keeps learner stats and profile actions on reference pages", () => {
     currentPath = "/cheatsheet";
@@ -15,6 +17,7 @@ describe("SiteHeaderActions", () => {
       <SiteHeaderActions
         user={{ name: "Ferris", role: "STUDENT" }}
         stats={{ totalXp: 120, currentStreak: 3 }}
+        logoutAction={logoutAction}
       />,
     );
 
@@ -30,6 +33,7 @@ describe("SiteHeaderActions", () => {
       <SiteHeaderActions
         user={{ name: "Ferris", role: "STUDENT" }}
         stats={{ totalXp: 120, currentStreak: 3 }}
+        logoutAction={logoutAction}
       />,
     );
 
@@ -42,7 +46,11 @@ describe("SiteHeaderActions", () => {
   it("shows public auth actions to guests", () => {
     currentPath = "/";
     const html = renderToStaticMarkup(
-      <SiteHeaderActions user={null} stats={null} />,
+      <SiteHeaderActions
+        user={null}
+        stats={null}
+        logoutAction={logoutAction}
+      />,
     );
 
     expect(html).toContain("Sign in");

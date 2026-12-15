@@ -1,7 +1,6 @@
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { auth } from "@/lib/auth";
+import { getCurrentSession } from "@/lib/get-current-session";
 import { RegisterForm } from "@/features/auth/components/register-form";
 import { getEnabledProviders } from "@/features/auth/providers";
 
@@ -12,7 +11,7 @@ export const metadata = {
 };
 
 export default async function RegisterPage() {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await getCurrentSession();
   if (session) redirect("/learn");
 
   return (

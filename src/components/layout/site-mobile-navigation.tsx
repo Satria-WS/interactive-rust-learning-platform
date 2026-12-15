@@ -12,7 +12,7 @@ import {
   isPublicSiteRoute,
   PRIMARY_NAV_ITEMS,
 } from "@/components/layout/primary-nav-items";
-import { logout } from "@/features/auth/actions/logout";
+import type { LogoutAction } from "@/types/auth";
 import { cn } from "@/lib/utils";
 
 type SiteHeaderUser = {
@@ -22,8 +22,10 @@ type SiteHeaderUser = {
 
 export function SiteMobileNavigation({
   user,
+  logoutAction,
 }: {
   user: SiteHeaderUser | null;
+  logoutAction: LogoutAction;
 }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -108,7 +110,7 @@ export function SiteMobileNavigation({
                   Admin studio
                 </Link>
               ) : null}
-              <form action={logout} className="mt-2">
+              <form action={logoutAction} className="mt-2">
                 <Button type="submit" variant="outline" className="w-full justify-start">
                   <LogOut aria-hidden="true" />
                   Sign out

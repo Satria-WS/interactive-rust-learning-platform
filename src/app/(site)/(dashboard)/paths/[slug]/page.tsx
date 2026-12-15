@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
@@ -11,7 +10,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
 import { Progress } from "@/components/ui/progress";
-import { auth } from "@/lib/auth";
+import { requireCurrentSession } from "@/lib/get-current-session";
 import { PathCourseCard } from "@/features/learning-path/components/path-course-card";
 import { getLearningPathBySlug } from "@/features/learning-path/queries/get-learning-path-by-slug";
 
@@ -26,8 +25,7 @@ export default async function LearningPathPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) notFound();
+  const session = await requireCurrentSession();
 
   const { slug } = await params;
   const path = await getLearningPathBySlug(session.user.id, slug);

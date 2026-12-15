@@ -1,9 +1,9 @@
 "use server";
 
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
+import { requireCurrentSession } from "@/lib/get-current-session";
 import { changePasswordSchema } from "@/features/profile/schemas/profile-schema";
 import type { ActionResponse } from "@/types/action-response";
 
@@ -11,8 +11,7 @@ export async function changePassword(
   _state: ActionResponse | null,
   formData: FormData,
 ): Promise<ActionResponse> {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/login");
+  await requireCurrentSession();
 
   const parsed = changePasswordSchema.safeParse({
     currentPassword: String(formData.get("currentPassword") ?? ""),

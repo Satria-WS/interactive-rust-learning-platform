@@ -45,6 +45,8 @@ npm run db:seed
 npm run db:seed:badges
 ```
 
+`db:seed` is additive: it creates missing seed courses, modules, and lessons but leaves existing rows untouched, so curriculum edited in the admin studio is preserved. Use `npm run db:seed:sync` only when you intentionally want to overwrite existing seed records with the checked-in content.
+
 Do not commit `prisma/dev.db`. Use PostgreSQL and a managed migration workflow for production.
 
 ## Quality checks

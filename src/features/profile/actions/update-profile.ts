@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
+import { requireCurrentSession } from "@/lib/get-current-session";
 import { updateProfileSchema } from "@/features/profile/schemas/profile-schema";
 import type { ActionResponse } from "@/types/action-response";
 
@@ -12,8 +12,7 @@ export async function updateProfile(
   _state: ActionResponse | null,
   formData: FormData,
 ): Promise<ActionResponse> {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/login");
+  await requireCurrentSession();
 
   const parsed = updateProfileSchema.safeParse({
     name: String(formData.get("name") ?? ""),

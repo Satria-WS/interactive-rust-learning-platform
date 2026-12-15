@@ -1,14 +1,13 @@
 "use server";
 
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
+import { requireCurrentSession } from "@/lib/get-current-session";
 import type { ActionResponse } from "@/types/action-response";
 
 export async function sendVerificationEmail(): Promise<ActionResponse> {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/login");
+  const session = await requireCurrentSession();
 
   try {
     await auth.api.sendVerificationEmail({

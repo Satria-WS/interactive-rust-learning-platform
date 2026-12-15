@@ -1,10 +1,8 @@
 "use server";
 
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { auth } from "@/lib/auth";
+import { requireCurrentSession } from "@/lib/get-current-session";
 import { db } from "@/lib/db";
 import { revalidateAdminSurfaces } from "@/lib/revalidate";
 import type { ActionResponse } from "@/types/action-response";
@@ -15,8 +13,7 @@ export async function deleteCourse(
   _state: ActionResponse | null,
   formData: FormData,
 ): Promise<ActionResponse> {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/login");
+  const session = await requireCurrentSession();
   if (session.user.role !== "ADMIN") {
     return { success: false, message: "Admin access required." };
   }

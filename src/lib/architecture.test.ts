@@ -75,6 +75,65 @@ describe("architecture boundaries", () => {
     expect(violations).toEqual([]);
   });
 
+  it("keeps shared components independent of feature and route code", () => {
+    const componentFiles = sourceFiles(path.join(sourceRoot, "components"));
+    const violations: string[] = [];
+
+    for (const filePath of componentFiles) {
+      for (const specifier of moduleSpecifiers(filePath)) {
+        const target = resolvedImportPath(filePath, specifier);
+        if (!target) continue;
+        const [topLevelDirectory] = path
+          .relative(sourceRoot, target)
+          .split(path.sep);
+        if (topLevelDirectory === "features" || topLevelDirectory === "app") {
+          violations.push(
+            `${path.relative(sourceRoot, filePath)} imports ${specifier}`,
+          );
+        }
+      }
+    }
+
+    expect(violations).toEqual([]);
+  });
+
+  it("keeps features out of the App Router", () => {
+    const featureFiles = sourceFiles(path.join(sourceRoot, "features"));
+    const violations: string[] = [];
+
+    for (const filePath of featureFiles) {
+      for (const specifier of moduleSpecifiers(filePath)) {
+        const target = resolvedImportPath(filePath, specifier);
+        if (!target) continue;
+        const [topLevelDirectory] = path
+          .relative(sourceRoot, target)
+          .split(path.sep);
+        if (topLevelDirectory === "app") {
+          violations.push(
+            `${path.relative(sourceRoot, filePath)} imports ${specifier}`,
+          );
+        }
+      }
+    }
+
+    expect(violations).toEqual([]);
+  });
+
+  it("centralizes request session reads", () => {
+    const allowed = new Set([
+      path.join("lib", "get-current-session.ts"),
+      "proxy.ts",
+    ]);
+    const sessionReads = sourceFiles(sourceRoot)
+      .filter((filePath) => !/\.test\.(ts|tsx)$/.test(filePath))
+      .filter((filePath) =>
+        readFileSync(filePath, "utf8").includes("auth.api.getSession"),
+      )
+      .map((filePath) => path.relative(sourceRoot, filePath));
+
+    expect(sessionReads.sort()).toEqual([...allowed].sort());
+  });
+
   it("keeps Prisma access out of App Router modules", () => {
     const appFiles = sourceFiles(path.join(sourceRoot, "app"));
     const violations: string[] = [];
@@ -128,6 +187,20 @@ describe("architecture boundaries", () => {
 
       visit(source);
       expect(usesTransaction, relativePath).toBe(true);
+    }
+  });
+
+  it("routes lesson completion side effects through the shared service", () => {
+    const completionActions = [
+      "features/workspace/actions/submit-lesson-solution.ts",
+      "features/workspace/actions/submit-quiz-attempt.ts",
+      "features/workspace/actions/complete-article-lesson.ts",
+    ];
+
+    for (const relativePath of completionActions) {
+      const source = readFileSync(path.join(sourceRoot, relativePath), "utf8");
+      expect(source, relativePath).toContain("recordLessonCompletion");
+      expect(source, relativePath).not.toContain("awardAchievements");
     }
   });
 });

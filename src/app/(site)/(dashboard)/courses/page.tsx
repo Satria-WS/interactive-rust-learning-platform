@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { headers } from "next/headers";
-import { notFound } from "next/navigation";
 import { Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -12,7 +10,7 @@ import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
 import { Progress } from "@/components/ui/progress";
 import { Select } from "@/components/ui/select";
-import { auth } from "@/lib/auth";
+import { requireCurrentSession } from "@/lib/get-current-session";
 import { getCatalog } from "@/features/curriculum/queries/get-catalog";
 
 export const instant = false;
@@ -42,8 +40,7 @@ export default async function CoursesPage({
     difficulty?: string | string[];
   }>;
 }) {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) notFound();
+  const session = await requireCurrentSession();
 
   const params = await searchParams;
   const query = readParam(params.q);

@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
+import { requireCurrentSession } from "@/lib/get-current-session";
 import { deleteAccountSchema } from "@/features/profile/schemas/profile-schema";
 import type { ActionResponse } from "@/types/action-response";
 
@@ -11,8 +12,7 @@ export async function deleteAccount(
   _state: ActionResponse | null,
   formData: FormData,
 ): Promise<ActionResponse> {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/login");
+  await requireCurrentSession();
 
   const parsed = deleteAccountSchema.safeParse({
     password: String(formData.get("password") ?? ""),

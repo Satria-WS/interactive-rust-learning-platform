@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { headers } from "next/headers";
-import { notFound } from "next/navigation";
 import {
   ArrowRight,
   BookOpen,
@@ -22,7 +20,7 @@ import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
 import { Progress } from "@/components/ui/progress";
 import { StatCard } from "@/components/ui/stat-card";
-import { auth } from "@/lib/auth";
+import { requireCurrentSession } from "@/lib/get-current-session";
 import { getCoursesWithProgress } from "@/features/curriculum/queries/get-courses-with-progress";
 import { getRecentSubmissions } from "@/features/progress/queries/get-recent-submissions";
 import { getUserStats } from "@/features/progress/queries/get-user-stats";
@@ -54,8 +52,7 @@ function formatRelativeTime(date: Date): string {
 }
 
 export default async function LearnPage() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) notFound();
+  const session = await requireCurrentSession();
 
   const [stats, courses, recentSubmissions] = await Promise.all([
     getUserStats(session.user.id),
