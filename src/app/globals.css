@@ -97,6 +97,63 @@
   }
 }
 
+/* Sheet drawer slide: transform-only (GPU-composited, no layout).
+   The drawer is a fixed-position portal, so sliding it off-screen
+   never adds page overflow. */
+@keyframes sheet-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes sheet-slide-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes sheet-slide-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes sheet-slide-out-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes sheet-slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes sheet-slide-out-right {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
 @keyframes result-pop {
   0% {
     opacity: 0;
@@ -156,6 +213,14 @@ html {
   /* Reserve the scrollbar gutter so page content does not shift
      horizontally when vertical overflow appears or disappears. */
   scrollbar-gutter: stable;
+}
+
+/* While Radix (dialogs/sheets) locks body scroll it sets
+   `data-scroll-locked` on <body>. Drop the reserved gutter then, so
+   fixed right-edge panels (position: fixed; right: 0) stay flush with
+   the physical viewport edge instead of stopping at the gutter. */
+html:has(body[data-scroll-locked]) {
+  scrollbar-gutter: auto;
 }
 
 body {

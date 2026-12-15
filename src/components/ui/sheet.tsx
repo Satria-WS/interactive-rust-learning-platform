@@ -32,8 +32,18 @@ export function Sheet({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         className={cn(
-          "top-0 h-dvh max-h-dvh w-[min(20rem,100vw)] max-w-none translate-x-0 translate-y-0 rounded-none p-5 data-[state=closed]:animate-none data-[state=open]:animate-none",
-          side === "left" ? "left-0" : "right-0",
+          // The dialog content is portaled directly under document.body and
+          // uses position: fixed, so these edge anchors resolve against the
+          // viewport, not any ancestor container. Explicit per-edge overrides
+          // cancel the base dialog's centered left-1/2/top-1/2 transforms and
+          // keep the panel flush against the chosen viewport edge.
+          "fixed top-0 bottom-0 z-50 w-[85vw] max-w-sm overflow-x-hidden rounded-none p-5 translate-x-0 translate-y-0",
+          // Slide with transform: translateX(...) only — GPU-composited and
+          // layout-neutral. Fixed boxes never add page overflow, and the
+          // panel itself clips its own horizontal overflow.
+          side === "left"
+            ? "left-0 right-auto data-[state=open]:animate-[sheet-slide-in-left_250ms_ease-out] data-[state=closed]:animate-[sheet-slide-out-left_250ms_ease-in]"
+            : "left-auto right-0 data-[state=open]:animate-[sheet-slide-in-right_250ms_ease-out] data-[state=closed]:animate-[sheet-slide-out-right_250ms_ease-in]",
           className,
         )}
       >
