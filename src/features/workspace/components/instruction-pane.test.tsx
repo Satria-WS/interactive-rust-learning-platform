@@ -144,6 +144,6 @@ describe("InstructionPane", () => {
     expect(html).toContain("Rust reference");
     expect(html).toContain("/cheatsheet");
     expect(html).toContain("/glossary");
-    expect(html).toContain("/cheatsheet#common-errors");
+    expect(html).toContain("/cheatsheet/common-errors");
   });
 });

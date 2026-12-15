@@ -89,7 +89,7 @@ export default function InstructionPane({
           Glossary
         </Link>
         <Link
-          href="/cheatsheet#common-errors"
+          href="/cheatsheet/common-errors"
           className="font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Common errors

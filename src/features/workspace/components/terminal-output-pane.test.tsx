@@ -156,6 +156,6 @@ describe("TerminalOutputPane", () => {
     expect(html).toContain(
       "https://doc.rust-lang.org/error_codes/E0502.html",
     );
-    expect(html).toContain("/cheatsheet#borrow-checker");
+    expect(html).toContain("/cheatsheet/common-errors#borrow-checker");
   });
 });

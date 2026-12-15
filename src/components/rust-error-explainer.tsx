@@ -44,7 +44,11 @@ export default function RustErrorExplainer({ stderr }: { stderr: string }) {
                 <p className="mt-1 text-xs text-amber-800">{known.summary}</p>
               )}
               <Link
-                href={`/cheatsheet#${known?.category ?? "common-errors"}`}
+                href={
+                  known
+                    ? `/cheatsheet/common-errors#${known.category}`
+                    : "/cheatsheet/common-errors"
+                }
                 className="mt-1 inline-block text-xs font-medium text-amber-900 underline underline-offset-2 hover:text-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
               >
                 {known ? `More about ${known.category} errors` : "Error guide"}
