@@ -3,11 +3,13 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useActionState } from "react";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 import { CheckCircle2, Loader2 } from "lucide-react";
-import { toast } from "sonner";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 import { completeArticleLesson } from "@/features/workspace/actions/complete-article-lesson";
 
 export default function CompleteArticleButton({
@@ -41,21 +43,41 @@ export default function CompleteArticleButton({
   }
 
   return (
-    <form action={action} className="space-y-3">
+    <Box
+      component="form"
+      action={action}
+      sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}
+    >
       <input type="hidden" name="lessonSlug" value={lessonSlug} />
-      <Button type="submit" disabled={pending} aria-busy={pending}>
-        {pending ? (
-          <Loader2 className="animate-spin" aria-hidden="true" />
-        ) : (
-          <CheckCircle2 aria-hidden="true" />
-        )}
-        {pending ? "Marking complete…" : "Mark as complete"}
-      </Button>
+      <Box>
+        <Button type="submit" disabled={pending} aria-busy={pending}>
+          {pending ? (
+            <Box
+              component="span"
+              aria-hidden="true"
+              sx={{ display: "inline-flex", animation: "spin 1s linear infinite" }}
+            >
+              <Loader2 size={16} aria-hidden="true" />
+            </Box>
+          ) : (
+            <CheckCircle2 size={16} aria-hidden="true" />
+          )}
+          {pending ? "Marking complete…" : "Mark as complete"}
+        </Button>
+      </Box>
       {state?.message && !state.success ? (
-        <p role="alert" className="text-sm text-danger">
+        <Typography
+          component="p"
+          role="alert"
+          sx={{
+            fontSize: "0.875rem",
+            lineHeight: "1.25rem",
+            color: "error.main",
+          }}
+        >
           {state.message}
-        </p>
+        </Typography>
       ) : null}
-    </form>
+    </Box>
   );
 }

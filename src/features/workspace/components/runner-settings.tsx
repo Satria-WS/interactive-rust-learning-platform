@@ -1,5 +1,8 @@
 "use client";
 
+import Box from "@mui/material/Box";
+import OutlinedInput from "@mui/material/OutlinedInput";
+import Typography from "@mui/material/Typography";
 import { Settings2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -49,6 +52,20 @@ function cratesError(crates: string): string | undefined {
   return invalid ? `"${invalid}" is not a valid crate name.` : undefined;
 }
 
+const fieldLabelSx = {
+  display: "block",
+  fontSize: "0.875rem",
+  lineHeight: "1.25rem",
+  fontWeight: 500,
+} as const;
+
+const helpTextSx = {
+  mt: 0.5,
+  fontSize: "0.75rem",
+  lineHeight: "1rem",
+  color: "text.secondary",
+} as const;
+
 export default function RunnerSettings({
   value,
   onChange,
@@ -76,14 +93,32 @@ export default function RunnerSettings({
           aria-label={`Runner settings: ${value.channel}, edition ${value.edition}, ${value.mode}`}
           title={`${value.channel} · ${value.edition} · ${value.mode}`}
         >
-          <Settings2 aria-hidden="true" />
-          <span className="hidden sm:inline">Runner</span>
+          <Settings2 size={16} aria-hidden="true" />
+          <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+            Runner
+          </Box>
           {hasExtras && (
-            <span className="size-1.5 rounded-full bg-brand" aria-hidden="true" />
+            <Box
+              component="span"
+              sx={{
+                display: "inline-block",
+                width: 6,
+                height: 6,
+                borderRadius: "9999px",
+                bgcolor: "primary.main",
+              }}
+              aria-hidden="true"
+            />
           )}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto">
+      <DialogContent
+        sx={{
+          maxHeight: "90vh",
+          maxWidth: "36rem",
+          overflowY: "auto",
+        }}
+      >
         <DialogHeader>
           <DialogTitle>Runner settings</DialogTitle>
           <DialogDescription>
@@ -92,9 +127,17 @@ export default function RunnerSettings({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid gap-3 sm:grid-cols-3">
-          <label className="space-y-1.5 text-sm font-medium">
-            <span>Edition</span>
+        <Box
+          sx={{
+            display: "grid",
+            gap: 1.5,
+            gridTemplateColumns: { xs: "1fr", sm: "repeat(3, minmax(0, 1fr))" },
+          }}
+        >
+          <Box component="label" sx={{ display: "flex", flexDirection: "column", gap: 0.75 }}>
+            <Typography component="span" sx={fieldLabelSx}>
+              Edition
+            </Typography>
             <Select
               value={value.edition}
               onChange={(event) =>
@@ -106,10 +149,12 @@ export default function RunnerSettings({
               <option value="2021">2021</option>
               <option value="2024">2024</option>
             </Select>
-          </label>
+          </Box>
 
-          <label className="space-y-1.5 text-sm font-medium">
-            <span>Channel</span>
+          <Box component="label" sx={{ display: "flex", flexDirection: "column", gap: 0.75 }}>
+            <Typography component="span" sx={fieldLabelSx}>
+              Channel
+            </Typography>
             <Select
               value={value.channel}
               onChange={(event) =>
@@ -120,10 +165,12 @@ export default function RunnerSettings({
               <option value="beta">beta</option>
               <option value="nightly">nightly</option>
             </Select>
-          </label>
+          </Box>
 
-          <label className="space-y-1.5 text-sm font-medium">
-            <span>Mode</span>
+          <Box component="label" sx={{ display: "flex", flexDirection: "column", gap: 0.75 }}>
+            <Typography component="span" sx={fieldLabelSx}>
+              Mode
+            </Typography>
             <Select
               value={value.mode}
               onChange={(event) =>
@@ -133,32 +180,39 @@ export default function RunnerSettings({
               <option value="debug">debug</option>
               <option value="release">release</option>
             </Select>
-          </label>
-        </div>
+          </Box>
+        </Box>
 
-        <div>
-          <label htmlFor="runner-stdin" className="text-sm font-medium">
+        <Box>
+          <Typography component="label" htmlFor="runner-stdin" sx={fieldLabelSx}>
             Standard input
-          </label>
-          <textarea
+          </Typography>
+          <OutlinedInput
             id="runner-stdin"
-            rows={4}
+            multiline
+            minRows={4}
             value={value.stdin}
             onChange={(event) => update("stdin", event.target.value)}
             aria-describedby="runner-stdin-help"
             placeholder="Text passed to std::io::stdin()"
-            className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 font-mono text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            sx={{
+              mt: 0.5,
+              width: "100%",
+              fontFamily: (theme) => theme.fontFamilyMono,
+              fontSize: "0.875rem",
+              bgcolor: "background.paper",
+            }}
           />
-          <p id="runner-stdin-help" className="mt-1 text-xs text-muted-foreground">
+          <Typography component="p" id="runner-stdin-help" sx={helpTextSx}>
             Non-empty input switches the run to the Playground WebSocket API,
             which can deliver stdin.
-          </p>
-        </div>
+          </Typography>
+        </Box>
 
-        <div>
-          <label htmlFor="runner-crates" className="text-sm font-medium">
+        <Box>
+          <Typography component="label" htmlFor="runner-crates" sx={fieldLabelSx}>
             Crates
-          </label>
+          </Typography>
           <Input
             id="runner-crates"
             value={value.crates}
@@ -167,19 +221,39 @@ export default function RunnerSettings({
             aria-invalid={Boolean(error)}
             error={error}
             placeholder="rand, serde, regex"
-            className="mt-1"
+            sx={{ mt: 0.5 }}
           />
-          <p id="runner-crates-help" className="mt-1 text-xs text-muted-foreground">
+          <Typography component="p" id="runner-crates-help" sx={helpTextSx}>
             Comma-separated crate names available in the Playground (maximum 10).
-          </p>
+          </Typography>
           {error ? (
-            <p className="mt-1 text-sm text-danger" role="alert">
+            <Typography
+              component="p"
+              sx={{
+                mt: 0.5,
+                fontSize: "0.875rem",
+                lineHeight: "1.25rem",
+                color: "error.main",
+              }}
+              role="alert"
+            >
               {error}
-            </p>
+            </Typography>
           ) : null}
-        </div>
+        </Box>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 1.5,
+            borderTop: "1px solid",
+            borderColor: "divider",
+            pt: 2,
+          }}
+        >
           <Button
             type="button"
             size="sm"
@@ -193,7 +267,7 @@ export default function RunnerSettings({
               Done
             </Button>
           </DialogClose>
-        </div>
+        </Box>
       </DialogContent>
     </Dialog>
   );

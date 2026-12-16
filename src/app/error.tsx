@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Box from "@mui/material/Box";
 
 import { ErrorState } from "@/components/ui/error-state";
 
@@ -16,7 +17,18 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-background px-6 py-12">
+    <Box
+      sx={{
+        display: "flex",
+        minHeight: "100dvh",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: "background.default",
+        px: 3,
+        py: 6,
+      }}
+    >
       <ErrorState
         title="Application error"
         description="Something went wrong before the page could render. Try again, or go back to the dashboard."
@@ -24,6 +36,6 @@ export default function GlobalError({
         backHref="/"
         backLabel="Go home"
       />
-    </div>
+    </Box>
   );
 }

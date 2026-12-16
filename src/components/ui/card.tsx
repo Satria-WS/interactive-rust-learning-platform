@@ -1,37 +1,57 @@
+﻿"use client";
+
 import * as React from "react";
+import MuiCard from "@mui/material/Card";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import type { SxProps, Theme } from "@mui/material/styles";
 
-import { cn } from "@/lib/utils";
+type CardSlotProps<T extends Element> = Omit<
+  React.HTMLAttributes<T>,
+  "color"
+> & { sx?: SxProps<Theme> };
 
-const Card = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn(
-      "rounded-xl border border-border bg-surface shadow-sm",
-      className,
-    )}
-    {...props}
-  />
-));
+function mergeSx(defaultSx: SxProps<Theme>, sx?: SxProps<Theme>): SxProps<Theme> {
+  return [defaultSx, ...(Array.isArray(sx) ? sx : [sx])];
+}
+
+const Card = React.forwardRef<HTMLDivElement, CardSlotProps<HTMLDivElement>>(
+  ({ className, ...props }, ref) => (
+    <MuiCard ref={ref} className={className} {...props} />
+  ),
+);
 Card.displayName = "Card";
 
 const CardHeader = React.forwardRef<
   HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("flex flex-col space-y-1 p-6", className)} {...props} />
+  CardSlotProps<HTMLDivElement>
+>(({ className, sx, ...props }, ref) => (
+  <Box
+    ref={ref}
+    className={className}
+    sx={mergeSx({ display: "flex", flexDirection: "column", gap: 1, p: 3 }, sx)}
+    {...props}
+  />
 ));
 CardHeader.displayName = "CardHeader";
 
 const CardTitle = React.forwardRef<
   HTMLHeadingElement,
-  React.HTMLAttributes<HTMLHeadingElement>
->(({ className, ...props }, ref) => (
-  <h3
+  CardSlotProps<HTMLHeadingElement>
+>(({ className, sx, ...props }, ref) => (
+  <Typography
     ref={ref}
-    className={cn("text-lg font-bold tracking-tight", className)}
+    component="h3"
+    className={className}
+    sx={mergeSx(
+      {
+        fontSize: "1.125rem",
+        lineHeight: "1.75rem",
+        fontWeight: 700,
+        letterSpacing: "-0.025em",
+      },
+      sx,
+    )}
     {...props}
   />
 ));
@@ -39,11 +59,16 @@ CardTitle.displayName = "CardTitle";
 
 const CardDescription = React.forwardRef<
   HTMLParagraphElement,
-  React.HTMLAttributes<HTMLParagraphElement>
->(({ className, ...props }, ref) => (
-  <p
+  CardSlotProps<HTMLParagraphElement>
+>(({ className, sx, ...props }, ref) => (
+  <Typography
     ref={ref}
-    className={cn("text-sm text-muted-foreground", className)}
+    component="p"
+    className={className}
+    sx={mergeSx(
+      { fontSize: "0.875rem", lineHeight: "1.25rem", color: "text.secondary" },
+      sx,
+    )}
     {...props}
   />
 ));
@@ -51,19 +76,25 @@ CardDescription.displayName = "CardDescription";
 
 const CardContent = React.forwardRef<
   HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("p-6 pt-0", className)} {...props} />
+  CardSlotProps<HTMLDivElement>
+>(({ className, sx, ...props }, ref) => (
+  <Box
+    ref={ref}
+    className={className}
+    sx={mergeSx({ p: 3, pt: 0 }, sx)}
+    {...props}
+  />
 ));
 CardContent.displayName = "CardContent";
 
 const CardFooter = React.forwardRef<
   HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div
+  CardSlotProps<HTMLDivElement>
+>(({ className, sx, ...props }, ref) => (
+  <Box
     ref={ref}
-    className={cn("flex items-center p-6 pt-0", className)}
+    className={className}
+    sx={mergeSx({ display: "flex", alignItems: "center", p: 3, pt: 0 }, sx)}
     {...props}
   />
 ));

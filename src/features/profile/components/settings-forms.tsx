@@ -2,7 +2,8 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
+import Box from "@mui/material/Box";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,16 +19,42 @@ import { sendVerificationEmail } from "@/features/profile/actions/send-verificat
 import { updateProfile } from "@/features/profile/actions/update-profile";
 import type { ActionResponse } from "@/types/action-response";
 
+const cardSx = { scrollMarginTop: "6rem" } as const;
+const cardContentColumnSx = {
+  p: 3,
+  pt: 0,
+  display: "flex",
+  flexDirection: "column",
+  gap: 1.5,
+} as const;
+const formColumnSx = {
+  display: "flex",
+  flexDirection: "column",
+  gap: 2,
+} as const;
+const inlineFormSx = {
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: 1.5,
+} as const;
+
 function StatusMessage({ state }: { state: ActionResponse | null }) {
   if (!state?.message) return null;
   return (
-    <p
+    <Box
+      component="p"
       role="status"
       aria-live="polite"
-      className={state.success ? "text-sm text-green-700" : "text-sm text-red-600"}
+      sx={{
+        m: 0,
+        fontSize: "0.875rem",
+        lineHeight: "1.25rem",
+        color: state.success ? "success.main" : "error.main",
+      }}
     >
       {state.message}
-    </p>
+    </Box>
   );
 }
 
@@ -40,7 +67,20 @@ function FieldError({
 }) {
   const message = errors?.[name]?.[0];
   if (!message) return null;
-  return <p className="mt-1 text-sm text-red-600">{message}</p>;
+  return (
+    <Box
+      component="p"
+      sx={{
+        m: 0,
+        mt: 1,
+        fontSize: "0.875rem",
+        lineHeight: "1.25rem",
+        color: "error.main",
+      }}
+    >
+      {message}
+    </Box>
+  );
 }
 
 export default function SettingsForms({
@@ -105,14 +145,14 @@ export default function SettingsForms({
   }, [sessionState]);
 
   return (
-    <div className="space-y-6">
-      <Card id="profile" className="scroll-mt-24">
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+      <Card id="profile" sx={cardSx}>
         <CardHeader>
           <CardTitle>Profile</CardTitle>
         </CardHeader>
         <CardContent>
-          <form action={profileAction} className="space-y-4">
-            <div>
+          <Box component="form" action={profileAction} sx={formColumnSx}>
+            <Box>
               <Label htmlFor="settings-name">Name</Label>
               <Input
                 id="settings-name"
@@ -121,53 +161,70 @@ export default function SettingsForms({
                 required
               />
               <FieldError errors={profileState?.errors} name="name" />
-            </div>
-            <div>
+            </Box>
+            <Box>
               <Label htmlFor="settings-email">Email</Label>
               <Input id="settings-email" value={email} disabled />
-              <p className="mt-1 text-xs text-zinc-600">
+              <Box
+                component="p"
+                sx={{
+                  m: 0,
+                  mt: 1,
+                  fontSize: "0.75rem",
+                  lineHeight: "1rem",
+                  color: "text.secondary",
+                }}
+              >
                 Email changes are not available yet.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
+              </Box>
+            </Box>
+            <Box sx={inlineFormSx}>
               <Button type="submit" disabled={profilePending}>
                 {profilePending ? "Saving…" : "Save profile"}
               </Button>
               <StatusMessage state={profileState} />
-            </div>
-          </form>
+            </Box>
+          </Box>
         </CardContent>
       </Card>
 
-      <Card id="security" className="scroll-mt-24">
+      <Card id="security" sx={cardSx}>
         <CardHeader>
           <CardTitle>Email verification</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="flex items-center gap-2 text-sm">
+        <CardContent sx={cardContentColumnSx}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              fontSize: "0.875rem",
+              lineHeight: "1.25rem",
+            }}
+          >
             <span>Status:</span>
             <Badge variant={emailVerified ? "default" : "secondary"}>
               {emailVerified ? "Verified" : "Not verified"}
             </Badge>
-          </div>
+          </Box>
           {!emailVerified && (
-            <form action={verifyAction} className="flex flex-wrap items-center gap-3">
+            <Box component="form" action={verifyAction} sx={inlineFormSx}>
               <Button type="submit" variant="outline" disabled={verifyPending}>
                 {verifyPending ? "Sending…" : "Resend verification email"}
               </Button>
               <StatusMessage state={verifyState} />
-            </form>
+            </Box>
           )}
         </CardContent>
       </Card>
 
-      <Card id="password" className="scroll-mt-24">
+      <Card id="password" sx={cardSx}>
         <CardHeader>
           <CardTitle>Change password</CardTitle>
         </CardHeader>
         <CardContent>
-          <form action={passwordAction} className="space-y-4">
-            <div>
+          <Box component="form" action={passwordAction} sx={formColumnSx}>
+            <Box>
               <Label htmlFor="current-password">Current password</Label>
               <PasswordInput
                 id="current-password"
@@ -179,9 +236,18 @@ export default function SettingsForms({
                 errors={passwordState?.errors}
                 name="currentPassword"
               />
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
+            </Box>
+            <Box
+              sx={{
+                display: "grid",
+                gap: 2,
+                gridTemplateColumns: {
+                  xs: "minmax(0, 1fr)",
+                  sm: "repeat(2, minmax(0, 1fr))",
+                },
+              }}
+            >
+              <Box>
                 <Label htmlFor="new-password">New password</Label>
                 <PasswordInput
                   id="new-password"
@@ -193,8 +259,8 @@ export default function SettingsForms({
                   errors={passwordState?.errors}
                   name="newPassword"
                 />
-              </div>
-              <div>
+              </Box>
+              <Box>
                 <Label htmlFor="confirm-password">Confirm new password</Label>
                 <PasswordInput
                   id="confirm-password"
@@ -206,45 +272,83 @@ export default function SettingsForms({
                   errors={passwordState?.errors}
                   name="confirmPassword"
                 />
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
+              </Box>
+            </Box>
+            <Box sx={inlineFormSx}>
               <Button type="submit" disabled={passwordPending}>
                 {passwordPending ? "Changing…" : "Change password"}
               </Button>
               <StatusMessage state={passwordState} />
-            </div>
-          </form>
+            </Box>
+          </Box>
         </CardContent>
       </Card>
 
-      <Card id="sessions" className="scroll-mt-24">
+      <Card id="sessions" sx={cardSx}>
         <CardHeader>
           <CardTitle>Sessions</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
-          <p className="text-sm text-zinc-600">
+        <CardContent sx={cardContentColumnSx}>
+          <Box
+            component="p"
+            sx={{
+              m: 0,
+              fontSize: "0.875rem",
+              lineHeight: "1.25rem",
+              color: "text.secondary",
+            }}
+          >
             Sign out every other device that is currently signed in.
-          </p>
-          <form action={sessionAction} className="flex flex-wrap items-center gap-3">
+          </Box>
+          <Box component="form" action={sessionAction} sx={inlineFormSx}>
             <Button type="submit" variant="outline" disabled={sessionPending}>
               {sessionPending ? "Signing out…" : "Sign out other sessions"}
             </Button>
             <StatusMessage state={sessionState} />
-          </form>
+          </Box>
         </CardContent>
       </Card>
 
-      <Card id="danger" className="scroll-mt-24 border-danger/30">
+      <Card
+        id="danger"
+        sx={{
+          ...cardSx,
+          borderColor: (theme) =>
+            `color-mix(in srgb, ${theme.palette.error.main} 30%, transparent)`,
+        }}
+      >
         <CardHeader>
-          <CardTitle className="text-danger">Delete account</CardTitle>
+          <CardTitle
+            sx={{
+              fontSize: "1.125rem",
+              lineHeight: "1.75rem",
+              fontWeight: 700,
+              letterSpacing: "-0.025em",
+              color: "error.main",
+            }}
+          >
+            Delete account
+          </CardTitle>
         </CardHeader>
         <CardContent>
-          <form ref={deleteFormRef} action={deleteAction} className="space-y-4">
-            <p className="text-sm text-muted-foreground">
+          <Box
+            component="form"
+            ref={deleteFormRef}
+            action={deleteAction}
+            sx={formColumnSx}
+          >
+            <Box
+              component="p"
+              sx={{
+                m: 0,
+                fontSize: "0.875rem",
+                lineHeight: "1.25rem",
+                color: "text.secondary",
+              }}
+            >
               This permanently deletes your account, progress, and submissions.
-            </p>
-            <div>
+            </Box>
+            <Box>
               <Label htmlFor="delete-password">Confirm with your password</Label>
               <PasswordInput
                 id="delete-password"
@@ -253,8 +357,8 @@ export default function SettingsForms({
                 required
               />
               <FieldError errors={deleteState?.errors} name="password" />
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
+            </Box>
+            <Box sx={inlineFormSx}>
               <Button
                 type="button"
                 variant="destructive"
@@ -264,8 +368,8 @@ export default function SettingsForms({
                 {deletePending ? "Deleting…" : "Delete account"}
               </Button>
               <StatusMessage state={deleteState} />
-            </div>
-          </form>
+            </Box>
+          </Box>
         </CardContent>
       </Card>
 
@@ -289,6 +393,6 @@ export default function SettingsForms({
           deleteFormRef.current?.requestSubmit();
         }}
       />
-    </div>
+    </Box>
   );
 }

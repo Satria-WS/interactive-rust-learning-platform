@@ -1,4 +1,6 @@
 import Link from "next/link";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,7 +33,18 @@ export default async function AdminCoursesPage() {
     Math.max(0, ...curriculum.map((course) => course.orderIndex)) + 1;
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-8 px-4 py-8 sm:px-6">
+    <Box
+      sx={{
+        mx: "auto",
+        width: "100%",
+        maxWidth: "72rem",
+        display: "flex",
+        flexDirection: "column",
+        gap: 4,
+        px: { xs: 2, sm: 3 },
+        py: 4,
+      }}
+    >
       <PageHeader
         title="Admin studio"
         description="Create courses and modules, then author lessons and their private test harnesses. New courses start as drafts."
@@ -45,33 +58,93 @@ export default async function AdminCoursesPage() {
       <CreateCourseForm orderIndex={nextCourseOrder} />
 
       {curriculum.length > 0 ? (
-        <nav aria-label="Jump to course" className="flex flex-wrap gap-2">
+        <Box
+          component="nav"
+          aria-label="Jump to course"
+          sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}
+        >
           {curriculum.map((course) => (
-            <a
+            <Box
+              component="a"
               key={course.id}
               href={`#course-${course.id}`}
-              className="rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-muted-foreground hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              sx={{
+                borderRadius: "9999px",
+                border: "1px solid var(--mui-palette-divider)",
+                backgroundColor: "var(--mui-palette-background-paper)",
+                px: 1.5,
+                py: 0.5,
+                fontSize: "0.75rem",
+                fontWeight: 500,
+                color: "text.secondary",
+                "&:hover": {
+                  borderColor: "var(--mui-palette-primary-main)",
+                  color: "primary.main",
+                },
+                "&:focus-visible": {
+                  outline: "2px solid var(--mui-palette-primary-main)",
+                  outlineOffset: 2,
+                },
+              }}
             >
               {course.title}
-            </a>
+            </Box>
           ))}
-        </nav>
+        </Box>
       ) : null}
 
-      <section className="space-y-6" aria-label="Course curriculum">
+      <Box
+        component="section"
+        aria-label="Course curriculum"
+        sx={{ display: "flex", flexDirection: "column", gap: 3 }}
+      >
         {curriculum.map((course) => (
-          <article
+          <Box
+            component="article"
             key={course.id}
             id={`course-${course.id}`}
-            className="scroll-mt-24 space-y-5 rounded-xl border border-border bg-surface p-5"
+            sx={{
+              scrollMarginTop: 96,
+              display: "flex",
+              flexDirection: "column",
+              gap: 2.5,
+              borderRadius: "12px",
+              border: "1px solid var(--mui-palette-divider)",
+              backgroundColor: "var(--mui-palette-background-paper)",
+              p: 2.5,
+            }}
           >
-            <header className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 className="text-xl font-bold">{course.title}</h2>
-                <p className="mt-1 text-sm text-muted-foreground">
+            <Box
+              component="header"
+              sx={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "flex-start",
+                justifyContent: "space-between",
+                gap: 1.5,
+              }}
+            >
+              <Box>
+                <Typography
+                  component="h2"
+                  sx={{
+                    fontSize: "1.25rem",
+                    lineHeight: "1.75rem",
+                    fontWeight: 700,
+                  }}
+                >
+                  {course.title}
+                </Typography>
+                <Typography
+                  component="p"
+                  sx={{ mt: 0.5, fontSize: "0.875rem", color: "text.secondary" }}
+                >
                   {course.description}
-                </p>
-                <p className="mt-2 text-xs text-muted-foreground">
+                </Typography>
+                <Typography
+                  component="p"
+                  sx={{ mt: 1, fontSize: "0.75rem", color: "text.secondary" }}
+                >
                   /{course.slug} · {course.modules.length}{" "}
                   {course.modules.length === 1 ? "module" : "modules"} ·{" "}
                   {course.modules.reduce(
@@ -84,9 +157,16 @@ export default async function AdminCoursesPage() {
                   ) === 1
                     ? "lesson"
                     : "lessons"}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
+                </Typography>
+              </Box>
+              <Box
+                sx={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  gap: 1,
+                }}
+              >
                 <DifficultyBadge difficulty={course.difficulty} />
                 <Badge variant={course.isPublished ? "success" : "secondary"}>
                   {course.isPublished ? "Published" : "Draft"}
@@ -96,8 +176,8 @@ export default async function AdminCoursesPage() {
                   id={course.id}
                   name={course.title}
                 />
-              </div>
-            </header>
+              </Box>
+            </Box>
 
             <AdminDisclosure
               title="Course details"
@@ -120,13 +200,25 @@ export default async function AdminCoursesPage() {
             {course.isPublished &&
             (course.modules.length === 0 ||
               course.modules.every((module) => module.lessons.length === 0)) ? (
-              <p className="rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning">
+              <Typography
+                component="p"
+                sx={{
+                  borderRadius: "8px",
+                  backgroundColor: "var(--mui-palette-warningSoft)",
+                  px: 1.5,
+                  py: 1,
+                  fontSize: "0.875rem",
+                  color: "warning.main",
+                }}
+              >
                 This course is published but has no lessons yet. Add at least one
                 lesson before sharing it with learners.
-              </p>
+              </Typography>
             ) : null}
 
-            <div className="space-y-4">
+            <Box
+              sx={{ display: "flex", flexDirection: "column", gap: 2 }}
+            >
               {course.modules.map((module) => {
                 const nextLessonOrder =
                   Math.max(0, ...module.lessons.map((lesson) => lesson.orderIndex)) +
@@ -143,19 +235,35 @@ export default async function AdminCoursesPage() {
                     badge={<Badge variant="secondary">Module</Badge>}
                   >
                     <ModuleEditorForm module={module} />
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs text-muted-foreground">
+                    <Box
+                      sx={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 1,
+                      }}
+                    >
+                      <Typography
+                        component="p"
+                        sx={{
+                          fontSize: "0.75rem",
+                          color: "text.secondary",
+                        }}
+                      >
                         Deleting this module also deletes its lessons and learner
                         progress.
-                      </p>
+                      </Typography>
                       <AdminDeleteControl
                         kind="module"
                         id={module.id}
                         name={module.title}
                       />
-                    </div>
+                    </Box>
 
-                    <div className="space-y-3">
+                    <Box
+                      sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}
+                    >
                       {module.lessons.map((lesson) => (
                         <AdminDisclosure
                           key={lesson.id}
@@ -182,7 +290,14 @@ export default async function AdminCoursesPage() {
                               orderIndex: lesson.orderIndex,
                             }}
                           />
-                          <div className="flex flex-wrap items-center gap-2">
+                          <Box
+                            sx={{
+                              display: "flex",
+                              flexWrap: "wrap",
+                              alignItems: "center",
+                              gap: 1,
+                            }}
+                          >
                             {lesson.lessonType === "CODING" ? (
                               <TestHarnessPreview
                                 lessonId={lesson.id}
@@ -196,7 +311,7 @@ export default async function AdminCoursesPage() {
                                 </Link>
                               </Button>
                             ) : null}
-                          </div>
+                          </Box>
                           {lesson.lessonType === "QUIZ" ? (
                             <QuizEditorForm
                               lessonId={lesson.id}
@@ -206,11 +321,20 @@ export default async function AdminCoursesPage() {
                         </AdminDisclosure>
                       ))}
                       {module.lessons.length === 0 ? (
-                        <p className="rounded-lg border border-dashed border-border p-3 text-sm text-muted-foreground">
+                        <Typography
+                          component="p"
+                          sx={{
+                            borderRadius: "8px",
+                            border: "1px dashed var(--mui-palette-divider)",
+                            p: 1.5,
+                            fontSize: "0.875rem",
+                            color: "text.secondary",
+                          }}
+                        >
                           No lessons in this module yet.
-                        </p>
+                        </Typography>
                       ) : null}
-                    </div>
+                    </Box>
 
                     <AddLessonForm
                       moduleId={module.id}
@@ -219,7 +343,7 @@ export default async function AdminCoursesPage() {
                   </AdminDisclosure>
                 );
               })}
-            </div>
+            </Box>
 
             <CreateModuleForm
               courseId={course.id}
@@ -228,7 +352,7 @@ export default async function AdminCoursesPage() {
                 1
               }
             />
-          </article>
+          </Box>
         ))}
         {curriculum.length === 0 ? (
           <EmptyState
@@ -236,7 +360,7 @@ export default async function AdminCoursesPage() {
             description="Create a course above to start building the curriculum."
           />
         ) : null}
-      </section>
-    </div>
+      </Box>
+    </Box>
   );
 }

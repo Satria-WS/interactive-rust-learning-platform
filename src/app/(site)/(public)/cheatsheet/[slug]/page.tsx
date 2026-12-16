@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import Typography from "@mui/material/Typography";
 
 import { RustCheatSheetBrowser } from "@/components/rust-cheatsheet-browser";
 import { RustCheatSheetErrors } from "@/components/rust-cheatsheet-errors";
@@ -35,10 +36,14 @@ export default async function CheatsheetDetailPage({
   return (
     <Suspense
       fallback={
-        <PageContainer className="py-10">
-          <p role="status" className="text-sm text-muted-foreground">
+        <PageContainer sx={{ py: 5 }}>
+          <Typography
+            component="p"
+            role="status"
+            sx={{ fontSize: "0.875rem", color: "text.secondary" }}
+          >
             Loading cheatsheet…
-          </p>
+          </Typography>
         </PageContainer>
       }
     >
@@ -58,7 +63,7 @@ async function CheatsheetDetail({
 
   if (detail.kind === "errors") {
     return (
-      <PageContainer className="space-y-8 py-10">
+      <PageContainer sx={{ py: 5, display: "flex", flexDirection: "column", gap: 4 }}>
         <PageHeader
           breadcrumbs={[
             { label: "Cheatsheets", href: "/cheatsheet" },
@@ -74,7 +79,7 @@ async function CheatsheetDetail({
   }
 
   return (
-    <PageContainer className="space-y-8 py-10">
+    <PageContainer sx={{ py: 5, display: "flex", flexDirection: "column", gap: 4 }}>
       <PageHeader
         breadcrumbs={[
           { label: "Cheatsheets", href: "/cheatsheet" },

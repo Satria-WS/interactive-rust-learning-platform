@@ -1,11 +1,11 @@
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { renderWithThemeProvider } from "@/lib/test-utils";
 import { RustCheatSheetErrors } from "./rust-cheatsheet-errors";
 
 describe("RustCheatSheetErrors", () => {
   it("preserves error category anchors and rustc explanation links", () => {
-    const html = renderToStaticMarkup(<RustCheatSheetErrors />);
+    const html = renderWithThemeProvider(<RustCheatSheetErrors />);
 
     expect(html).toContain('id="common-errors"');
     expect(html).toContain('id="ownership"');

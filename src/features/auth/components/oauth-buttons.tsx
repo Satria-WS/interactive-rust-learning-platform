@@ -1,3 +1,5 @@
+import Box from "@mui/material/Box";
+
 import { Button } from "@/components/ui/button";
 import { signInWithProvider } from "@/features/auth/actions/sign-in-social";
 import type { OAuthProvider } from "@/features/auth/providers";
@@ -17,23 +19,49 @@ export default function OAuthButtons({
   if (providers.length === 0) return null;
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-3 text-xs uppercase tracking-wide text-muted-foreground">
-        <span className="h-px flex-1 bg-border" />
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: 1.5,
+          fontSize: "0.75rem",
+          lineHeight: "1rem",
+          textTransform: "uppercase",
+          letterSpacing: "0.025em",
+          color: "text.secondary",
+        }}
+      >
+        <Box
+          component="span"
+          sx={{ height: "1px", flex: 1, backgroundColor: "divider" }}
+        />
         or continue with
-        <span className="h-px flex-1 bg-border" />
-      </div>
-      <div className="grid gap-2 sm:grid-cols-2">
+        <Box
+          component="span"
+          sx={{ height: "1px", flex: 1, backgroundColor: "divider" }}
+        />
+      </Box>
+      <Box
+        sx={{
+          display: "grid",
+          gap: 1,
+          gridTemplateColumns: {
+            xs: "minmax(0, 1fr)",
+            sm: "repeat(2, minmax(0, 1fr))",
+          },
+        }}
+      >
         {providers.map((provider) => (
           <form key={provider} action={signInWithProvider}>
             <input type="hidden" name="provider" value={provider} />
             {next ? <input type="hidden" name="next" value={next} /> : null}
-            <Button type="submit" variant="outline" className="w-full">
+            <Button type="submit" variant="outline" sx={{ width: "100%" }}>
               Continue with {labels[provider]}
             </Button>
           </form>
         ))}
-      </div>
-    </div>
+      </Box>
+    </Box>
   );
 }

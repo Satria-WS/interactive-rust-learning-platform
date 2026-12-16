@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 
 import { Alert } from "@/components/ui/alert";
 import { getCurrentSession } from "@/lib/get-current-session";
@@ -49,14 +51,38 @@ export default async function LoginPage({
 
   return (
     <>
-      <h1 className="text-2xl font-black tracking-tight text-foreground">
+      <Typography
+        component="h1"
+        sx={{
+          fontSize: "1.5rem",
+          lineHeight: "2rem",
+          fontWeight: 900,
+          letterSpacing: "-0.025em",
+          color: "text.primary",
+        }}
+      >
         Welcome back
-      </h1>
-      <p className="mt-2 text-sm text-muted-foreground">
+      </Typography>
+      <Typography
+        component="p"
+        sx={{
+          mt: 1,
+          fontSize: "0.875rem",
+          lineHeight: "1.25rem",
+          color: "text.secondary",
+        }}
+      >
         Sign in to continue your Rust practice.
-      </p>
+      </Typography>
 
-      <div className="mt-5 space-y-3">
+      <Box
+        sx={{
+          mt: 2.5,
+          display: "flex",
+          flexDirection: "column",
+          gap: 1.5,
+        }}
+      >
         {reset ? (
           <Alert variant="success">
             Password reset. Sign in with your new password.
@@ -71,11 +97,11 @@ export default async function LoginPage({
           <Alert variant="info">You have been signed out.</Alert>
         ) : null}
         {oauthError ? <Alert variant="danger">{oauthError}</Alert> : null}
-      </div>
+      </Box>
 
-      <div className="mt-6">
+      <Box sx={{ mt: 3 }}>
         <LoginForm next={next} providers={getEnabledProviders()} />
-      </div>
+      </Box>
     </>
   );
 }

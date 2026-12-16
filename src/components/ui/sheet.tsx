@@ -1,15 +1,23 @@
 "use client";
 
 import * as React from "react";
+import Box from "@mui/material/Box";
+import Drawer from "@mui/material/Drawer";
+import IconButton from "@mui/material/IconButton";
+import Typography from "@mui/material/Typography";
+import { X } from "lucide-react";
 
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { cn } from "@/lib/utils";
+const visuallyHidden = {
+  border: 0,
+  clip: "rect(0 0 0 0)",
+  height: "1px",
+  margin: "-1px",
+  overflow: "hidden",
+  padding: 0,
+  position: "absolute",
+  whiteSpace: "nowrap",
+  width: "1px",
+} as const;
 
 export function Sheet({
   open,
@@ -28,37 +36,107 @@ export function Sheet({
   className?: string;
   children: React.ReactNode;
 }) {
+  const titleId = React.useId();
+  const descriptionId = React.useId();
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className={cn(
-          // The dialog content is portaled directly under document.body and
-          // uses position: fixed, so these edge anchors resolve against the
-          // viewport, not any ancestor container. Explicit per-edge overrides
-          // cancel the base dialog's centered left-1/2/top-1/2 transforms and
-          // keep the panel flush against the chosen viewport edge.
-          "fixed top-0 bottom-0 z-50 w-[85vw] max-w-sm overflow-x-hidden rounded-none p-5 translate-x-0 translate-y-0",
-          // Slide with transform: translateX(...) only — GPU-composited and
-          // layout-neutral. Fixed boxes never add page overflow, and the
-          // panel itself clips its own horizontal overflow.
-          side === "left"
-            ? "left-0 right-auto data-[state=open]:animate-[sheet-slide-in-left_250ms_ease-out] data-[state=closed]:animate-[sheet-slide-out-left_250ms_ease-in]"
-            : "left-auto right-0 data-[state=open]:animate-[sheet-slide-in-right_250ms_ease-out] data-[state=closed]:animate-[sheet-slide-out-right_250ms_ease-in]",
+    <Drawer
+      anchor={side}
+      variant="temporary"
+      open={open}
+      onClose={() => onOpenChange(false)}
+      transitionDuration={{ enter: 250, exit: 250 }}
+      ModalProps={{
+        role: "dialog",
+        "aria-modal": true,
+        "aria-labelledby": titleId,
+        "aria-describedby": descriptionId,
+      }}
+      slotProps={{
+        paper: {
           className,
-        )}
+          sx: {
+            position: "relative",
+            display: "flex",
+            flexDirection: "column",
+            width: "85vw",
+            maxWidth: 384,
+            height: "100%",
+            overflowX: "hidden",
+            p: 2.5,
+          },
+        },
+      }}
+    >
+      <IconButton
+        type="button"
+        aria-label="Close"
+        onClick={() => onOpenChange(false)}
+        sx={{
+          position: "absolute",
+          right: 16,
+          top: 16,
+          borderRadius: 0.5,
+          p: 0.5,
+          color: "text.secondary",
+          opacity: 0.8,
+          "&:hover": {
+            backgroundColor: "var(--surface-muted)",
+            opacity: 1,
+          },
+        }}
       >
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          {description ? (
-            <DialogDescription>{description}</DialogDescription>
-          ) : (
-            <DialogDescription className="sr-only">
-              Navigation menu
-            </DialogDescription>
-          )}
-        </DialogHeader>
-        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
-      </DialogContent>
-    </Dialog>
+        <X size={16} aria-hidden="true" />
+      </IconButton>
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 0.75,
+          pr: 3,
+          textAlign: "left",
+        }}
+      >
+        <Typography
+          component="h2"
+          id={titleId}
+          sx={{
+            fontSize: "1.125rem",
+            lineHeight: "1.75rem",
+            fontWeight: 700,
+            letterSpacing: "-0.025em",
+          }}
+        >
+          {title}
+        </Typography>
+        {description ? (
+          <Typography
+            component="p"
+            id={descriptionId}
+            sx={{
+              fontSize: "0.875rem",
+              lineHeight: "1.25rem",
+              color: "text.secondary",
+            }}
+          >
+            {description}
+          </Typography>
+        ) : (
+          <Box component="p" id={descriptionId} sx={visuallyHidden}>
+            Navigation menu
+          </Box>
+        )}
+      </Box>
+      <Box
+        sx={{
+          minHeight: 0,
+          flex: 1,
+          overflowY: "auto",
+          mt: 2,
+        }}
+      >
+        {children}
+      </Box>
+    </Drawer>
   );
 }

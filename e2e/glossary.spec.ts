@@ -9,7 +9,7 @@ test("glossary search finds new terms and long examples stay within mobile viewp
   const search = page.getByRole("searchbox", { name: "Search terms" });
   await search.fill("HashMap");
   await expect(page.getByText("HashMap", { exact: true })).toBeVisible();
-  await expect(page.getByRole("status")).toContainText("1 of");
+  await expect(page.locator('p[role="status"]')).toContainText("1 of");
 
   await search.fill("");
   const hasHorizontalOverflow = await page.evaluate(

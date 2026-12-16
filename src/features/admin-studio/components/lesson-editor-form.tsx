@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import Box from "@mui/material/Box";
+import { toast } from "@/components/ui/toast";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -34,6 +35,14 @@ type LessonEditorProps = {
   };
   onSaved?: () => void;
 };
+
+const monoTextareaSx = {
+  "& textarea": {
+    fontFamily: (theme: { fontFamilyMono: string }) => theme.fontFamilyMono,
+    fontSize: "0.875rem",
+    lineHeight: "1.25rem",
+  },
+} as const;
 
 export default function LessonEditorForm({
   lesson,
@@ -104,12 +113,25 @@ export default function LessonEditorForm({
         <CardTitle>{lesson.id ? `Edit: ${lesson.title}` : "New lesson"}</CardTitle>
       </CardHeader>
       <CardContent>
-        <form action={handleSubmit} className="space-y-4">
+        <Box
+          component="form"
+          action={handleSubmit}
+          sx={{ display: "flex", flexDirection: "column", gap: 2 }}
+        >
           <input type="hidden" name="id" value={lesson.id ?? ""} />
           <input type="hidden" name="moduleId" value={lesson.moduleId} />
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
+          <Box
+            sx={{
+              display: "grid",
+              gap: 2,
+              gridTemplateColumns: {
+                xs: "minmax(0, 1fr)",
+                sm: "repeat(2, minmax(0, 1fr))",
+              },
+            }}
+          >
+            <Box>
               <Label htmlFor={`${formId}-slug`}>Slug</Label>
               <Input
                 id={`${formId}-slug`}
@@ -117,8 +139,8 @@ export default function LessonEditorForm({
                 required
                 defaultValue={lesson.slug}
               />
-            </div>
-            <div>
+            </Box>
+            <Box>
               <Label htmlFor={`${formId}-title`}>Title</Label>
               <Input
                 id={`${formId}-title`}
@@ -126,8 +148,8 @@ export default function LessonEditorForm({
                 required
                 defaultValue={lesson.title}
               />
-            </div>
-            <div>
+            </Box>
+            <Box>
               <Label htmlFor={`${formId}-type`}>Lesson type</Label>
               <Select
                 id={`${formId}-type`}
@@ -139,8 +161,8 @@ export default function LessonEditorForm({
                 <option value="QUIZ">Quiz</option>
                 <option value="ARTICLE">Article</option>
               </Select>
-            </div>
-            <div>
+            </Box>
+            <Box>
               <Label htmlFor={`${formId}-order`}>Order</Label>
               <Input
                 id={`${formId}-order`}
@@ -150,10 +172,10 @@ export default function LessonEditorForm({
                 required
                 defaultValue={lesson.orderIndex}
               />
-            </div>
-          </div>
+            </Box>
+          </Box>
 
-          <div>
+          <Box>
             <Label htmlFor={`${formId}-content`}>Instructions (Markdown)</Label>
             <Textarea
               id={`${formId}-content`}
@@ -162,57 +184,61 @@ export default function LessonEditorForm({
               required
               defaultValue={lesson.contentMarkdown}
             />
-          </div>
+          </Box>
 
           {isCoding ? (
             <>
-              <div>
+              <Box>
                 <Label htmlFor={`${formId}-starter`}>Starter code</Label>
-                <Textarea
-                  id={`${formId}-starter`}
-                  name="starterCode"
-                  rows={5}
-                  required
-                  defaultValue={lesson.starterCode}
-                  className="font-mono text-sm"
-                />
-              </div>
+                <Box sx={monoTextareaSx}>
+                  <Textarea
+                    id={`${formId}-starter`}
+                    name="starterCode"
+                    rows={5}
+                    required
+                    defaultValue={lesson.starterCode}
+                  />
+                </Box>
+              </Box>
 
-              <div>
+              <Box>
                 <Label htmlFor={`${formId}-solution`}>Solution code (private)</Label>
-                <Textarea
-                  id={`${formId}-solution`}
-                  name="solutionCode"
-                  rows={5}
-                  required
-                  defaultValue={lesson.solutionCode}
-                  className="font-mono text-sm"
-                />
-              </div>
+                <Box sx={monoTextareaSx}>
+                  <Textarea
+                    id={`${formId}-solution`}
+                    name="solutionCode"
+                    rows={5}
+                    required
+                    defaultValue={lesson.solutionCode}
+                  />
+                </Box>
+              </Box>
 
-              <div>
+              <Box>
                 <Label htmlFor={`${formId}-harness`}>Test harness (private)</Label>
-                <Textarea
-                  id={`${formId}-harness`}
-                  name="testHarnessCode"
-                  rows={5}
-                  defaultValue={lesson.testHarnessCode}
-                  className="font-mono text-sm"
-                />
-              </div>
-              <div>
+                <Box sx={monoTextareaSx}>
+                  <Textarea
+                    id={`${formId}-harness`}
+                    name="testHarnessCode"
+                    rows={5}
+                    defaultValue={lesson.testHarnessCode}
+                  />
+                </Box>
+              </Box>
+              <Box>
                 <Label htmlFor={`${formId}-expected-output`}>
                   Expected output (private, optional)
                 </Label>
-                <Textarea
-                  id={`${formId}-expected-output`}
-                  name="expectedOutput"
-                  rows={3}
-                  defaultValue={lesson.expectedOutput ?? ""}
-                  placeholder="Leave empty to validate with the test harness."
-                  className="font-mono text-sm"
-                />
-              </div>
+                <Box sx={monoTextareaSx}>
+                  <Textarea
+                    id={`${formId}-expected-output`}
+                    name="expectedOutput"
+                    rows={3}
+                    defaultValue={lesson.expectedOutput ?? ""}
+                    placeholder="Leave empty to validate with the test harness."
+                  />
+                </Box>
+              </Box>
             </>
           ) : (
             <>
@@ -227,8 +253,17 @@ export default function LessonEditorForm({
             </>
           )}
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
+          <Box
+            sx={{
+              display: "grid",
+              gap: 2,
+              gridTemplateColumns: {
+                xs: "minmax(0, 1fr)",
+                sm: "repeat(2, minmax(0, 1fr))",
+              },
+            }}
+          >
+            <Box>
               <Label htmlFor={`${formId}-hints`}>Hints (JSON array of strings)</Label>
               <Input
                 id={`${formId}-hints`}
@@ -236,8 +271,8 @@ export default function LessonEditorForm({
                 required
                 defaultValue={JSON.stringify(lesson.hintsJson)}
               />
-            </div>
-            <div>
+            </Box>
+            <Box>
               <Label htmlFor={`${formId}-xp`}>XP reward</Label>
               <Input
                 id={`${formId}-xp`}
@@ -247,8 +282,8 @@ export default function LessonEditorForm({
                 required
                 defaultValue={lesson.xpReward}
               />
-            </div>
-            <div>
+            </Box>
+            <Box>
               <Label htmlFor={`${formId}-minutes`}>Estimated minutes</Label>
               <Input
                 id={`${formId}-minutes`}
@@ -258,9 +293,9 @@ export default function LessonEditorForm({
                 required
                 defaultValue={lesson.estimatedMinutes}
               />
-            </div>
+            </Box>
             {isQuiz ? (
-              <div>
+              <Box>
                 <Label htmlFor={`${formId}-passing`}>Quiz passing score (%)</Label>
                 <Input
                   id={`${formId}-passing`}
@@ -271,7 +306,7 @@ export default function LessonEditorForm({
                   required
                   defaultValue={lesson.quizPassingScore}
                 />
-              </div>
+              </Box>
             ) : (
               <input
                 type="hidden"
@@ -279,17 +314,35 @@ export default function LessonEditorForm({
                 value={lesson.quizPassingScore}
               />
             )}
-          </div>
+          </Box>
 
           {Object.values(errors).flat().length > 0 ? (
-            <ul className="list-disc space-y-1 rounded-lg bg-danger-soft p-3 pl-7 text-sm text-danger" role="alert">
+            <Box
+              component="ul"
+              role="alert"
+              sx={{
+                m: 0,
+                listStyle: "disc",
+                pl: "28px",
+                pr: 1.5,
+                py: 1.5,
+                borderRadius: "8px",
+                backgroundColor: (theme) => theme.palette.dangerSoft,
+                color: "error.main",
+                fontSize: "0.875rem",
+                lineHeight: "1.25rem",
+                display: "flex",
+                flexDirection: "column",
+                gap: 0.5,
+              }}
+            >
               {Object.values(errors).flat().map((error) => (
                 <li key={error}>{error}</li>
               ))}
-            </ul>
+            </Box>
           ) : null}
 
-          <div className="flex flex-wrap items-center gap-3">
+          <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1.5 }}>
             <Button type="submit" disabled={pending !== null}>
               {pending === "save" ? "Saving…" : "Save lesson"}
             </Button>
@@ -303,11 +356,21 @@ export default function LessonEditorForm({
                 {pending === "delete" ? "Deleting…" : "Delete lesson"}
               </Button>
             )}
-            <p role="status" className="text-sm text-muted-foreground" aria-live="polite">
+            <Box
+              component="p"
+              role="status"
+              aria-live="polite"
+              sx={{
+                m: 0,
+                fontSize: "0.875rem",
+                lineHeight: "1.25rem",
+                color: "text.secondary",
+              }}
+            >
               {message}
-            </p>
-          </div>
-        </form>
+            </Box>
+          </Box>
+        </Box>
       </CardContent>
       <ConfirmDialog
         open={deleteOpen}

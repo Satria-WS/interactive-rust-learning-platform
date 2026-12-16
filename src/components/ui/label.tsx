@@ -1,20 +1,21 @@
 "use client";
 
 import * as React from "react";
+import { styled } from "@mui/material/styles";
 
-import { cn } from "@/lib/utils";
+const StyledLabel = styled("label")(({ theme }) => ({
+  display: "block",
+  marginBottom: theme.spacing(0.75),
+  fontSize: "0.875rem",
+  fontWeight: 600,
+  lineHeight: 1,
+  color: theme.palette.text.primary,
+}));
 
 export const Label = React.forwardRef<
   HTMLLabelElement,
   React.LabelHTMLAttributes<HTMLLabelElement>
 >(({ className, ...props }, ref) => (
-  <label
-    ref={ref}
-    className={cn(
-      "mb-1.5 block text-sm font-semibold leading-none text-foreground",
-      className,
-    )}
-    {...props}
-  />
+  <StyledLabel ref={ref} className={className} {...props} />
 ));
 Label.displayName = "Label";

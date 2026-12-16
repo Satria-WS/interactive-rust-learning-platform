@@ -1,5 +1,7 @@
-import Link from "next/link";
+import Box from "@mui/material/Box";
 
+import AppLink from "@/components/layout/app-link";
+import NextLink from "@/components/layout/mui-link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,50 +13,76 @@ import type { LearningPathProgress } from "../types/learning-path.types";
 export function LearningPathCard({ path }: { path: LearningPathProgress }) {
   return (
     <Card>
-      <CardHeader className="gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
+      <CardHeader
+        sx={{
+          gap: 2,
+          flexDirection: { xs: "column", sm: "row" },
+          alignItems: { sm: "flex-start" },
+          justifyContent: { sm: "space-between" },
+        }}
+      >
+        <Box>
           <CardTitle>
-            <Link
+            <AppLink
               href={`/paths/${path.slug}`}
-              className="underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              underline="hover"
+              sx={{ color: "inherit", textUnderlineOffset: 4 }}
             >
               {path.title}
-            </Link>
+            </AppLink>
           </CardTitle>
-          <p className="mt-2 text-sm text-muted-foreground">{path.description}</p>
-          <p className="mt-2 text-xs text-muted-foreground">
+          <Box
+            component="p"
+            sx={{ m: 0, mt: 1, fontSize: "0.875rem", color: "text.secondary" }}
+          >
+            {path.description}
+          </Box>
+          <Box
+            component="p"
+            sx={{ m: 0, mt: 1, fontSize: "0.75rem", color: "text.secondary" }}
+          >
             {path.courseCount} {path.courseCount === 1 ? "course" : "courses"} ·{" "}
             {path.lessonCount} {path.lessonCount === 1 ? "lesson" : "lessons"} ·{" "}
             {path.totalMinutes} min
-          </p>
-        </div>
+          </Box>
+        </Box>
         <DifficultyBadge difficulty={path.difficulty} />
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="flex items-center justify-between gap-4 text-sm">
-          <p className="font-semibold text-foreground">
+      <CardContent sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 0 }}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 2,
+            fontSize: "0.875rem",
+          }}
+        >
+          <Box component="p" sx={{ m: 0, fontWeight: 600, color: "text.primary" }}>
             {path.completedLessons} of {path.lessonCount} lessons complete
-          </p>
-          <span className="text-muted-foreground">{path.percentage}%</span>
-        </div>
+          </Box>
+          <Box component="span" sx={{ color: "text.secondary" }}>
+            {path.percentage}%
+          </Box>
+        </Box>
         <Progress value={path.percentage} aria-label={`${path.title} progress`} />
-        <div className="flex flex-wrap items-center gap-3">
+        <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1.5 }}>
           {path.nextLesson ? (
             <Button asChild size="sm">
-              <Link href={`/workspace/${path.nextLesson.lessonSlug}`}>
+              <NextLink href={`/workspace/${path.nextLesson.lessonSlug}`}>
                 {path.completedLessons > 0 ? "Continue path" : "Start path"}
-              </Link>
+              </NextLink>
             </Button>
           ) : path.isComplete ? (
             <Badge variant="success">Path complete</Badge>
           ) : (
-            <span className="text-sm text-muted-foreground">
+            <Box component="span" sx={{ fontSize: "0.875rem", color: "text.secondary" }}>
               {path.courseCount === 0
                 ? "No published courses yet"
                 : "No lessons available yet"}
-            </span>
+            </Box>
           )}
-        </div>
+        </Box>
       </CardContent>
     </Card>
   );

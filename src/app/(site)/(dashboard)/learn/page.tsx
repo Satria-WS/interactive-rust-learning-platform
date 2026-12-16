@@ -1,4 +1,7 @@
-import Link from "next/link";
+﻿import Link from "next/link";
+import Box from "@mui/material/Box";
+import AppLink from "@/components/layout/app-link";
+import Typography from "@mui/material/Typography";
 import {
   ArrowRight,
   BookOpen,
@@ -51,6 +54,12 @@ function formatRelativeTime(date: Date): string {
   return date.toLocaleDateString();
 }
 
+const linkSx = {
+  fontWeight: 600,
+  color: "primary.main",
+  textUnderlineOffset: "4px",
+} as const;
+
 export default async function LearnPage() {
   const session = await requireCurrentSession();
 
@@ -72,296 +81,547 @@ export default async function LearnPage() {
   const allComplete = allLessons.length > 0 && !nextLesson;
 
   return (
-    <PageContainer size="wide" className="space-y-8 py-10">
-      <PageHeader
-        eyebrow={`Welcome back, ${session.user.name}`}
-        title="Your learning dashboard"
-        description="Pick up where you left off, or review a course you have already started."
-        actions={
-          nextLesson ? (
-            <Button asChild>
-              <Link href={`/workspace/${nextLesson.lesson.slug}`}>
-                Continue learning
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            </Button>
-          ) : null
-        }
-      />
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          label="Level"
-          value={stats.levelProgress.level}
-          hint={`${stats.levelProgress.xpIntoLevel}/${stats.levelProgress.xpForNextLevel} XP to level ${stats.levelProgress.level + 1}`}
-          icon={<Trophy />}
-        />
-        <StatCard
-          label="Total XP"
-          value={stats.totalXp}
-          hint={`+${stats.xpEarnedLast30Days} in the last 30 days`}
-          icon={<Sparkles />}
-        />
-        <StatCard
-          label="Streak"
-          value={`${stats.currentStreak} days`}
-          hint={`Best run: ${stats.longestStreak} days`}
-          icon={<Flame />}
-        />
-        <StatCard
-          label="Lessons"
-          value={stats.completedLessons}
-          hint={`${stats.unlockedAchievementCount} achievements unlocked`}
-          icon={<BookOpen />}
-        />
-      </div>
-
-      {nextLesson ? (
-        <Card className="overflow-hidden border-brand/20">
-          <CardContent className="flex flex-wrap items-center justify-between gap-5 bg-brand-soft/60 p-6">
-            <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-wide text-brand">
-                Next up
-              </p>
-              <h2 className="mt-1 text-xl font-bold text-foreground">
-                {nextLesson.lesson.title}
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {nextLesson.course.title} · {nextLesson.module.title}
-              </p>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <LessonTypeBadge type={nextLesson.lesson.lessonType} />
-                <Badge variant="outline">
-                  {nextLesson.lesson.xpReward} XP
-                </Badge>
-              </div>
-            </div>
-            <Button asChild size="lg">
-              <Link href={`/workspace/${nextLesson.lesson.slug}`}>
-                Start lesson
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-      ) : (
-        <Card>
-          <CardContent className="flex flex-wrap items-center justify-between gap-4 pt-6">
-            <div>
-              <p className="font-semibold text-foreground">
-                {allComplete ? "All caught up" : "No published lessons yet"}
-              </p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {allComplete
-                  ? "You have completed every lesson in the published curriculum. Revisit a course to keep practicing."
-                  : "The curriculum is still being prepared. Check back soon."}
-              </p>
-            </div>
-            {firstLesson ? (
-              <Button asChild variant="outline">
-                <Link href={`/workspace/${firstLesson.lesson.slug}`}>
-                  Review first lesson
+    <PageContainer size="wide">
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 4, py: 1 }}>
+        <PageHeader
+          eyebrow={`Welcome back, ${session.user.name}`}
+          title="Your learning dashboard"
+          description="Pick up where you left off, or review a course you have already started."
+          actions={
+            nextLesson ? (
+              <Button asChild>
+                <Link href={`/workspace/${nextLesson.lesson.slug}`}>
+                  Continue learning
+                  <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
-            ) : null}
-          </CardContent>
-        </Card>
-      )}
+            ) : null
+          }
+        />
 
-      <section className="space-y-4" aria-labelledby="courses-heading">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="courses-heading" className="text-xl font-bold text-foreground">
-            Your courses
-          </h2>
-          <Link
-            href="/courses"
-            className="text-sm font-semibold text-brand underline-offset-4 hover:underline"
-          >
-            Browse catalog
-          </Link>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-2">
-          {courses.map((course) => {
-            const lessons = course.modules.flatMap((module) => module.lessons);
-            const completed = lessons.filter(
-              (lesson) => lesson.lessonProgress[0]?.status === "COMPLETED",
-            ).length;
-            const percentage = lessons.length
-              ? Math.round((completed / lessons.length) * 100)
-              : 0;
-            const courseNextLesson =
-              lessons.find(
-                (lesson) => lesson.lessonProgress[0]?.status !== "COMPLETED",
-              ) ?? lessons[0];
-
-            return (
-              <Card key={course.id}>
-                <CardHeader className="gap-3">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <CardTitle>
-                      <Link
-                        href={`/courses/${course.slug}`}
-                        className="underline-offset-4 hover:underline"
-                      >
-                        {course.title}
-                      </Link>
-                    </CardTitle>
-                    <DifficultyBadge difficulty={course.difficulty} />
-                  </div>
-                  <p className="text-sm text-muted-foreground">
-                    {course.description}
-                  </p>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex items-center justify-between gap-3 text-sm">
-                    <span className="font-semibold text-foreground">
-                      {completed} of {lessons.length} lessons
-                    </span>
-                    <span className="text-muted-foreground">{percentage}%</span>
-                  </div>
-                  <Progress
-                    value={percentage}
-                    aria-label={`${course.title} progress`}
-                  />
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button asChild size="sm" variant="outline">
-                      <Link href={`/courses/${course.slug}`}>View course</Link>
-                    </Button>
-                    {courseNextLesson ? (
-                      <Button asChild size="sm">
-                        <Link href={`/workspace/${courseNextLesson.slug}`}>
-                          {completed === 0
-                            ? "Start course"
-                            : completed === lessons.length
-                              ? "Review course"
-                              : "Continue course"}
-                        </Link>
-                      </Button>
-                    ) : null}
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-
-        {courses.length === 0 ? (
-          <EmptyState
-            title="No published courses yet"
-            description="The curriculum is still being prepared. Check back soon."
+        <Box
+          sx={{
+            display: "grid",
+            gap: 2,
+            gridTemplateColumns: {
+              xs: "1fr",
+              sm: "repeat(2, minmax(0, 1fr))",
+              lg: "repeat(4, minmax(0, 1fr))",
+            },
+          }}
+        >
+          <StatCard
+            label="Level"
+            value={stats.levelProgress.level}
+            hint={`${stats.levelProgress.xpIntoLevel}/${stats.levelProgress.xpForNextLevel} XP to level ${stats.levelProgress.level + 1}`}
+            icon={<Trophy />}
           />
-        ) : null}
-      </section>
+          <StatCard
+            label="Total XP"
+            value={stats.totalXp}
+            hint={`+${stats.xpEarnedLast30Days} in the last 30 days`}
+            icon={<Sparkles />}
+          />
+          <StatCard
+            label="Streak"
+            value={`${stats.currentStreak} days`}
+            hint={`Best run: ${stats.longestStreak} days`}
+            icon={<Flame />}
+          />
+          <StatCard
+            label="Lessons"
+            value={stats.completedLessons}
+            hint={`${stats.unlockedAchievementCount} achievements unlocked`}
+            icon={<BookOpen />}
+          />
+        </Box>
 
-      <section className="space-y-3" aria-labelledby="badges-heading">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="badges-heading" className="text-xl font-bold text-foreground">
-            Achievements
-          </h2>
-          <Link
-            href="/profile#achievements"
-            className="text-sm font-semibold text-brand underline-offset-4 hover:underline"
+        {nextLesson ? (
+          <Card
+            sx={{
+              overflow: "hidden",
+              borderColor:
+                "color-mix(in srgb, var(--mui-palette-primary-main) 20%, transparent)",
+            }}
           >
-            View all achievements
-          </Link>
-        </div>
-        {stats.achievements.length > 0 ? (
-          <ul className="flex flex-wrap gap-2">
-            {stats.achievements.slice(0, 6).map((achievement) => (
-              <li key={achievement.slug}>
-                <Badge variant="secondary" className="gap-1.5 py-1">
-                  <span aria-hidden="true">{achievement.icon}</span>
-                  {achievement.title}
-                </Badge>
-              </li>
-            ))}
-          </ul>
+            <CardContent
+              sx={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 2.5,
+                backgroundColor: "var(--mui-palette-brandSoft)",
+                p: 3,
+              }}
+            >
+              <Box sx={{ minWidth: 0 }}>
+                <Typography
+                  component="p"
+                  sx={{
+                    fontSize: "0.75rem",
+                    fontWeight: 600,
+                    textTransform: "uppercase",
+                    letterSpacing: "0.025em",
+                    color: "primary.main",
+                  }}
+                >
+                  Next up
+                </Typography>
+                <Typography
+                  component="h2"
+                  sx={{
+                    mt: 0.5,
+                    fontSize: "1.25rem",
+                    lineHeight: "1.75rem",
+                    fontWeight: 700,
+                    color: "text.primary",
+                  }}
+                >
+                  {nextLesson.lesson.title}
+                </Typography>
+                <Typography
+                  component="p"
+                  sx={{ mt: 0.5, fontSize: "0.875rem", color: "text.secondary" }}
+                >
+                  {nextLesson.course.title} · {nextLesson.module.title}
+                </Typography>
+                <Box
+                  sx={{
+                    mt: 1.5,
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    gap: 1,
+                  }}
+                >
+                  <LessonTypeBadge type={nextLesson.lesson.lessonType} />
+                  <Badge variant="outline">
+                    {nextLesson.lesson.xpReward} XP
+                  </Badge>
+                </Box>
+              </Box>
+              <Button asChild size="lg">
+                <Link href={`/workspace/${nextLesson.lesson.slug}`}>
+                  Start lesson
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            No badges yet — complete your first lesson to earn one.
-          </p>
+          <Card>
+            <CardContent
+              sx={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 2,
+                pt: 3,
+              }}
+            >
+              <Box>
+                <Typography
+                  component="p"
+                  sx={{ fontWeight: 600, color: "text.primary" }}
+                >
+                  {allComplete ? "All caught up" : "No published lessons yet"}
+                </Typography>
+                <Typography
+                  component="p"
+                  sx={{ mt: 0.5, fontSize: "0.875rem", color: "text.secondary" }}
+                >
+                  {allComplete
+                    ? "You have completed every lesson in the published curriculum. Revisit a course to keep practicing."
+                    : "The curriculum is still being prepared. Check back soon."}
+                </Typography>
+              </Box>
+              {firstLesson ? (
+                <Button asChild variant="outline">
+                  <Link href={`/workspace/${firstLesson.lesson.slug}`}>
+                    Review first lesson
+                  </Link>
+                </Button>
+              ) : null}
+            </CardContent>
+          </Card>
         )}
-      </section>
 
-      <section className="space-y-3" aria-labelledby="recent-heading">
-        <h2 id="recent-heading" className="text-xl font-bold text-foreground">
-          Recent submissions
-        </h2>
-        {recentSubmissions.length > 0 ? (
-          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
-            {recentSubmissions.map((submission) => {
-              const completed =
-                submission.lesson.lessonProgress[0]?.status === "COMPLETED";
-              const passedOrCompleted = submission.isPassed || completed;
-              const testTotal =
-                submission.testCounts.passed +
-                submission.testCounts.failed +
-                submission.testCounts.ignored;
+        <Box
+          component="section"
+          aria-labelledby="courses-heading"
+          sx={{ display: "flex", flexDirection: "column", gap: 2 }}
+        >
+          <Box
+            sx={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 1.5,
+            }}
+          >
+            <Typography
+              id="courses-heading"
+              component="h2"
+              sx={{
+                fontSize: "1.25rem",
+                lineHeight: "1.75rem",
+                fontWeight: 700,
+                color: "text.primary",
+              }}
+            >
+              Your courses
+            </Typography>
+            <AppLink
+              href="/courses"
+              underline="hover"
+              sx={{ ...linkSx, fontSize: "0.875rem" }}
+            >
+              Browse catalog
+            </AppLink>
+          </Box>
+
+          <Box
+            sx={{
+              display: "grid",
+              gap: 2,
+              gridTemplateColumns: {
+                xs: "1fr",
+                md: "repeat(2, minmax(0, 1fr))",
+              },
+            }}
+          >
+            {courses.map((course) => {
+              const lessons = course.modules.flatMap(
+                (module) => module.lessons,
+              );
+              const completed = lessons.filter(
+                (lesson) => lesson.lessonProgress[0]?.status === "COMPLETED",
+              ).length;
+              const percentage = lessons.length
+                ? Math.round((completed / lessons.length) * 100)
+                : 0;
+              const courseNextLesson =
+                lessons.find(
+                  (lesson) => lesson.lessonProgress[0]?.status !== "COMPLETED",
+                ) ?? lessons[0];
 
               return (
-                <li
-                  key={submission.id}
-                  className="flex flex-wrap items-center justify-between gap-3 p-4"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    {passedOrCompleted ? (
-                      <CheckCircle2
-                        className="size-4 shrink-0 text-success"
-                        aria-label="Passed"
-                      />
-                    ) : (
-                      <XCircle
-                        className="size-4 shrink-0 text-danger"
-                        aria-label="Failed"
-                      />
-                    )}
-                    <div className="min-w-0">
-                      <Link
-                        href={`/workspace/${submission.lesson.slug}`}
-                        className="font-medium text-foreground underline-offset-4 hover:underline"
+                <Card key={course.id}>
+                  <CardHeader sx={{ gap: 1.5 }}>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        alignItems: "flex-start",
+                        justifyContent: "space-between",
+                        gap: 1,
+                      }}
+                    >
+                      <CardTitle>
+                        <AppLink
+                          href={`/courses/${course.slug}`}
+                          color="inherit"
+                          underline="hover"
+                          sx={{ textUnderlineOffset: "4px" }}
+                        >
+                          {course.title}
+                        </AppLink>
+                      </CardTitle>
+                      <DifficultyBadge difficulty={course.difficulty} />
+                    </Box>
+                    <Typography
+                      component="p"
+                      sx={{ fontSize: "0.875rem", color: "text.secondary" }}
+                    >
+                      {course.description}
+                    </Typography>
+                  </CardHeader>
+                  <CardContent
+                    sx={{ display: "flex", flexDirection: "column", gap: 2 }}
+                  >
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 1.5,
+                        fontSize: "0.875rem",
+                      }}
+                    >
+                      <Box
+                        component="span"
+                        sx={{ fontWeight: 600, color: "text.primary" }}
                       >
-                        {submission.lesson.title}
-                      </Link>
-                      <p className="mt-0.5 text-xs text-muted-foreground">
-                        {completed && !submission.isPassed
-                          ? "Completed since"
-                          : testTotal > 0
-                            ? `${submission.testCounts.passed}/${testTotal} tests passed`
-                            : submission.isPassed
-                              ? "Passed"
-                              : "Needs another attempt"}
-                        {" · "}
-                        {formatRelativeTime(submission.createdAt)}
-                      </p>
-                    </div>
-                  </div>
-                  <Button asChild size="sm" variant="outline">
-                    <Link href={`/workspace/${submission.lesson.slug}`}>
-                      {passedOrCompleted ? (
-                        <>
-                          Review
-                          <ArrowRight aria-hidden="true" />
-                        </>
-                      ) : (
-                        <>
-                          <RotateCcw aria-hidden="true" />
-                          Retry
-                        </>
-                      )}
-                    </Link>
-                  </Button>
-                </li>
+                        {completed} of {lessons.length} lessons
+                      </Box>
+                      <Box component="span" sx={{ color: "text.secondary" }}>
+                        {percentage}%
+                      </Box>
+                    </Box>
+                    <Progress
+                      value={percentage}
+                      aria-label={`${course.title} progress`}
+                    />
+                    <Box
+                      sx={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        alignItems: "center",
+                        gap: 1,
+                      }}
+                    >
+                      <Button asChild size="sm" variant="outline">
+                        <Link href={`/courses/${course.slug}`}>View course</Link>
+                      </Button>
+                      {courseNextLesson ? (
+                        <Button asChild size="sm">
+                          <Link href={`/workspace/${courseNextLesson.slug}`}>
+                            {completed === 0
+                              ? "Start course"
+                              : completed === lessons.length
+                                ? "Review course"
+                                : "Continue course"}
+                          </Link>
+                        </Button>
+                      ) : null}
+                    </Box>
+                  </CardContent>
+                </Card>
               );
             })}
-          </ul>
-        ) : (
-          <EmptyState
-            title="No attempts yet"
-            description="Submit a coding solution to see your attempt here. Running code does not create a submission."
-          />
-        )}
-      </section>
+          </Box>
+
+          {courses.length === 0 ? (
+            <EmptyState
+              title="No published courses yet"
+              description="The curriculum is still being prepared. Check back soon."
+            />
+          ) : null}
+        </Box>
+
+        <Box
+          component="section"
+          aria-labelledby="badges-heading"
+          sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}
+        >
+          <Box
+            sx={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 1,
+            }}
+          >
+            <Typography
+              id="badges-heading"
+              component="h2"
+              sx={{
+                fontSize: "1.25rem",
+                lineHeight: "1.75rem",
+                fontWeight: 700,
+                color: "text.primary",
+              }}
+            >
+              Achievements
+            </Typography>
+            <AppLink
+              href="/profile#achievements"
+              underline="hover"
+              sx={{ ...linkSx, fontSize: "0.875rem" }}
+            >
+              View all achievements
+            </AppLink>
+          </Box>
+          {stats.achievements.length > 0 ? (
+            <Box
+              component="ul"
+              sx={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 1,
+                listStyle: "none",
+                margin: 0,
+                padding: 0,
+              }}
+            >
+              {stats.achievements.slice(0, 6).map((achievement) => (
+                <Box component="li" key={achievement.slug}>
+                  <Badge variant="secondary">
+                    <Box
+                      component="span"
+                      sx={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 0.75,
+                      }}
+                    >
+                      <span aria-hidden="true">{achievement.icon}</span>
+                      {achievement.title}
+                    </Box>
+                  </Badge>
+                </Box>
+              ))}
+            </Box>
+          ) : (
+            <Typography
+              component="p"
+              sx={{ fontSize: "0.875rem", color: "text.secondary" }}
+            >
+              No badges yet — complete your first lesson to earn one.
+            </Typography>
+          )}
+        </Box>
+
+        <Box
+          component="section"
+          aria-labelledby="recent-heading"
+          sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}
+        >
+          <Typography
+            id="recent-heading"
+            component="h2"
+            sx={{
+              fontSize: "1.25rem",
+              lineHeight: "1.75rem",
+              fontWeight: 700,
+              color: "text.primary",
+            }}
+          >
+            Recent submissions
+          </Typography>
+          {recentSubmissions.length > 0 ? (
+            <Box
+              component="ul"
+              sx={{
+                listStyle: "none",
+                margin: 0,
+                padding: 0,
+                overflow: "hidden",
+                borderRadius: "12px",
+                border: "1px solid var(--mui-palette-divider)",
+                backgroundColor: "var(--mui-palette-background-paper)",
+                "& > li + li": {
+                  borderTop: "1px solid var(--mui-palette-divider)",
+                },
+              }}
+            >
+              {recentSubmissions.map((submission) => {
+                const completed =
+                  submission.lesson.lessonProgress[0]?.status === "COMPLETED";
+                const passedOrCompleted = submission.isPassed || completed;
+                const testTotal =
+                  submission.testCounts.passed +
+                  submission.testCounts.failed +
+                  submission.testCounts.ignored;
+
+                return (
+                  <Box
+                    component="li"
+                    key={submission.id}
+                    sx={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 1.5,
+                      p: 2,
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        display: "flex",
+                        minWidth: 0,
+                        alignItems: "center",
+                        gap: 1.5,
+                      }}
+                    >
+                      {passedOrCompleted ? (
+                        <Box
+                          component="span"
+                          sx={{
+                            display: "inline-flex",
+                            flexShrink: 0,
+                            color: "success.main",
+                          }}
+                        >
+                          <CheckCircle2 size={16} aria-label="Passed" />
+                        </Box>
+                      ) : (
+                        <Box
+                          component="span"
+                          sx={{
+                            display: "inline-flex",
+                            flexShrink: 0,
+                            color: "error.main",
+                          }}
+                        >
+                          <XCircle size={16} aria-label="Failed" />
+                        </Box>
+                      )}
+                      <Box sx={{ minWidth: 0 }}>
+                        <AppLink
+                          href={`/workspace/${submission.lesson.slug}`}
+                          color="inherit"
+                          underline="hover"
+                          sx={{
+                            fontWeight: 500,
+                            color: "text.primary",
+                            textUnderlineOffset: "4px",
+                          }}
+                        >
+                          {submission.lesson.title}
+                        </AppLink>
+                        <Typography
+                          component="p"
+                          sx={{
+                            mt: 0.25,
+                            fontSize: "0.75rem",
+                            color: "text.secondary",
+                          }}
+                        >
+                          {completed && !submission.isPassed
+                            ? "Completed since"
+                            : testTotal > 0
+                              ? `${submission.testCounts.passed}/${testTotal} tests passed`
+                              : submission.isPassed
+                                ? "Passed"
+                                : "Needs another attempt"}
+                          {" · "}
+                          {formatRelativeTime(submission.createdAt)}
+                        </Typography>
+                      </Box>
+                    </Box>
+                    <Button asChild size="sm" variant="outline">
+                      <Link href={`/workspace/${submission.lesson.slug}`}>
+                        {passedOrCompleted ? (
+                          <>
+                            Review
+                            <ArrowRight aria-hidden="true" />
+                          </>
+                        ) : (
+                          <>
+                            <RotateCcw aria-hidden="true" />
+                            Retry
+                          </>
+                        )}
+                      </Link>
+                    </Button>
+                  </Box>
+                );
+              })}
+            </Box>
+          ) : (
+            <EmptyState
+              title="No attempts yet"
+              description="Submit a coding solution to see your attempt here. Running code does not create a submission."
+            />
+          )}
+        </Box>
+      </Box>
     </PageContainer>
   );
 }

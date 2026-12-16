@@ -1,17 +1,49 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import Box from "@mui/material/Box";
+import Skeleton from "@mui/material/Skeleton";
 
 export default function ProfileLoading() {
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-10 sm:px-6">
-      <Skeleton className="h-8 w-48" />
-      <Skeleton className="h-4 w-64" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <Box
+      sx={{
+        mx: "auto",
+        width: "100%",
+        maxWidth: "56rem",
+        display: "flex",
+        flexDirection: "column",
+        gap: 3,
+        px: { xs: 2, sm: 3 },
+        py: 5,
+      }}
+    >
+      <Skeleton variant="rounded" sx={{ height: 32, width: 192 }} />
+      <Skeleton variant="rounded" sx={{ height: 16, width: 256 }} />
+      <Box
+        sx={{
+          display: "grid",
+          gap: 2,
+          gridTemplateColumns: {
+            xs: "1fr",
+            sm: "repeat(2, minmax(0, 1fr))",
+            lg: "repeat(4, minmax(0, 1fr))",
+          },
+        }}
+      >
         {Array.from({ length: 4 }).map((_, index) => (
-          <Skeleton key={index} className="h-28 rounded-xl" />
+          <Skeleton
+            key={index}
+            variant="rounded"
+            sx={{ height: 112, borderRadius: "16px" }}
+          />
         ))}
-      </div>
-      <Skeleton className="h-48 rounded-xl" />
-      <Skeleton className="h-64 rounded-xl" />
-    </div>
+      </Box>
+      <Skeleton
+        variant="rounded"
+        sx={{ height: 192, borderRadius: "16px" }}
+      />
+      <Skeleton
+        variant="rounded"
+        sx={{ height: 256, borderRadius: "16px" }}
+      />
+    </Box>
   );
 }

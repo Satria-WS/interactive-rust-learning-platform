@@ -1,55 +1,132 @@
+﻿"use client";
+
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
-import { cva, type VariantProps } from "class-variance-authority";
+import MuiButton from "@mui/material/Button";
+import type { SxProps, Theme } from "@mui/material/styles";
 
-import { cn } from "@/lib/utils";
+import MuiLink from "@/components/layout/mui-link";
 
-const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
-  {
-    variants: {
-      variant: {
-        default:
-          "bg-brand text-brand-foreground hover:bg-brand-hover active:bg-brand-hover",
-        destructive: "bg-danger text-white hover:bg-danger/90",
-        outline:
-          "border border-border bg-surface text-foreground hover:bg-surface-muted",
-        secondary: "bg-surface-muted text-foreground hover:bg-border/70",
-        ghost: "bg-transparent text-foreground hover:bg-surface-muted",
-        link: "h-auto p-0 text-brand underline-offset-4 hover:text-brand-hover hover:underline",
-      },
-      size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 px-3 text-xs",
-        lg: "h-11 px-8",
-        icon: "size-9",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  },
-);
+type ButtonVariant =
+  | "default"
+  | "destructive"
+  | "outline"
+  | "secondary"
+  | "ghost"
+  | "link";
+
+type ButtonSize = "default" | "sm" | "lg" | "icon";
 
 export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
+  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
   asChild?: boolean;
+  sx?: SxProps<Theme>;
+}
+
+const VARIANT_MAP: Record<
+  ButtonVariant,
+  Pick<React.ComponentProps<typeof MuiButton>, "variant" | "color">
+> = {
+  default: { variant: "contained", color: "primary" },
+  destructive: { variant: "contained", color: "error" },
+  outline: { variant: "outlined", color: "inherit" },
+  secondary: { variant: "contained", color: "secondary" },
+  ghost: { variant: "text", color: "inherit" },
+  link: { variant: "text", color: "primary" },
+};
+
+const SIZE_MAP: Record<
+  ButtonSize,
+  React.ComponentProps<typeof MuiButton>["size"]
+> = {
+  default: "medium",
+  sm: "small",
+  lg: "large",
+  icon: "medium",
+};
+
+function variantSx(variant: ButtonVariant, size: ButtonSize) {
+  return {
+    gap: 1,
+    whiteSpace: "nowrap",
+    "& svg": { width: 16, height: 16, flexShrink: 0 },
+    ...(variant === "outline" || variant === "ghost"
+      ? { color: "text.primary" }
+      : {}),
+    ...(variant === "link"
+      ? {
+          minWidth: 0,
+          height: "auto",
+          padding: 0,
+          textDecoration: "none",
+          "&:hover": {
+            backgroundColor: "transparent",
+            textDecoration: "underline",
+          },
+        }
+      : {}),
+    ...(size === "icon"
+      ? { minWidth: 36, width: 36, height: 36, padding: 0 }
+      : {}),
+  };
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button";
+  (
+    {
+      className,
+      variant = "default",
+      size = "default",
+      asChild = false,
+      children,
+      sx: sxProp,
+      ...props
+    },
+    ref,
+  ) => {
+    const muiVariant = VARIANT_MAP[variant];
+    const muiSize = SIZE_MAP[size];
+    const sx = [variantSx(variant, size), ...(Array.isArray(sxProp) ? sxProp : [sxProp])];
+
+    if (asChild && React.isValidElement(children)) {
+      const child = children as React.ReactElement<Record<string, unknown>>;
+      const { children: childChildren, ...childProps } = child.props;
+      const isStringComponent = typeof child.type === "string";
+      const LinkButton = MuiButton as unknown as React.ElementType;
+
+      return (
+        <LinkButton
+          {...props}
+          {...childProps}
+          type={undefined}
+          variant={muiVariant.variant}
+          color={muiVariant.color}
+          size={muiSize}
+          component={isStringComponent ? (child.type as "a") : MuiLink}
+          className={className}
+          sx={sx}
+        >
+          {childChildren as React.ReactNode}
+        </LinkButton>
+      );
+    }
+
     return (
-      <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
-        ref={ref}
+      <MuiButton
         {...props}
-      />
+        ref={ref}
+        variant={muiVariant.variant}
+        color={muiVariant.color}
+        size={muiSize}
+        className={className}
+        sx={sx}
+      >
+        {children}
+      </MuiButton>
     );
   },
 );
 Button.displayName = "Button";
 
-export { Button, buttonVariants };
+export { Button };

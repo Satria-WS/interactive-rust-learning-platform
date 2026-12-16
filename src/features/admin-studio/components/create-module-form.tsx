@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Box from "@mui/material/Box";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,33 +39,62 @@ export default function CreateModuleForm({
   }
 
   return (
-    <form
+    <Box
+      component="form"
       ref={formRef}
       action={handleSubmit}
-      className="grid gap-3 rounded-lg border border-dashed border-zinc-300 p-4 sm:grid-cols-2"
+      sx={{
+        display: "grid",
+        gap: 1.5,
+        borderRadius: "8px",
+        border: "1px dashed",
+        borderColor: "divider",
+        p: 2,
+        gridTemplateColumns: {
+          xs: "minmax(0, 1fr)",
+          sm: "repeat(2, minmax(0, 1fr))",
+        },
+      }}
     >
       <input type="hidden" name="courseId" value={courseId} />
       <input type="hidden" name="orderIndex" value={orderIndex} />
-      <div>
+      <Box>
         <Label htmlFor={`module-title-${courseId}`}>New module title</Label>
         <Input id={`module-title-${courseId}`} name="title" required />
-      </div>
-      <div>
+      </Box>
+      <Box>
         <Label htmlFor={`module-description-${courseId}`}>Description</Label>
         <Input
           id={`module-description-${courseId}`}
           name="description"
           required
         />
-      </div>
-      <div className="flex items-center gap-3 sm:col-span-2">
+      </Box>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: 1.5,
+          gridColumn: { sm: "1 / -1" },
+        }}
+      >
         <Button type="submit" variant="outline" size="sm" disabled={pending}>
           {pending ? "Creating…" : "Create module"}
         </Button>
-        <p role="status" className="text-sm text-zinc-600" aria-live="polite">
+        <Box
+          component="p"
+          role="status"
+          aria-live="polite"
+          sx={{
+            m: 0,
+            fontSize: "0.875rem",
+            lineHeight: "1.25rem",
+            color: "text.secondary",
+          }}
+        >
           {message}
-        </p>
-      </div>
-    </form>
+        </Box>
+      </Box>
+    </Box>
   );
 }

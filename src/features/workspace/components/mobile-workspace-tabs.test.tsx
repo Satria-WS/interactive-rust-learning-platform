@@ -1,6 +1,6 @@
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { renderWithThemeProvider } from "@/lib/test-utils";
 import MobileWorkspaceTabs, {
   isMobileWorkspaceTab,
   type MobileWorkspaceTabsProps,
@@ -48,7 +48,7 @@ describe("isMobileWorkspaceTab", () => {
 
 describe("MobileWorkspaceTabs", () => {
   it("renders the three tab triggers with accessible roles", () => {
-    const html = renderToStaticMarkup(<MobileWorkspaceTabs {...makeProps()} />);
+    const html = renderWithThemeProvider(<MobileWorkspaceTabs {...makeProps()} />);
 
     expect(html).toContain(">Instructions<");
     expect(html).toContain(">Code<");
@@ -58,16 +58,19 @@ describe("MobileWorkspaceTabs", () => {
   });
 
   it("starts on the Instructions tab with it selected and its content mounted", () => {
-    const html = renderToStaticMarkup(<MobileWorkspaceTabs {...makeProps()} />);
+    const html = renderWithThemeProvider(<MobileWorkspaceTabs {...makeProps()} />);
 
-    expect(html).toContain('trigger-instructions');
+    expect(html).toContain("trigger-instructions");
     expect(html).toContain('aria-selected="true"');
+    expect(html).toContain('role="tabpanel"');
     expect(html).toContain("Printing Hello World");
   });
 
   it("reaches the instruction panel with lesson data and hint trigger", () => {
-    const html = renderToStaticMarkup(
-      <MobileWorkspaceTabs {...makeProps({ hints: ["Use let bindings."], hasRunResult: true })} />,
+    const html = renderWithThemeProvider(
+      <MobileWorkspaceTabs
+        {...makeProps({ hints: ["Use let bindings."], hasRunResult: true })}
+      />,
     );
 
     expect(html).toContain("Lesson instructions");
@@ -76,9 +79,9 @@ describe("MobileWorkspaceTabs", () => {
   });
 
   it("does not mount the code or output panels while Instructions is selected", () => {
-    const html = renderToStaticMarkup(<MobileWorkspaceTabs {...makeProps()} />);
+    const html = renderWithThemeProvider(<MobileWorkspaceTabs {...makeProps()} />);
 
-    // Radix Tabs unmounts inactive panel content.
+    // Inactive panel content is not mounted.
     expect(html).not.toContain("Run your code to see output here.");
     expect(html).not.toContain("Loading code editor");
   });

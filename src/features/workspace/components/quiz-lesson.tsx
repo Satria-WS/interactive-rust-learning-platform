@@ -2,13 +2,17 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import Box from "@mui/material/Box";
+import Checkbox from "@mui/material/Checkbox";
+import Radio from "@mui/material/Radio";
+import Typography from "@mui/material/Typography";
 import { CheckCircle2, Loader2, RotateCcw, XCircle } from "lucide-react";
-import { toast } from "sonner";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { LessonTypeBadge } from "@/components/ui/lesson-type-badge";
 import MarkdownContent from "@/components/markdown-content";
+import { toast } from "@/components/ui/toast";
 import { submitQuizAttempt } from "@/features/workspace/actions/submit-quiz-attempt";
 import HintDrawer from "@/features/workspace/components/hint-drawer";
 import LessonNavigation from "@/features/workspace/components/lesson-navigation";
@@ -21,6 +25,18 @@ import type {
 } from "@/features/workspace/types/workspace.types";
 
 type Answers = Record<string, number[]>;
+
+function SpinnerIcon() {
+  return (
+    <Box
+      component="span"
+      aria-hidden="true"
+      sx={{ display: "inline-flex", animation: "spin 1s linear infinite" }}
+    >
+      <Loader2 size={16} aria-hidden="true" />
+    </Box>
+  );
+}
 
 export default function QuizLesson({
   lesson,
@@ -117,128 +133,254 @@ export default function QuizLesson({
   );
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <Box sx={{ display: "flex", height: "100%", minHeight: 0, flexDirection: "column" }}>
       <LessonPageHeader
         courseTitle={lesson.courseTitle}
         moduleTitle={lesson.moduleTitle}
         title={lesson.title}
         navigation={navigation}
       />
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
-          <section className="rounded-xl border border-border bg-surface p-6 shadow-sm sm:p-8">
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <Box sx={{ minHeight: 0, flex: 1, overflowY: "auto" }}>
+        <Box sx={{ mx: "auto", width: "100%", maxWidth: "48rem", px: { xs: 2, sm: 3 }, py: 4 }}>
+          <Box
+            component="section"
+            sx={{
+              borderRadius: "0.75rem",
+              border: "1px solid",
+              borderColor: "divider",
+              bgcolor: "background.paper",
+              p: { xs: 3, sm: 4 },
+              boxShadow: 1,
+              boxSizing: "border-box",
+            }}
+          >
+            <Box
+              sx={{
+                mb: 3,
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 1.5,
+              }}
+            >
               <LessonTypeBadge type="QUIZ" />
-              <span className="text-sm text-muted-foreground">
+              <Typography
+                component="span"
+                sx={{
+                  fontSize: "0.875rem",
+                  lineHeight: "1.25rem",
+                  color: "text.secondary",
+                }}
+              >
                 {questions.length} questions · {lesson.estimatedMinutes} min ·{" "}
                 {lesson.xpReward} XP · pass at {lesson.quizPassingScore}%
-              </span>
-            </div>
+              </Typography>
+            </Box>
 
             <MarkdownContent content={lesson.contentMarkdown} />
 
             {previewMode ? (
-              <Alert variant="warning" className="mt-6" title="Admin preview">
-                This quiz is read-only until its course is published. Answers are
-                disabled and submissions are not recorded.
-              </Alert>
+              <Box sx={{ mt: 3 }}>
+                <Alert variant="warning" title="Admin preview">
+                  This quiz is read-only until its course is published. Answers are
+                  disabled and submissions are not recorded.
+                </Alert>
+              </Box>
             ) : null}
 
             {lesson.hints.length > 0 ? (
-              <div className="mt-6">
+              <Box sx={{ mt: 3 }}>
                 <HintDrawer hints={lesson.hints} lessonSlug={lesson.slug} />
-              </div>
+              </Box>
             ) : null}
 
             {completed && !result ? (
-              <Alert variant="success" className="mt-6" title="Quiz already passed">
-                {lesson.lastAttempt
-                  ? `Last attempt: ${lesson.lastAttempt.score}/${lesson.lastAttempt.total}. Retaking it is practice only and will not award XP again.`
-                  : "You already passed this quiz. Retaking it is practice only and will not award XP again."}
-              </Alert>
+              <Box sx={{ mt: 3 }}>
+                <Alert variant="success" title="Quiz already passed">
+                  {lesson.lastAttempt
+                    ? `Last attempt: ${lesson.lastAttempt.score}/${lesson.lastAttempt.total}. Retaking it is practice only and will not award XP again.`
+                    : "You already passed this quiz. Retaking it is practice only and will not award XP again."}
+                </Alert>
+              </Box>
             ) : null}
 
             {lesson.attemptsCount > 0 ? (
-              <p className="mt-4 text-xs text-muted-foreground">
+              <Typography
+                component="p"
+                sx={{
+                  mt: 2,
+                  fontSize: "0.75rem",
+                  lineHeight: "1rem",
+                  color: "text.secondary",
+                }}
+              >
                 {lesson.attemptsCount} previous attempt
                 {lesson.attemptsCount === 1 ? "" : "s"}
-              </p>
+              </Typography>
             ) : null}
 
             {questions.length === 0 ? (
-              <Alert variant="warning" className="mt-8" title="Quiz not ready">
-                This quiz has no questions yet. Check back soon.
-              </Alert>
+              <Box sx={{ mt: 4 }}>
+                <Alert variant="warning" title="Quiz not ready">
+                  This quiz has no questions yet. Check back soon.
+                </Alert>
+              </Box>
             ) : (
-              <form onSubmit={handleSubmit} className="mt-8 space-y-6">
+              <Box
+                component="form"
+                onSubmit={handleSubmit}
+                sx={{ mt: 4, display: "flex", flexDirection: "column", gap: 3 }}
+              >
                 {questions.map((question, questionIndex) => {
                   const selected = answers[question.id] ?? [];
                   const questionResult = resultByQuestion.get(question.id);
 
                   return (
-                    <fieldset
+                    <Box
+                      component="fieldset"
                       key={question.id}
-                      className="rounded-xl border border-border p-4"
+                      sx={{
+                        m: 0,
+                        borderRadius: "0.75rem",
+                        border: "1px solid",
+                        borderColor: "divider",
+                        p: 2,
+                      }}
                     >
-                      <legend className="px-1 text-sm font-semibold text-foreground">
+                      <Box
+                        component="legend"
+                        sx={{
+                          px: 0.5,
+                          fontSize: "0.875rem",
+                          lineHeight: "1.25rem",
+                          fontWeight: 600,
+                          color: "text.primary",
+                        }}
+                      >
                         {questionIndex + 1}. {question.prompt}
-                      </legend>
-                      <div className="mt-3 space-y-2">
+                      </Box>
+                      <Box
+                        sx={{
+                          mt: 1.5,
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 1,
+                        }}
+                      >
                         {question.options.map((option, optionIndex) => {
                           const checked = selected.includes(optionIndex);
                           return (
-                            <label
+                            <Box
+                              component="label"
                               key={`${question.id}-${optionIndex}`}
-                              className="flex cursor-pointer items-start gap-3 rounded-lg border border-border px-3 py-2 text-sm transition-colors hover:bg-surface-muted focus-within:ring-2 focus-within:ring-ring"
+                              sx={{
+                                display: "flex",
+                                cursor: "pointer",
+                                alignItems: "flex-start",
+                                gap: 1.5,
+                                borderRadius: "0.5rem",
+                                border: "1px solid",
+                                borderColor: "divider",
+                                px: 1.5,
+                                py: 1,
+                                fontSize: "0.875rem",
+                                lineHeight: "1.25rem",
+                                transition: "background-color 150ms",
+                                "&:hover": { bgcolor: "surfaceMuted" },
+                                "&:focus-within": {
+                                  outline: "2px solid",
+                                  outlineColor: "primary.main",
+                                  outlineOffset: 2,
+                                },
+                              }}
                             >
-                              <input
-                                type={
-                                  question.type === "MULTIPLE"
-                                    ? "checkbox"
-                                    : "radio"
-                                }
-                                name={`question-${question.id}`}
-                                checked={checked}
-                                disabled={previewMode}
-                                onChange={() =>
-                                  toggle(
-                                    question.id,
-                                    optionIndex,
-                                    question.type,
-                                  )
-                                }
-                                className="mt-0.5 accent-brand"
-                              />
-                              <span>{option}</span>
-                            </label>
+                              {question.type === "MULTIPLE" ? (
+                                <Checkbox
+                                  size="small"
+                                  name={`question-${question.id}`}
+                                  value={optionIndex}
+                                  checked={checked}
+                                  disabled={previewMode}
+                                  onChange={() =>
+                                    toggle(
+                                      question.id,
+                                      optionIndex,
+                                      question.type,
+                                    )
+                                  }
+                                  sx={{ mt: -0.5, p: 0.5 }}
+                                />
+                              ) : (
+                                <Radio
+                                  size="small"
+                                  name={`question-${question.id}`}
+                                  value={optionIndex}
+                                  checked={checked}
+                                  disabled={previewMode}
+                                  onChange={() =>
+                                    toggle(
+                                      question.id,
+                                      optionIndex,
+                                      question.type,
+                                    )
+                                  }
+                                  sx={{ mt: -0.5, p: 0.5 }}
+                                />
+                              )}
+                              <Box component="span" sx={{ py: 0.25 }}>
+                                {option}
+                              </Box>
+                            </Box>
                           );
                         })}
-                      </div>
+                      </Box>
                       {question.type === "MULTIPLE" ? (
-                        <p className="mt-2 text-xs text-muted-foreground">
+                        <Typography
+                          component="p"
+                          sx={{
+                            mt: 1,
+                            fontSize: "0.75rem",
+                            lineHeight: "1rem",
+                            color: "text.secondary",
+                          }}
+                        >
                           Select all correct answers.
-                        </p>
+                        </Typography>
                       ) : null}
 
                       {questionResult ? (
-                        <div
+                        <Box
                           role="status"
-                          className={
-                            questionResult.correct
-                              ? "mt-3 rounded-lg bg-success-soft p-3 text-sm text-success"
-                              : "mt-3 rounded-lg bg-danger-soft p-3 text-sm text-danger"
-                          }
+                          sx={{
+                            mt: 1.5,
+                            borderRadius: "0.5rem",
+                            p: 1.5,
+                            fontSize: "0.875rem",
+                            lineHeight: "1.25rem",
+                            ...(questionResult.correct
+                              ? { bgcolor: "successSoft", color: "success.main" }
+                              : { bgcolor: "dangerSoft", color: "error.main" }),
+                          }}
                         >
-                          <p className="flex items-center gap-2 font-semibold">
+                          <Typography
+                            component="p"
+                            sx={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 1,
+                              fontWeight: 600,
+                            }}
+                          >
                             {questionResult.correct ? (
-                              <CheckCircle2 aria-hidden="true" />
+                              <CheckCircle2 size={16} aria-hidden="true" />
                             ) : (
-                              <XCircle aria-hidden="true" />
+                              <XCircle size={16} aria-hidden="true" />
                             )}
                             {questionResult.correct ? "Correct" : "Incorrect"}
-                          </p>
+                          </Typography>
                           {!questionResult.correct ? (
-                            <p className="mt-1">
+                            <Typography component="p" sx={{ mt: 0.5 }}>
                               Correct answer
                               {questionResult.correctAnswers.length === 1
                                 ? ""
@@ -248,85 +390,143 @@ export default function QuizLesson({
                                 .map((index) => question.options[index])
                                 .filter(Boolean)
                                 .join(", ")}
-                            </p>
+                            </Typography>
                           ) : null}
                           {questionResult.explanation ? (
-                            <p className="mt-1">{questionResult.explanation}</p>
+                            <Typography component="p" sx={{ mt: 0.5 }}>
+                              {questionResult.explanation}
+                            </Typography>
                           ) : null}
-                        </div>
+                        </Box>
                       ) : null}
-                    </fieldset>
+                    </Box>
                   );
                 })}
 
                 {result ? (
-                  <div
-                    className={
-                      result.passed
-                        ? "rounded-xl bg-success-soft p-4 text-success"
-                        : "rounded-xl bg-warning-soft p-4 text-warning"
-                    }
+                  <Box
                     role="status"
                     aria-live="polite"
+                    sx={{
+                      borderRadius: "0.75rem",
+                      p: 2,
+                      ...(result.passed
+                        ? { bgcolor: "successSoft", color: "success.main" }
+                        : { bgcolor: "warningSoft", color: "warning.main" }),
+                    }}
                   >
-                    <p className="font-semibold">
+                    <Typography component="p" sx={{ fontWeight: 600 }}>
                       {result.passed ? "Quiz passed" : "Keep practicing"} —{" "}
                       {result.score}/{result.total} ({result.percentage}%)
-                    </p>
-                    <p className="mt-1 text-sm">{message}</p>
+                    </Typography>
+                    <Typography
+                      component="p"
+                      sx={{ mt: 0.5, fontSize: "0.875rem", lineHeight: "1.25rem" }}
+                    >
+                      {message}
+                    </Typography>
                     {answersChanged ? (
-                      <p className="mt-2 text-xs font-medium">
+                      <Typography
+                        component="p"
+                        sx={{
+                          mt: 1,
+                          fontSize: "0.75rem",
+                          lineHeight: "1rem",
+                          fontWeight: 500,
+                        }}
+                      >
                         Answers changed — submit again to update your score.
-                      </p>
+                      </Typography>
                     ) : null}
-                  </div>
+                  </Box>
                 ) : null}
 
                 {!result && message ? (
-                  <p role="status" className="text-sm text-danger">
+                  <Typography
+                    component="p"
+                    role="status"
+                    sx={{
+                      fontSize: "0.875rem",
+                      lineHeight: "1.25rem",
+                      color: "error.main",
+                    }}
+                  >
                     {message}
-                  </p>
+                  </Typography>
                 ) : null}
 
-                <div className="flex flex-wrap items-center gap-3">
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    gap: 1.5,
+                  }}
+                >
                   <Button
                     type="submit"
                     disabled={pending || !allAnswered || previewMode}
                     aria-busy={pending}
                   >
                     {pending ? (
-                      <Loader2 className="animate-spin" aria-hidden="true" />
+                      <SpinnerIcon />
                     ) : (
-                      <CheckCircle2 aria-hidden="true" />
+                      <CheckCircle2 size={16} aria-hidden="true" />
                     )}
                     {pending ? "Checking…" : "Submit quiz"}
                   </Button>
                   {!allAnswered && !previewMode ? (
-                    <span className="text-sm text-muted-foreground">
+                    <Box
+                      component="span"
+                      sx={{
+                        fontSize: "0.875rem",
+                        lineHeight: "1.25rem",
+                        color: "text.secondary",
+                      }}
+                    >
                       Answered {answeredCount}/{questions.length}
-                    </span>
+                    </Box>
                   ) : null}
                   {result && !previewMode ? (
                     <Button type="button" variant="outline" onClick={reset}>
-                      <RotateCcw aria-hidden="true" />
+                      <RotateCcw size={16} aria-hidden="true" />
                       Try again
                     </Button>
                   ) : null}
-                </div>
-              </form>
+                </Box>
+              </Box>
             )}
 
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
-              <p className="text-sm text-muted-foreground">
+            <Box
+              sx={{
+                mt: 4,
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 1.5,
+                borderTop: "1px solid",
+                borderColor: "divider",
+                pt: 2.5,
+              }}
+            >
+              <Typography
+                component="p"
+                sx={{
+                  fontSize: "0.875rem",
+                  lineHeight: "1.25rem",
+                  color: "text.secondary",
+                }}
+              >
                 {completed
                   ? "Passed. Retakes are practice only."
                   : `Pass at ${lesson.quizPassingScore}% to earn ${lesson.xpReward} XP.`}
-              </p>
+              </Typography>
               <LessonNavigation navigation={navigation} />
-            </div>
-          </section>
-        </div>
-      </div>
-    </div>
+            </Box>
+          </Box>
+        </Box>
+      </Box>
+    </Box>
   );
 }

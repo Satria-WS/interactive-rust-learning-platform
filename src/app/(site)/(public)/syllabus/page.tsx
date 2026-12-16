@@ -1,4 +1,6 @@
 import { BookOpen, Clock } from "lucide-react";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 
 import { DifficultyBadge } from "@/components/ui/difficulty-badge";
 import { Badge } from "@/components/ui/badge";
@@ -13,7 +15,9 @@ export const metadata = {
   title: "Syllabus",
   description:
     "Preview the published KaratRust courses, modules, and lessons before you start learning.",
-};export default async function SyllabusPage() {
+};
+
+export default async function SyllabusPage() {
   const courses = await getPublicSyllabus();
 
   return (
@@ -24,7 +28,7 @@ export const metadata = {
         description="Every published course, module, and lesson in KaratRust. Lessons are graded coding exercises, articles, or quizzes."
       />
 
-      <div className="mt-8 space-y-6">
+      <Box sx={{ mt: 4, display: "flex", flexDirection: "column", gap: 3 }}>
         {courses.map((course) => {
           const lessonCount = course.modules.reduce(
             (total, module) => total + module.lessons.length,
@@ -42,68 +46,136 @@ export const metadata = {
 
           return (
             <Card key={course.id}>
-              <CardHeader className="gap-3">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
+              <CardHeader sx={{ gap: 1.5 }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "flex-start",
+                    justifyContent: "space-between",
+                    gap: 1.5,
+                  }}
+                >
+                  <Box>
                     <CardTitle>{course.title}</CardTitle>
-                    <p className="mt-2 text-sm text-muted-foreground">
+                    <Typography
+                      component="p"
+                      sx={{ mt: 1, fontSize: "0.875rem", color: "text.secondary" }}
+                    >
                       {course.description}
-                    </p>
-                    <p className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                      <span className="inline-flex items-center gap-1">
-                        <BookOpen className="size-3.5" aria-hidden="true" />
+                    </Typography>
+                    <Box
+                      component="p"
+                      sx={{
+                        m: 0,
+                        mt: 1,
+                        display: "flex",
+                        flexWrap: "wrap",
+                        alignItems: "center",
+                        gap: 1.5,
+                        fontSize: "0.75rem",
+                        color: "text.secondary",
+                      }}
+                    >
+                      <Box
+                        component="span"
+                        sx={{ display: "inline-flex", alignItems: "center", gap: 0.5 }}
+                      >
+                        <BookOpen size={14} aria-hidden="true" />
                         {lessonCount} lessons
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="size-3.5" aria-hidden="true" />
+                      </Box>
+                      <Box
+                        component="span"
+                        sx={{ display: "inline-flex", alignItems: "center", gap: 0.5 }}
+                      >
+                        <Clock size={14} aria-hidden="true" />
                         {minutes} min
-                      </span>
-                    </p>
-                  </div>
+                      </Box>
+                    </Box>
+                  </Box>
                   <DifficultyBadge difficulty={course.difficulty} />
-                </div>
+                </Box>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 0 }}>
                 {course.modules.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
+                  <Typography component="p" sx={{ fontSize: "0.875rem", color: "text.secondary" }}>
                     Modules for this course are being prepared.
-                  </p>
+                  </Typography>
                 ) : (
                   course.modules.map((module) => (
-                    <section key={module.id} aria-label={module.title}>
-                      <h3 className="text-sm font-semibold text-foreground">
+                    <Box component="section" key={module.id} aria-label={module.title}>
+                      <Box
+                        component="h3"
+                        sx={{
+                          m: 0,
+                          fontSize: "0.875rem",
+                          fontWeight: 600,
+                          color: "text.primary",
+                        }}
+                      >
                         {module.title}
-                      </h3>
+                      </Box>
                       {module.description ? (
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <Typography
+                          component="p"
+                          sx={{ mt: 0.5, fontSize: "0.75rem", color: "text.secondary" }}
+                        >
                           {module.description}
-                        </p>
+                        </Typography>
                       ) : null}
-                      <ul className="mt-2 divide-y divide-border rounded-lg border border-border">
+                      <Box
+                        component="ul"
+                        sx={{
+                          m: 0,
+                          mt: 1,
+                          p: 0,
+                          listStyle: "none",
+                          borderRadius: 2,
+                          border: 1,
+                          borderColor: "divider",
+                          "& > li + li": { borderTop: 1, borderColor: "divider" },
+                        }}
+                      >
                         {module.lessons.length === 0 ? (
-                          <li className="p-3 text-sm text-muted-foreground">
+                          <Box
+                            component="li"
+                            sx={{ p: 1.5, fontSize: "0.875rem", color: "text.secondary" }}
+                          >
                             No lessons yet.
-                          </li>
+                          </Box>
                         ) : (
                           module.lessons.map((lesson) => (
-                            <li
+                            <Box
+                              component="li"
                               key={lesson.id}
-                              className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm"
+                              sx={{
+                                display: "flex",
+                                flexWrap: "wrap",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                gap: 1,
+                                p: 1.5,
+                                fontSize: "0.875rem",
+                              }}
                             >
-                              <span className="font-medium text-foreground">
+                              <Box
+                                component="span"
+                                sx={{ fontWeight: 500, color: "text.primary" }}
+                              >
                                 {lesson.title}
-                              </span>
-                              <span className="flex items-center gap-2">
+                              </Box>
+                              <Box
+                                component="span"
+                                sx={{ display: "flex", alignItems: "center", gap: 1 }}
+                              >
                                 <LessonTypeBadge type={lesson.lessonType} />
-                                <Badge variant="outline">
-                                  {lesson.estimatedMinutes} min
-                                </Badge>
-                              </span>
-                            </li>
+                                <Badge variant="outline">{lesson.estimatedMinutes} min</Badge>
+                              </Box>
+                            </Box>
                           ))
                         )}
-                      </ul>
-                    </section>
+                      </Box>
+                    </Box>
                   ))
                 )}
               </CardContent>
@@ -117,7 +189,7 @@ export const metadata = {
             description="The curriculum is still being prepared. Check back soon."
           />
         ) : null}
-      </div>
+      </Box>
     </PageContainer>
   );
 }

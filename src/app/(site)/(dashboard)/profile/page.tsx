@@ -1,4 +1,6 @@
 import Link from "next/link";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,11 +22,11 @@ export const metadata = {
 
 const CALENDAR_DAYS = 30;
 
-function calendarCellClass(xpEarned: number): string {
-  if (xpEarned <= 0) return "bg-zinc-100";
-  if (xpEarned < 25) return "bg-orange-200";
-  if (xpEarned < 60) return "bg-orange-400";
-  return "bg-orange-600";
+function calendarCellColor(xpEarned: number): string {
+  if (xpEarned <= 0) return "grey.100";
+  if (xpEarned < 25) return "auth.accentSoft";
+  if (xpEarned < 60) return "auth.accent";
+  return "primary.main";
 }
 
 export default async function ProfilePage() {
@@ -60,7 +62,18 @@ export default async function ProfilePage() {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-8 px-4 py-8 sm:px-6">
+    <Box
+      sx={{
+        mx: "auto",
+        width: "100%",
+        maxWidth: "56rem",
+        display: "flex",
+        flexDirection: "column",
+        gap: 4,
+        px: { xs: 2, sm: 3 },
+        py: 4,
+      }}
+    >
       <PageHeader
         title={session.user.name}
         description={session.user.email}
@@ -71,117 +84,354 @@ export default async function ProfilePage() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <Box
+        sx={{
+          display: "grid",
+          gap: 2,
+          gridTemplateColumns: {
+            xs: "1fr",
+            sm: "repeat(2, minmax(0, 1fr))",
+            lg: "repeat(4, minmax(0, 1fr))",
+          },
+        }}
+      >
         <Card>
           <CardHeader>
-            <CardTitle className="text-base font-medium text-zinc-600">Level</CardTitle>
+            <CardTitle
+              sx={{
+                fontSize: "1rem",
+                lineHeight: "1.5rem",
+                fontWeight: 500,
+                color: "text.secondary",
+              }}
+            >
+              Level
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex items-baseline gap-3">
-              <p className="text-2xl font-bold">{stats.levelProgress.level}</p>
-              <span className="text-sm text-zinc-500">
-                {stats.levelProgress.xpIntoLevel} / {stats.levelProgress.xpForNextLevel} XP
-              </span>
-            </div>
-            <Progress value={stats.levelProgress.progressPercentage} className="mt-3" />
-            <p className="mt-2 text-xs text-zinc-500">
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "baseline",
+                gap: 1.5,
+              }}
+            >
+              <Typography
+                component="p"
+                sx={{ fontSize: "1.5rem", lineHeight: "2rem", fontWeight: 700 }}
+              >
+                {stats.levelProgress.level}
+              </Typography>
+              <Box
+                component="span"
+                sx={{ fontSize: "0.875rem", color: "text.secondary" }}
+              >
+                {stats.levelProgress.xpIntoLevel} /{" "}
+                {stats.levelProgress.xpForNextLevel} XP
+              </Box>
+            </Box>
+            <Box sx={{ mt: 1.5 }}>
+              <Progress value={stats.levelProgress.progressPercentage} />
+            </Box>
+            <Typography
+              component="p"
+              sx={{ mt: 1, fontSize: "0.75rem", color: "text.secondary" }}
+            >
               {stats.levelProgress.xpToNextLevel} XP to level{" "}
               {stats.levelProgress.level + 1}
-            </p>
+            </Typography>
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-base font-medium text-zinc-600">XP</CardTitle>
+            <CardTitle
+              sx={{
+                fontSize: "1rem",
+                lineHeight: "1.5rem",
+                fontWeight: 500,
+                color: "text.secondary",
+              }}
+            >
+              XP
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">{stats.totalXp}</p>
-            <p className="mt-2 text-xs text-zinc-500">
+            <Typography
+              component="p"
+              sx={{ fontSize: "1.5rem", lineHeight: "2rem", fontWeight: 700 }}
+            >
+              {stats.totalXp}
+            </Typography>
+            <Typography
+              component="p"
+              sx={{ mt: 1, fontSize: "0.75rem", color: "text.secondary" }}
+            >
               +{stats.xpEarnedLast30Days} in the last 30 days
-            </p>
+            </Typography>
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-base font-medium text-zinc-600">Streak</CardTitle>
+            <CardTitle
+              sx={{
+                fontSize: "1rem",
+                lineHeight: "1.5rem",
+                fontWeight: 500,
+                color: "text.secondary",
+              }}
+            >
+              Streak
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex items-baseline gap-2">
-              <p className="text-2xl font-bold">{stats.currentStreak}</p>
-              <span className="text-sm text-zinc-600">days</span>
-            </div>
-            <p className="mt-2 text-xs text-zinc-500">
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "baseline",
+                gap: 1,
+              }}
+            >
+              <Typography
+                component="p"
+                sx={{ fontSize: "1.5rem", lineHeight: "2rem", fontWeight: 700 }}
+              >
+                {stats.currentStreak}
+              </Typography>
+              <Box
+                component="span"
+                sx={{ fontSize: "0.875rem", color: "text.secondary" }}
+              >
+                days
+              </Box>
+            </Box>
+            <Typography
+              component="p"
+              sx={{ mt: 1, fontSize: "0.75rem", color: "text.secondary" }}
+            >
               Best run: {stats.longestStreak} days
-            </p>
+            </Typography>
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-base font-medium text-zinc-600">Badges</CardTitle>
+            <CardTitle
+              sx={{
+                fontSize: "1rem",
+                lineHeight: "1.5rem",
+                fontWeight: 500,
+                color: "text.secondary",
+              }}
+            >
+              Badges
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex items-center gap-3">
-              <p className="text-2xl font-bold">{stats.unlockedAchievementCount}</p>
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1.5,
+              }}
+            >
+              <Typography
+                component="p"
+                sx={{ fontSize: "1.5rem", lineHeight: "2rem", fontWeight: 700 }}
+              >
+                {stats.unlockedAchievementCount}
+              </Typography>
               {stats.achievements.length > 0 && (
-                <div className="flex flex-wrap gap-1 text-sm">
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: 0.5,
+                    fontSize: "0.875rem",
+                  }}
+                >
                   {stats.achievements.map((achievement) => (
-                    <span key={achievement.slug} title={achievement.description}>
+                    <Box
+                      component="span"
+                      key={achievement.slug}
+                      title={achievement.description}
+                    >
                       {achievement.icon}
-                    </span>
+                    </Box>
                   ))}
-                </div>
+                </Box>
               )}
-            </div>
+            </Box>
           </CardContent>
         </Card>
-      </div>
+      </Box>
 
-      <section className="space-y-3" aria-labelledby="profile-activity">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="profile-activity" className="text-xl font-bold">
+      <Box
+        component="section"
+        aria-labelledby="profile-activity"
+        sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}
+      >
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 1,
+          }}
+        >
+          <Typography
+            id="profile-activity"
+            component="h2"
+            sx={{
+              fontSize: "1.25rem",
+              lineHeight: "1.75rem",
+              fontWeight: 700,
+            }}
+          >
             Last 30 days
-          </h2>
-          <span className="text-sm text-zinc-500">XP earned per day</span>
-        </div>
+          </Typography>
+          <Box
+            component="span"
+            sx={{ fontSize: "0.875rem", color: "text.secondary" }}
+          >
+            XP earned per day
+          </Box>
+        </Box>
         <Card>
-          <CardContent className="pt-6">
-            <div className="grid grid-flow-col grid-rows-7 gap-1.5">
+          <CardContent sx={{ pt: 3 }}>
+            <Box
+              sx={{
+                display: "grid",
+                gridAutoFlow: "column",
+                gridTemplateRows: "repeat(7, 24px)",
+                gap: 0.75,
+              }}
+            >
               {calendarCells.map((entry, index) =>
                 entry ? (
-                  <span
+                  <Box
+                    component="span"
                     key={entry.day}
                     role="img"
                     tabIndex={0}
                     aria-label={`${entry.date.toISOString().slice(0, 10)}: ${entry.xpEarned} XP earned`}
                     title={`${entry.date.toISOString().slice(0, 10)} · ${entry.xpEarned} XP`}
-                    className={`h-6 w-6 rounded-sm ${calendarCellClass(entry.xpEarned)} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+                    sx={{
+                      height: 24,
+                      width: 24,
+                      borderRadius: "4px",
+                      backgroundColor: calendarCellColor(entry.xpEarned),
+                      "&:focus-visible": {
+                        outline: "2px solid",
+                        outlineColor: "primary.main",
+                        outlineOffset: 2,
+                      },
+                    }}
                   />
                 ) : (
-                  <span key={`blank-${index}`} className="h-6 w-6" aria-hidden />
+                  <Box
+                    component="span"
+                    key={`blank-${index}`}
+                    sx={{ height: 24, width: 24 }}
+                    aria-hidden
+                  />
                 ),
               )}
-            </div>
-            <div className="mt-4 flex items-center gap-2 text-xs text-zinc-500">
-              <span>Less</span>
-              <span className="h-3 w-3 rounded-sm bg-zinc-100" />
-              <span className="h-3 w-3 rounded-sm bg-orange-200" />
-              <span className="h-3 w-3 rounded-sm bg-orange-400" />
-              <span className="h-3 w-3 rounded-sm bg-orange-600" />
-              <span>More</span>
-            </div>
+            </Box>
+            <Box
+              sx={{
+                mt: 2,
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                fontSize: "0.75rem",
+                color: "text.secondary",
+              }}
+            >
+              <Box component="span">Less</Box>
+              <Box
+                component="span"
+                sx={{
+                  height: 12,
+                  width: 12,
+                  borderRadius: "4px",
+                  backgroundColor: "grey.100",
+                }}
+              />
+              <Box
+                component="span"
+                sx={{
+                  height: 12,
+                  width: 12,
+                  borderRadius: "4px",
+                  backgroundColor: "auth.accentSoft",
+                }}
+              />
+              <Box
+                component="span"
+                sx={{
+                  height: 12,
+                  width: 12,
+                  borderRadius: "4px",
+                  backgroundColor: "auth.accent",
+                }}
+              />
+              <Box
+                component="span"
+                sx={{
+                  height: 12,
+                  width: 12,
+                  borderRadius: "4px",
+                  backgroundColor: "primary.main",
+                }}
+              />
+              <Box component="span">More</Box>
+            </Box>
           </CardContent>
         </Card>
-      </section>
+      </Box>
 
-      <section id="achievements" className="space-y-4" aria-labelledby="profile-badges">
-        <div className="flex items-center justify-between">
-          <h2 id="profile-badges" className="text-xl font-bold">Achievements</h2>
-          <Badge variant={stats.unlockedAchievementCount > 0 ? "default" : "secondary"}>
+      <Box
+        component="section"
+        id="achievements"
+        aria-labelledby="profile-badges"
+        sx={{ display: "flex", flexDirection: "column", gap: 2 }}
+      >
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <Typography
+            id="profile-badges"
+            component="h2"
+            sx={{
+              fontSize: "1.25rem",
+              lineHeight: "1.75rem",
+              fontWeight: 700,
+            }}
+          >
+            Achievements
+          </Typography>
+          <Badge
+            variant={stats.unlockedAchievementCount > 0 ? "default" : "secondary"}
+          >
             {stats.unlockedAchievementCount} unlocked
           </Badge>
-        </div>
+        </Box>
         {stats.achievements.length > 0 ? (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <Box
+            sx={{
+              display: "grid",
+              gap: 2,
+              gridTemplateColumns: {
+                xs: "1fr",
+                md: "repeat(2, minmax(0, 1fr))",
+                lg: "repeat(3, minmax(0, 1fr))",
+              },
+            }}
+          >
             {stats.achievements.map((achievement) => (
               <AchievementBadge
                 key={achievement.slug}
@@ -192,33 +442,79 @@ export default async function ProfilePage() {
                 xp={achievement.xpReward}
               />
             ))}
-          </div>
+          </Box>
         ) : (
           <Card>
-            <CardContent className="pt-6">
-              <p className="text-sm text-zinc-600">No achievements unlocked yet.</p>
-              <p className="mt-1 text-sm text-zinc-500">Keep learning to earn badges!</p>
+            <CardContent sx={{ pt: 3 }}>
+              <Typography
+                component="p"
+                sx={{ fontSize: "0.875rem", color: "text.secondary" }}
+              >
+                No achievements unlocked yet.
+              </Typography>
+              <Typography
+                component="p"
+                sx={{ mt: 0.5, fontSize: "0.875rem", color: "text.secondary" }}
+              >
+                Keep learning to earn badges!
+              </Typography>
             </CardContent>
           </Card>
         )}
-      </section>
+      </Box>
 
-      <section className="space-y-4" aria-labelledby="achievement-catalog">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="achievement-catalog" className="text-xl font-bold">
+      <Box
+        component="section"
+        aria-labelledby="achievement-catalog"
+        sx={{ display: "flex", flexDirection: "column", gap: 2 }}
+      >
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 1,
+          }}
+        >
+          <Typography
+            id="achievement-catalog"
+            component="h2"
+            sx={{
+              fontSize: "1.25rem",
+              lineHeight: "1.75rem",
+              fontWeight: 700,
+            }}
+          >
             Badge catalog
-          </h2>
-          <span className="text-sm text-muted-foreground">
+          </Typography>
+          <Box
+            component="span"
+            sx={{ fontSize: "0.875rem", color: "text.secondary" }}
+          >
             {achievementCatalog.filter((entry) => entry.unlockedAt).length} of{" "}
             {achievementCatalog.length} unlocked
-          </span>
-        </div>
+          </Box>
+        </Box>
         {achievementCatalog.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
+          <Typography
+            component="p"
+            sx={{ fontSize: "0.875rem", color: "text.secondary" }}
+          >
             No achievements are defined yet.
-          </p>
+          </Typography>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <Box
+            sx={{
+              display: "grid",
+              gap: 2,
+              gridTemplateColumns: {
+                xs: "1fr",
+                md: "repeat(2, minmax(0, 1fr))",
+                lg: "repeat(3, minmax(0, 1fr))",
+              },
+            }}
+          >
             {achievementCatalog.map((achievement) =>
               achievement.unlockedAt ? (
                 <AchievementBadge
@@ -230,32 +526,79 @@ export default async function ProfilePage() {
                   xp={achievement.xpReward}
                 />
               ) : (
-                <Card key={achievement.slug} className="opacity-70">
-                  <CardContent className="flex items-center gap-3 pt-6">
-                    <span className="text-2xl grayscale" aria-hidden="true">
+                <Card key={achievement.slug} sx={{ opacity: 0.7 }}>
+                  <CardContent
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 1.5,
+                      pt: 3,
+                    }}
+                  >
+                    <Box
+                      component="span"
+                      sx={{ fontSize: "1.5rem", filter: "grayscale(1)" }}
+                      aria-hidden="true"
+                    >
                       {achievement.icon}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-foreground">
+                    </Box>
+                    <Box sx={{ minWidth: 0 }}>
+                      <Typography
+                        component="p"
+                        sx={{
+                          fontSize: "0.875rem",
+                          fontWeight: 600,
+                          color: "text.primary",
+                        }}
+                      >
                         {achievement.title}
-                      </p>
-                      <p className="mt-1 text-xs text-muted-foreground">
+                      </Typography>
+                      <Typography
+                        component="p"
+                        sx={{
+                          mt: 0.5,
+                          fontSize: "0.75rem",
+                          color: "text.secondary",
+                        }}
+                      >
                         {achievement.description}
-                      </p>
-                      <p className="mt-1 text-xs font-medium text-warning">
+                      </Typography>
+                      <Typography
+                        component="p"
+                        sx={{
+                          mt: 0.5,
+                          fontSize: "0.75rem",
+                          fontWeight: 500,
+                          color: "warning.main",
+                        }}
+                      >
                         Locked · +{achievement.xpReward} XP
-                      </p>
-                    </div>
+                      </Typography>
+                    </Box>
                   </CardContent>
                 </Card>
               ),
             )}
-          </div>
+          </Box>
         )}
-      </section>
+      </Box>
 
-      <section className="space-y-4" aria-labelledby="profile-courses">
-        <h2 id="profile-courses" className="text-xl font-bold">Course progress</h2>
+      <Box
+        component="section"
+        aria-labelledby="profile-courses"
+        sx={{ display: "flex", flexDirection: "column", gap: 2 }}
+      >
+        <Typography
+          id="profile-courses"
+          component="h2"
+          sx={{
+            fontSize: "1.25rem",
+            lineHeight: "1.75rem",
+            fontWeight: 700,
+          }}
+        >
+          Course progress
+        </Typography>
         {courses.map((course) => {
           const lessons = course.modules.flatMap((module) => module.lessons);
           const completed = lessons.filter(
@@ -266,28 +609,47 @@ export default async function ProfilePage() {
             : 0;
           return (
             <Card key={course.id}>
-              <CardContent className="space-y-3 pt-6">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="font-semibold">{course.title}</p>
-                    <p className="text-sm text-zinc-600">
+              <CardContent
+                sx={{ display: "flex", flexDirection: "column", gap: 1.5, pt: 3 }}
+              >
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 1.5,
+                  }}
+                >
+                  <Box>
+                    <Typography component="p" sx={{ fontWeight: 600 }}>
+                      {course.title}
+                    </Typography>
+                    <Typography
+                      component="p"
+                      sx={{ fontSize: "0.875rem", color: "text.secondary" }}
+                    >
                       {completed} of {lessons.length} lessons complete
-                    </p>
-                  </div>
+                    </Typography>
+                  </Box>
                   <Badge variant={percentage === 100 ? "default" : "secondary"}>
                     {percentage}%
                   </Badge>
-                </div>
+                </Box>
                 <Progress value={percentage} />
               </CardContent>
             </Card>
           );
         })}
         {courses.length === 0 && (
-          <p className="text-sm text-zinc-600">No published courses yet.</p>
+          <Typography
+            component="p"
+            sx={{ fontSize: "0.875rem", color: "text.secondary" }}
+          >
+            No published courses yet.
+          </Typography>
         )}
-      </section>
-
-    </div>
+      </Box>
+    </Box>
   );
 }

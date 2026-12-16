@@ -1,27 +1,76 @@
 import Link from "next/link";
 import { Compass } from "lucide-react";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 
 import { Button } from "@/components/ui/button";
 
 export default function WorkspaceNotFound() {
   return (
-    <div className="flex h-full min-h-dvh flex-col items-center justify-center bg-background px-6 py-12 text-center">
-      <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-brand-soft text-brand">
-        <Compass className="size-6" aria-hidden="true" />
-      </div>
-      <h1 className="text-xl font-bold text-foreground">Lesson not found</h1>
-      <p className="mt-2 max-w-md text-sm text-muted-foreground">
+    <Box
+      sx={{
+        display: "flex",
+        height: "100%",
+        minHeight: "100dvh",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: "background.default",
+        px: 3,
+        py: 6,
+        textAlign: "center",
+      }}
+    >
+      <Box
+        sx={{
+          mb: 2,
+          display: "flex",
+          width: 48,
+          height: 48,
+          alignItems: "center",
+          justifyContent: "center",
+          borderRadius: "50%",
+          backgroundColor: "brandSoft",
+          color: "primary.main",
+        }}
+      >
+        <Compass size={24} aria-hidden="true" />
+      </Box>
+      <Typography
+        component="h1"
+        sx={{
+          fontSize: "1.25rem",
+          lineHeight: "1.75rem",
+          fontWeight: 700,
+          color: "text.primary",
+        }}
+      >
+        Lesson not found
+      </Typography>
+      <Typography
+        component="p"
+        sx={{ mt: 1, maxWidth: 448, fontSize: "0.875rem", color: "text.secondary" }}
+      >
         This lesson does not exist or is no longer published. Your other drafts
         are safe.
-      </p>
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+      </Typography>
+      <Box
+        sx={{
+          mt: 3,
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 1.5,
+        }}
+      >
         <Button asChild>
           <Link href="/learn">Back to Learn</Link>
         </Button>
         <Button asChild variant="outline">
           <Link href="/courses">Browse courses</Link>
         </Button>
-      </div>
-    </div>
+      </Box>
+    </Box>
   );
 }

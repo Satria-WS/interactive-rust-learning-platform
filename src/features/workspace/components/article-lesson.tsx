@@ -1,3 +1,6 @@
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+
 import { Badge } from "@/components/ui/badge";
 import { Alert } from "@/components/ui/alert";
 import { LessonTypeBadge } from "@/components/ui/lesson-type-badge";
@@ -30,31 +33,71 @@ export default function ArticleLesson({
   const completed = lesson.status === "COMPLETED";
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <Box sx={{ display: "flex", height: "100%", minHeight: 0, flexDirection: "column" }}>
       <LessonPageHeader
         courseTitle={lesson.courseTitle}
         moduleTitle={lesson.moduleTitle}
         title={lesson.title}
         navigation={navigation}
       />
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
-          <article className="rounded-xl border border-border bg-surface p-6 shadow-sm sm:p-8">
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <Box sx={{ minHeight: 0, flex: 1, overflowY: "auto" }}>
+        <Box sx={{ mx: "auto", width: "100%", maxWidth: "48rem", px: { xs: 2, sm: 3 }, py: 4 }}>
+          <Box
+            component="article"
+            sx={{
+              borderRadius: "0.75rem",
+              border: "1px solid",
+              borderColor: "divider",
+              bgcolor: "background.paper",
+              p: { xs: 3, sm: 4 },
+              boxShadow: 1,
+            }}
+          >
+            <Box
+              sx={{
+                mb: 3,
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 1.5,
+              }}
+            >
               <LessonTypeBadge type="ARTICLE" />
-              <span className="text-sm text-muted-foreground">
+              <Typography
+                component="span"
+                sx={{
+                  fontSize: "0.875rem",
+                  lineHeight: "1.25rem",
+                  color: "text.secondary",
+                }}
+              >
                 {completed
                   ? "Completed"
                   : `${lesson.estimatedMinutes} min read · ${lesson.xpReward} XP`}
-              </span>
-            </div>
+              </Typography>
+            </Box>
             <MarkdownContent content={lesson.contentMarkdown} />
             {lesson.hints.length > 0 ? (
-              <div className="mt-8 border-t border-border pt-5">
+              <Box
+                sx={{
+                  mt: 4,
+                  borderTop: "1px solid",
+                  borderColor: "divider",
+                  pt: 2.5,
+                }}
+              >
                 <HintDrawer hints={lesson.hints} lessonSlug={lesson.slug} />
-              </div>
+              </Box>
             ) : null}
-            <div className="mt-8 border-t border-border pt-5">
+            <Box
+              sx={{
+                mt: 4,
+                borderTop: "1px solid",
+                borderColor: "divider",
+                pt: 2.5,
+              }}
+            >
               {previewMode ? (
                 <Alert variant="warning" title="Admin preview">
                   This article is read-only until its course is published.
@@ -65,16 +108,25 @@ export default function ArticleLesson({
                   completed={completed}
                 />
               )}
-            </div>
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+            </Box>
+            <Box
+              sx={{
+                mt: 4,
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 1.5,
+              }}
+            >
               <Badge variant="outline">
                 {completed ? "Lesson complete" : "Read at your own pace"}
               </Badge>
               <LessonNavigation navigation={navigation} />
-            </div>
-          </article>
-        </div>
-      </div>
-    </div>
+            </Box>
+          </Box>
+        </Box>
+      </Box>
+    </Box>
   );
 }

@@ -1,33 +1,87 @@
-import Link from "next/link";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+
+import AppLink from "@/components/layout/app-link";
+
+const footerLinks = [
+  { href: "/syllabus", label: "Syllabus" },
+  { href: "/cheatsheet", label: "Cheatsheet" },
+  { href: "/glossary", label: "Glossary" },
+];
+
+const linkSx = {
+  fontSize: "0.875rem",
+  color: "text.secondary",
+  textDecoration: "none",
+  "&:hover": { color: "primary.main" },
+} as const;
 
 export function PublicFooter({ isAuthed = false }: { isAuthed?: boolean }) {
   return (
-    <footer className="border-t border-border bg-surface">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between">
-        <div>
-          <p className="font-black tracking-tight text-brand">KaratRust</p>
-          <p className="mt-1 text-sm text-muted-foreground">
+    <Box
+      component="footer"
+      sx={{
+        borderTop: 1,
+        borderColor: "divider",
+        backgroundColor: "background.paper",
+      }}
+    >
+      <Box
+        sx={{
+          mx: "auto",
+          display: "flex",
+          width: "100%",
+          maxWidth: 1152,
+          flexDirection: { xs: "column", md: "row" },
+          alignItems: { md: "center" },
+          justifyContent: { md: "space-between" },
+          gap: 2,
+          px: { xs: 2, sm: 3 },
+          py: 4,
+        }}
+      >
+        <Box>
+          <Typography
+            component="p"
+            sx={{
+              fontWeight: 900,
+              letterSpacing: "-0.025em",
+              color: "primary.main",
+            }}
+          >
+            KaratRust
+          </Typography>
+          <Typography
+            component="p"
+            sx={{ mt: 0.5, fontSize: "0.875rem", color: "text.secondary" }}
+          >
             Learn Rust by writing and testing real code.
-          </p>
-        </div>
-        <nav aria-label="Footer navigation" className="flex flex-wrap gap-4 text-sm">
-          <Link href="/syllabus" className="text-muted-foreground hover:text-brand">
-            Syllabus
-          </Link>
-          <Link href="/cheatsheet" className="text-muted-foreground hover:text-brand">
-            Cheatsheet
-          </Link>
-          <Link href="/glossary" className="text-muted-foreground hover:text-brand">
-            Glossary
-          </Link>
-          <Link
+          </Typography>
+        </Box>
+        <Box
+          component="nav"
+          aria-label="Footer navigation"
+          sx={{ display: "flex", flexWrap: "wrap", gap: 2, fontSize: "0.875rem" }}
+        >
+          {footerLinks.map((link) => (
+            <AppLink
+              key={link.href}
+              href={link.href}
+              underline="none"
+              sx={linkSx}
+            >
+              {link.label}
+            </AppLink>
+          ))}
+          <AppLink
             href={isAuthed ? "/learn" : "/login"}
-            className="text-muted-foreground hover:text-brand"
+            underline="none"
+            sx={linkSx}
           >
             {isAuthed ? "Continue learning" : "Sign in"}
-          </Link>
-        </nav>
-      </div>
-    </footer>
+          </AppLink>
+        </Box>
+      </Box>
+    </Box>
   );
 }

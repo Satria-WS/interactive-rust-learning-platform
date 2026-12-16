@@ -1,27 +1,12 @@
 import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
 
-const achievementBadgeVariants = cva(
-  "flex items-center gap-3 rounded-lg border border-border bg-surface p-4 shadow-sm transition-shadow hover:shadow-md",
-  {
-    variants: {
-      variant: {
-        default: "border-brand/20",
-        special: "border-info/20",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  },
-);
-
-interface AchievementBadgeProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof achievementBadgeVariants> {
+export interface AchievementBadgeProps
+  extends React.HTMLAttributes<HTMLDivElement> {
+  variant?: "default" | "special";
   title: string;
   icon: string;
   description: string;
@@ -39,26 +24,72 @@ export function AchievementBadge({
   ...props
 }: AchievementBadgeProps) {
   return (
-    <div
-      className={cn(achievementBadgeVariants({ variant }), className)}
+    <Box
+      className={className}
       aria-label={`${title} achievement badge`}
       role="img"
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        gap: 1.5,
+        borderRadius: 2,
+        border: `1px solid color-mix(in srgb, ${
+          variant === "special"
+            ? "var(--mui-palette-info-main)"
+            : "var(--mui-palette-primary-main)"
+        } 20%, transparent)`,
+        backgroundColor: "var(--mui-palette-background-paper)",
+        boxShadow: "var(--mui-shadows-1)",
+        p: 2,
+        "&:hover": { boxShadow: "var(--mui-shadows-2)" },
+      }}
       {...props}
     >
-      <div className="text-2xl" aria-hidden="true">
+      <Box sx={{ fontSize: "1.5rem" }} aria-hidden="true">
         {icon}
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-foreground">{title}</p>
-        <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+      </Box>
+      <Box sx={{ minWidth: 0, flex: 1 }}>
+        <Typography
+          component="p"
+          sx={{
+            fontSize: "0.875rem",
+            fontWeight: 600,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {title}
+        </Typography>
+        <Typography
+          component="p"
+          sx={{
+            mt: 0.5,
+            fontSize: "0.75rem",
+            lineHeight: "1rem",
+            color: "text.secondary",
+            display: "-webkit-box",
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: "vertical",
+            overflow: "hidden",
+          }}
+        >
           {description}
-        </p>
-      </div>
+        </Typography>
+      </Box>
       {xp !== undefined ? (
-        <Badge variant="outline" className="shrink-0 bg-surface-muted px-2 py-1">
+        <Badge
+          variant="outline"
+          sx={{
+            flexShrink: 0,
+            bgcolor: "surfaceMuted",
+            px: 1,
+            py: 0.5,
+          }}
+        >
           +{xp} XP
         </Badge>
       ) : null}
-    </div>
+    </Box>
   );
 }

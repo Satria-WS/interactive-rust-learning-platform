@@ -3,9 +3,13 @@
 import { Component, useEffect, useRef, useState, useTransition } from "react";
 import type { ReactNode } from "react";
 import dynamic from "next/dynamic";
+import Box from "@mui/material/Box";
+import Skeleton from "@mui/material/Skeleton";
+import Tab from "@mui/material/Tab";
+import Tabs from "@mui/material/Tabs";
+import Typography from "@mui/material/Typography";
 
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import InstructionPane from "@/features/workspace/components/instruction-pane";
 import TerminalOutputPane from "@/features/workspace/components/terminal-output-pane";
 import type { SaveStatus } from "@/features/workspace/hooks/use-auto-save-code";
@@ -20,7 +24,7 @@ const MOBILE_WORKSPACE_TAB_VALUES: readonly string[] = [
   "output",
 ];
 
-/** Validates a Radix tab value before it is stored as the selected tab. */
+/** Validates a tab value before it is stored as the selected tab. */
 export function isMobileWorkspaceTab(value: string): value is MobileWorkspaceTab {
   return MOBILE_WORKSPACE_TAB_VALUES.includes(value);
 }
@@ -30,18 +34,21 @@ const LazyRustMonacoEditor = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div
-        className="h-full animate-pulse bg-zinc-900"
+      <Skeleton
+        variant="rectangular"
+        animation="pulse"
         aria-label="Loading code editor"
+        sx={{
+          width: "100%",
+          height: "100%",
+          borderRadius: 0,
+          bgcolor: "terminal.background",
+        }}
       />
     ),
   },
 );
 
-/**
- * Surfaces a failed lazy panel import instead of rendering an empty,
- * successful-looking panel. Retry remounts the dynamic component.
- */
 class DynamicPanelBoundary extends Component<
   { children: ReactNode },
   { failed: boolean }
@@ -55,11 +62,26 @@ class DynamicPanelBoundary extends Component<
   render() {
     if (this.state.failed) {
       return (
-        <div className="flex h-full min-h-0 flex-col items-center justify-center gap-3 p-4 text-center">
-          <p className="text-sm text-danger">
+        <Box
+          sx={{
+            display: "flex",
+            height: "100%",
+            minHeight: 0,
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 1.5,
+            p: 2,
+            textAlign: "center",
+          }}
+        >
+          <Typography
+            component="p"
+            sx={{ fontSize: "0.875rem", lineHeight: "1.25rem", color: "error.main" }}
+          >
             The code editor failed to load. Check your connection and try
             again.
-          </p>
+          </Typography>
           <Button
             type="button"
             size="sm"
@@ -68,7 +90,7 @@ class DynamicPanelBoundary extends Component<
           >
             Try again
           </Button>
-        </div>
+        </Box>
       );
     }
     return this.props.children;
@@ -92,18 +114,9 @@ export type MobileWorkspaceTabsProps = {
   outputMode: "run" | "submit" | null;
   outputStatus: "idle" | "run" | "submit";
   outcome: "idle" | "passed" | "failed";
-  /**
-   * Incremented by WorkspaceShell when a run or submit starts. The tabs
-   * switch to the Output panel in response without owning run state.
-   */
   outputRequestCount: number;
 };
 
-/**
- * Mobile Instructions / Code / Output tabs for the lesson workspace.
- * Owns only the selected-tab state so switching tabs never re-renders
- * WorkspaceShell. Run/submit, autosave, and code state stay in the parent.
- */
 export default function MobileWorkspaceTabs({
   contentMarkdown,
   hints,
@@ -141,13 +154,25 @@ export default function MobileWorkspaceTabs({
   function renderSaveStatus() {
     if (previewMode) {
       return (
-        <p className="text-xs text-warning">
+        <Typography
+          component="p"
+          sx={{ fontSize: "0.75rem", lineHeight: "1rem", color: "warning.main" }}
+        >
           Preview mode — Run and Submit are disabled.
-        </p>
+        </Typography>
       );
     }
     return (
-      <div className="flex items-center gap-3 text-xs text-muted-foreground">
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: 1.5,
+          fontSize: "0.75rem",
+          lineHeight: "1rem",
+          color: "text.secondary",
+        }}
+      >
         <span aria-live="polite">
           {saveStatus === "saving"
             ? "Saving draft…"
@@ -160,66 +185,143 @@ export default function MobileWorkspaceTabs({
         {attemptsCount > 0 ? (
           <span>{attemptsCount} previous attempts</span>
         ) : null}
-        <span className="hidden rounded border border-border bg-surface-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground sm:inline">
+        <Box
+          component="span"
+          sx={{
+            display: { xs: "none", sm: "inline" },
+            borderRadius: "0.25rem",
+            border: "1px solid",
+            borderColor: "divider",
+            bgcolor: "surfaceMuted",
+            px: 1,
+            py: 0.25,
+            fontFamily: (theme) => theme.fontFamilyMono,
+            fontSize: "11px",
+            color: "text.secondary",
+          }}
+        >
           {runner.channel} · {runner.edition} · {runner.mode}
-        </span>
-      </div>
+        </Box>
+      </Box>
     );
   }
 
   return (
-    <Tabs
-      value={activeTab}
-      onValueChange={handleValueChange}
-      className="flex min-h-0 flex-1 flex-col"
-    >
-      <div className="border-b border-border bg-surface px-2 py-2">
-        <TabsList className="w-full">
-          <TabsTrigger value="instructions" className="flex-1">
-            Instructions
-          </TabsTrigger>
-          <TabsTrigger value="code" className="flex-1">
-            Code
-          </TabsTrigger>
-          <TabsTrigger value="output" className="flex-1">
-            Output
-          </TabsTrigger>
-        </TabsList>
-      </div>
-      <TabsContent
-        value="instructions"
-        className="mt-0 min-h-0 flex-1 overflow-hidden"
+    <Box sx={{ display: "flex", minHeight: 0, flex: 1, flexDirection: "column" }}>
+      <Box
+        sx={{
+          borderBottom: "1px solid",
+          borderColor: "divider",
+          bgcolor: "background.paper",
+          px: 1,
+          py: 1,
+        }}
       >
-        <InstructionPane
-          contentMarkdown={contentMarkdown}
-          hints={hints}
-          lessonSlug={lessonSlug}
-          hasRunResult={hasRunResult}
-        />
-      </TabsContent>
-      <TabsContent value="code" className="mt-0 min-h-0 flex-1 overflow-hidden">
-        <div className="flex h-full min-h-0 flex-col bg-surface">
-          <div className="border-b border-border px-3 py-2">{renderSaveStatus()}</div>
-          <div className="min-h-0 flex-1 bg-zinc-950">
-            <DynamicPanelBoundary>
-              <LazyRustMonacoEditor
-                code={code}
-                onChange={onCodeChange}
-                path={editorPath}
-                readOnly={editorReadOnly}
-              />
-            </DynamicPanelBoundary>
-          </div>
-        </div>
-      </TabsContent>
-      <TabsContent value="output" className="mt-0 min-h-0 flex-1 overflow-hidden">
-        <TerminalOutputPane
-          result={output}
-          mode={outputMode}
-          status={outputStatus}
-          outcome={outcome}
-        />
-      </TabsContent>
-    </Tabs>
+        <Tabs
+          value={activeTab}
+          onChange={(_event, value: string) => handleValueChange(value)}
+          variant="fullWidth"
+          sx={(theme) => ({
+            width: "100%",
+            minHeight: 40,
+            p: 0.5,
+            borderRadius: 2,
+            bgcolor: theme.palette.surfaceMuted,
+            color: theme.palette.text.secondary,
+          })}
+        >
+          <Tab
+            value="instructions"
+            id="trigger-instructions"
+            aria-controls="panel-instructions"
+            label="Instructions"
+            sx={{ flex: 1 }}
+          />
+          <Tab
+            value="code"
+            id="trigger-code"
+            aria-controls="panel-code"
+            label="Code"
+            sx={{ flex: 1 }}
+          />
+          <Tab
+            value="output"
+            id="trigger-output"
+            aria-controls="panel-output"
+            label="Output"
+            sx={{ flex: 1 }}
+          />
+        </Tabs>
+      </Box>
+      {activeTab === "instructions" ? (
+        <Box
+          role="tabpanel"
+          id="panel-instructions"
+          aria-labelledby="trigger-instructions"
+          sx={{ mt: 0, minHeight: 0, flex: 1, overflow: "hidden" }}
+        >
+          <InstructionPane
+            contentMarkdown={contentMarkdown}
+            hints={hints}
+            lessonSlug={lessonSlug}
+            hasRunResult={hasRunResult}
+          />
+        </Box>
+      ) : null}
+      {activeTab === "code" ? (
+        <Box
+          role="tabpanel"
+          id="panel-code"
+          aria-labelledby="trigger-code"
+          sx={{ mt: 0, minHeight: 0, flex: 1, overflow: "hidden" }}
+        >
+          <Box
+            sx={{
+              display: "flex",
+              height: "100%",
+              minHeight: 0,
+              flexDirection: "column",
+              bgcolor: "background.paper",
+            }}
+          >
+            <Box
+              sx={{
+                borderBottom: "1px solid",
+                borderColor: "divider",
+                px: 1.5,
+                py: 1,
+              }}
+            >
+              {renderSaveStatus()}
+            </Box>
+            <Box sx={{ minHeight: 0, flex: 1, bgcolor: "terminal.background" }}>
+              <DynamicPanelBoundary>
+                <LazyRustMonacoEditor
+                  code={code}
+                  onChange={onCodeChange}
+                  path={editorPath}
+                  readOnly={editorReadOnly}
+                />
+              </DynamicPanelBoundary>
+            </Box>
+          </Box>
+        </Box>
+      ) : null}
+      {activeTab === "output" ? (
+        <Box
+          role="tabpanel"
+          id="panel-output"
+          aria-labelledby="trigger-output"
+          sx={{ mt: 0, minHeight: 0, flex: 1, overflow: "hidden" }}
+        >
+          <TerminalOutputPane
+            result={output}
+            mode={outputMode}
+            status={outputStatus}
+            outcome={outcome}
+          />
+        </Box>
+      ) : null}
+    </Box>
   );
 }

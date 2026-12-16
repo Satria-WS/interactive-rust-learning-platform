@@ -1,36 +1,83 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import Box from "@mui/material/Box";
+import Skeleton from "@mui/material/Skeleton";
 
 export default function WorkspaceLoading() {
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-surface px-4 py-3 sm:px-6">
-        <div className="space-y-2">
-          <Skeleton className="h-3 w-40" />
-          <Skeleton className="h-5 w-56" />
-        </div>
-        <Skeleton className="h-9 w-28" />
-      </div>
-      <div className="grid min-h-0 flex-1 gap-2 p-2 lg:grid-cols-[26%_1fr_26%]">
-        <div className="rounded-xl border border-border bg-surface p-4">
-          <Skeleton className="h-4 w-40" />
-          <div className="mt-4 space-y-2">
+    <Box sx={{ display: "flex", height: "100%", minHeight: 0, flexDirection: "column" }}>
+      <Box
+        sx={{
+          display: "flex",
+          flexShrink: 0,
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 1.5,
+          borderBottom: 1,
+          borderColor: "divider",
+          backgroundColor: "background.paper",
+          px: { xs: 2, sm: 3 },
+          py: 1.5,
+        }}
+      >
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+          <Skeleton animation="pulse" variant="text" width={160} height={16} />
+          <Skeleton animation="pulse" variant="text" width={224} height={24} />
+        </Box>
+        <Skeleton animation="pulse" variant="rounded" width={112} height={36} />
+      </Box>
+      <Box
+        sx={{
+          display: "grid",
+          minHeight: 0,
+          flex: 1,
+          gap: 1,
+          p: 1,
+          gridTemplateColumns: { lg: "26% 1fr 26%" },
+        }}
+      >
+        <Box sx={{ borderRadius: 2, border: 1, borderColor: "divider", backgroundColor: "background.paper", p: 2 }}>
+          <Skeleton animation="pulse" variant="text" width={160} height={20} />
+          <Box sx={{ mt: 2, display: "flex", flexDirection: "column", gap: 1 }}>
             {Array.from({ length: 8 }).map((_, index) => (
-              <Skeleton key={index} className="h-3 w-full" />
+              <Skeleton key={index} animation="pulse" variant="text" width="100%" height={16} />
             ))}
-          </div>
-        </div>
-        <div className="hidden rounded-xl border border-border bg-surface p-2 lg:block">
-          <Skeleton className="h-full w-full bg-zinc-900" />
-        </div>
-        <div className="hidden rounded-xl border border-border bg-surface p-4 lg:block">
-          <Skeleton className="h-4 w-24" />
-          <div className="mt-4 space-y-2">
+          </Box>
+        </Box>
+        <Box
+          sx={{
+            display: { xs: "none", lg: "block" },
+            borderRadius: 2,
+            border: 1,
+            borderColor: "divider",
+            backgroundColor: "background.paper",
+            p: 1,
+          }}
+        >
+          <Skeleton
+            animation="pulse"
+            variant="rectangular"
+            width="100%"
+            height="100%"
+            sx={{ backgroundColor: "var(--mui-palette-terminal-background)" }}
+          />
+        </Box>
+        <Box
+          sx={{
+            display: { xs: "none", lg: "block" },
+            borderRadius: 2,
+            border: 1,
+            borderColor: "divider",
+            backgroundColor: "background.paper",
+            p: 2,
+          }}
+        >
+          <Skeleton animation="pulse" variant="text" width={96} height={20} />
+          <Box sx={{ mt: 2, display: "flex", flexDirection: "column", gap: 1 }}>
             {Array.from({ length: 5 }).map((_, index) => (
-              <Skeleton key={index} className="h-3 w-full" />
+              <Skeleton key={index} animation="pulse" variant="text" width="100%" height={16} />
             ))}
-          </div>
-        </div>
-      </div>
-    </div>
+          </Box>
+        </Box>
+      </Box>
+    </Box>
   );
 }

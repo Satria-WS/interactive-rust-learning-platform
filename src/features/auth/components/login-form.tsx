@@ -1,8 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState } from "react";
+import Box from "@mui/material/Box";
+import Link from "@mui/material/Link";
 
+import NextLink from "@/components/layout/mui-link";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
@@ -21,8 +23,12 @@ export function LoginForm({
   const [state, action, pending] = useActionState(login, null);
 
   return (
-    <div className="space-y-5">
-      <form action={action} className="space-y-4">
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
+      <Box
+        component="form"
+        action={action}
+        sx={{ display: "flex", flexDirection: "column", gap: 2 }}
+      >
         {next && <input type="hidden" name="next" value={next} />}
         <FormField
           id="login-email"
@@ -41,21 +47,50 @@ export function LoginForm({
           )}
         </FormField>
 
-        <div>
-          <div className="mb-1.5 flex items-center justify-between gap-2">
-            <label
+        <Box>
+          <Box
+            sx={{
+              mb: 0.75,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 1,
+            }}
+          >
+            <Box
+              component="label"
               htmlFor="login-password"
-              className="text-sm font-semibold leading-none text-foreground"
+              sx={{
+                fontSize: "0.875rem",
+                lineHeight: 1,
+                fontWeight: 600,
+                color: "text.primary",
+              }}
             >
-              Password <span className="text-danger" aria-hidden="true">*</span>
-            </label>
+              Password{" "}
+              <Box
+                component="span"
+                aria-hidden="true"
+                sx={{ color: "error.main" }}
+              >
+                *
+              </Box>
+            </Box>
             <Link
+              component={NextLink}
               href="/forgot-password"
-              className="text-xs font-semibold text-brand underline-offset-4 hover:underline"
+              underline="hover"
+              sx={{
+                fontSize: "0.75rem",
+                lineHeight: "1rem",
+                fontWeight: 600,
+                color: "primary.main",
+                textUnderlineOffset: 4,
+              }}
             >
               Forgot password?
             </Link>
-          </div>
+          </Box>
           <PasswordInput
             id="login-password"
             name="password"
@@ -64,30 +99,76 @@ export function LoginForm({
             aria-invalid={Boolean(state?.errors?.password?.[0])}
           />
           {state?.errors?.password?.[0] ? (
-            <p className="mt-1 text-sm text-danger" role="alert">
+            <Box
+              component="p"
+              role="alert"
+              sx={{
+                m: 0,
+                mt: 1,
+                fontSize: "0.875rem",
+                lineHeight: "1.25rem",
+                color: "error.main",
+              }}
+            >
               {state.errors.password[0]}
-            </p>
+            </Box>
           ) : null}
-        </div>
+        </Box>
 
         {state?.success === false && state.message ? (
-          <p className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">
+          <Box
+            component="p"
+            role="alert"
+            sx={{
+              m: 0,
+              borderRadius: "0.5rem",
+              backgroundColor: "dangerSoft",
+              px: 1.5,
+              py: 1,
+              fontSize: "0.875rem",
+              lineHeight: "1.25rem",
+              color: "error.main",
+            }}
+          >
             {state.message}
-          </p>
+          </Box>
         ) : null}
 
-        <Button type="submit" className="w-full" disabled={pending} aria-busy={pending}>
+        <Button
+          type="submit"
+          sx={{ width: "100%" }}
+          disabled={pending}
+          aria-busy={pending}
+        >
           {pending ? "Signing in…" : "Sign in"}
         </Button>
 
-        <p className="text-center text-sm text-muted-foreground">
+        <Box
+          component="p"
+          sx={{
+            m: 0,
+            textAlign: "center",
+            fontSize: "0.875rem",
+            lineHeight: "1.25rem",
+            color: "text.secondary",
+          }}
+        >
           New to KaratRust?{" "}
-          <Link className="font-semibold text-brand underline-offset-4 hover:underline" href="/register">
+          <Link
+            component={NextLink}
+            href="/register"
+            underline="hover"
+            sx={{
+              fontWeight: 600,
+              color: "primary.main",
+              textUnderlineOffset: 4,
+            }}
+          >
             Create an account
           </Link>
-        </p>
-      </form>
+        </Box>
+      </Box>
       <OAuthButtons providers={providers} next={next} />
-    </div>
+    </Box>
   );
 }

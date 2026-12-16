@@ -1,6 +1,9 @@
-import Link from "next/link";
+import Box from "@mui/material/Box";
+import Link from "@mui/material/Link";
+import Typography from "@mui/material/Typography";
 import { ExternalLink } from "lucide-react";
 
+import AppLink from "@/components/layout/app-link";
 import {
   extractRustErrorCodes,
   getRustError,
@@ -11,52 +14,95 @@ export default function RustErrorExplainer({ stderr }: { stderr: string }) {
   if (codes.length === 0) return null;
 
   return (
-    <section
+    <Box
+      component="section"
       aria-label="Compiler error help"
-      className="mb-3 rounded-lg border border-amber-300 bg-amber-50 p-3"
+      sx={{
+        mb: 1.5,
+        borderRadius: 2,
+        border: 1,
+        borderColor:
+          "color-mix(in srgb, var(--mui-palette-warning-main) 35%, transparent)",
+        backgroundColor: "var(--mui-palette-warningSoft)",
+        p: 1.5,
+      }}
     >
-      <h3 className="text-sm font-bold text-amber-900">Compiler help</h3>
-      <p className="mt-1 text-xs text-amber-800">
+      <Box
+        component="h3"
+        sx={{ m: 0, fontSize: "0.875rem", fontWeight: 700, color: "warning.dark" }}
+      >
+        Compiler help
+      </Box>
+      <Typography
+        component="p"
+        sx={{ mt: 0.5, fontSize: "0.75rem", color: "warning.main" }}
+      >
         Open the official explanation for each error code. You can also run the
         command locally with your Rust toolchain.
-      </p>
-      <ul className="mt-2 space-y-2">
+      </Typography>
+      <Box component="ul" sx={{ m: 0, mt: 1, p: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 1 }}>
         {codes.map((code) => {
           const known = getRustError(code);
 
           return (
-            <li key={code} className="text-sm">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <a
+            <Box component="li" key={code} sx={{ fontSize: "0.875rem" }}>
+              <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 1, rowGap: 0.5 }}>
+                <Link
                   href={`https://doc.rust-lang.org/error_codes/${code}.html`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-mono font-semibold text-amber-900 underline underline-offset-2 hover:text-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
+                  underline="always"
+                  sx={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 0.5,
+                    fontFamily: "var(--font-geist-mono)",
+                    fontWeight: 600,
+                    color: "warning.dark",
+                    textUnderlineOffset: 2,
+                    "&:hover": { color: "warning.main" },
+                  }}
                 >
                   rustc --explain {code}
-                  <ExternalLink className="size-3.5" aria-hidden="true" />
-                </a>
+                  <ExternalLink size={14} aria-hidden="true" />
+                </Link>
                 {known && (
-                  <span className="text-amber-900">— {known.title}</span>
+                  <Box component="span" sx={{ color: "warning.dark" }}>
+                    — {known.title}
+                  </Box>
                 )}
-              </div>
+              </Box>
               {known && (
-                <p className="mt-1 text-xs text-amber-800">{known.summary}</p>
+                <Typography
+                  component="p"
+                  sx={{ mt: 0.5, fontSize: "0.75rem", color: "warning.main" }}
+                >
+                  {known.summary}
+                </Typography>
               )}
-              <Link
+              <AppLink
                 href={
                   known
                     ? `/cheatsheet/common-errors#${known.category}`
                     : "/cheatsheet/common-errors"
                 }
-                className="mt-1 inline-block text-xs font-medium text-amber-900 underline underline-offset-2 hover:text-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
+                underline="always"
+                sx={{
+                  mt: 0.5,
+                  display: "inline-block",
+                  fontSize: "0.75rem",
+                  fontWeight: 500,
+                  color: "warning.dark",
+                  textUnderlineOffset: 2,
+                  "&:hover": { color: "warning.main" },
+                }}
               >
                 {known ? `More about ${known.category} errors` : "Error guide"}
-              </Link>
-            </li>
+              </AppLink>
+            </Box>
           );
         })}
-      </ul>
-    </section>
+      </Box>
+    </Box>
   );
 }

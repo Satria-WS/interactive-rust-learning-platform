@@ -1,3 +1,5 @@
+import Box from "@mui/material/Box";
+
 import { SkipLink } from "@/components/layout/skip-link";
 import { requireCurrentSession } from "@/lib/get-current-session";
 
@@ -9,11 +11,23 @@ export default async function WorkspaceLayout({
   await requireCurrentSession();
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-background">
+    <Box
+      sx={{
+        display: "flex",
+        height: "100dvh",
+        flexDirection: "column",
+        overflow: "hidden",
+        backgroundColor: "background.default",
+      }}
+    >
       <SkipLink />
-      <main id="main-content" className="flex min-h-0 flex-1 flex-col">
+      <Box
+        component="main"
+        id="main-content"
+        sx={{ display: "flex", minHeight: 0, flex: 1, flexDirection: "column" }}
+      >
         {children}
-      </main>
-    </div>
+      </Box>
+    </Box>
   );
 }

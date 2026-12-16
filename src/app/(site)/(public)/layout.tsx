@@ -2,6 +2,8 @@ import { Suspense } from "react";
 
 import { io } from "next/cache";
 
+import Box from "@mui/material/Box";
+
 import { PublicFooter } from "@/components/layout/public-footer";
 import { getCurrentSession } from "@/lib/get-current-session";
 
@@ -22,9 +24,9 @@ export default function PublicLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <>
-      <main id="main-content" className="flex-1">
+      <Box component="main" id="main-content" sx={{ flex: 1 }}>
         {children}
-      </main>
+      </Box>
       <Suspense fallback={<PublicFooter isAuthed={false} />}>
         <AuthedPublicFooter />
       </Suspense>

@@ -1,3 +1,5 @@
+import Box from "@mui/material/Box";
+
 import { EmailVerificationBanner } from "@/components/layout/email-verification-banner";
 import { requireCurrentSession } from "@/lib/get-current-session";
 
@@ -11,9 +13,9 @@ export default async function DashboardLayout({
   return (
     <>
       {!session.user.emailVerified ? <EmailVerificationBanner /> : null}
-      <main id="main-content" className="flex-1">
+      <Box component="main" id="main-content" sx={{ flex: 1 }}>
         {children}
-      </main>
+      </Box>
     </>
   );
 }

@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 
 import { getCurrentSession } from "@/lib/get-current-session";
 import { RegisterForm } from "@/features/auth/components/register-form";
@@ -16,15 +18,32 @@ export default async function RegisterPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-black tracking-tight text-foreground">
+      <Typography
+        component="h1"
+        sx={{
+          fontSize: "1.5rem",
+          lineHeight: "2rem",
+          fontWeight: 900,
+          letterSpacing: "-0.025em",
+          color: "text.primary",
+        }}
+      >
         Create your account
-      </h1>
-      <p className="mt-2 text-sm text-muted-foreground">
+      </Typography>
+      <Typography
+        component="p"
+        sx={{
+          mt: 1,
+          fontSize: "0.875rem",
+          lineHeight: "1.25rem",
+          color: "text.secondary",
+        }}
+      >
         Start with the Rust fundamentals and track your progress.
-      </p>
-      <div className="mt-6">
+      </Typography>
+      <Box sx={{ mt: 3 }}>
         <RegisterForm providers={getEnabledProviders()} />
-      </div>
+      </Box>
     </>
   );
 }

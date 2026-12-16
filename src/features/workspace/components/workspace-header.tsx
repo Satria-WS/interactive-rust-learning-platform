@@ -1,14 +1,42 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Box from "@mui/material/Box";
 import { Flame, Menu, Settings, Sparkles, UserRound } from "lucide-react";
 
+import NextLink from "@/components/layout/mui-link";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Sheet } from "@/components/ui/sheet";
 import { calculateLevel } from "@/lib/gamification";
 import type { LessonNavigationItem } from "@/types/lesson-navigation";
+
+const focusRing = {
+  "&:focus-visible": {
+    outline: "2px solid",
+    outlineColor: "primary.main",
+    outlineOffset: 2,
+  },
+} as const;
+
+const menuItemSx = {
+  display: "flex",
+  alignItems: "center",
+  gap: 1,
+  borderRadius: "0.5rem",
+  px: 1.5,
+  py: 1.25,
+  fontSize: "0.875rem",
+  fontWeight: 500,
+  color: "text.primary",
+  "&:hover": { bgcolor: "surfaceMuted" },
+} as const;
+
+const truncate = {
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  whiteSpace: "nowrap",
+} as const;
 
 /**
  * Screenshot-inspired coding workspace header:
@@ -49,36 +77,106 @@ export default function WorkspaceHeader({
   }
 
   return (
-    <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-surface px-3 py-2 sm:px-4">
-      <Link
+    <Box
+      component="header"
+      sx={{
+        display: "flex",
+        flexShrink: 0,
+        flexWrap: "wrap",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 1,
+        borderBottom: "1px solid",
+        borderColor: "divider",
+        bgcolor: "background.paper",
+        px: { xs: 1.5, sm: 2 },
+        py: 1,
+      }}
+    >
+      <Box
+        component={NextLink}
         href="/learn"
         aria-label="KaratRust home"
-        className="flex items-center gap-2 rounded-md font-black tracking-tight text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: 1,
+          borderRadius: 1.5,
+          fontWeight: 900,
+          letterSpacing: "-0.025em",
+          color: "primary.main",
+          ...focusRing,
+        }}
       >
-        <span className="flex size-7 items-center justify-center rounded-lg bg-brand text-xs text-brand-foreground">
+        <Box
+          component="span"
+          sx={{
+            display: "flex",
+            width: 28,
+            height: 28,
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: "0.5rem",
+            bgcolor: "primary.main",
+            color: "primary.contrastText",
+            fontSize: "0.75rem",
+          }}
+        >
           KR
-        </span>
-      </Link>
+        </Box>
+      </Box>
 
-      <nav
+      <Box
+        component="nav"
         aria-label="Lesson context"
-        className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 text-xs text-muted-foreground"
+        sx={{
+          display: "flex",
+          minWidth: 0,
+          flex: 1,
+          flexWrap: "wrap",
+          alignItems: "center",
+          gap: 0.75,
+          fontSize: "0.75rem",
+          color: "text.secondary",
+        }}
       >
         {courseHref ? (
-          <Link
+          <Box
+            component={NextLink}
             href={courseHref}
             aria-label={`Back to ${courseTitle} course`}
-            className="max-w-40 truncate font-medium transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            sx={{
+              maxWidth: "10rem",
+              ...truncate,
+              fontWeight: 500,
+              transition: "color 150ms",
+              "&:hover": { color: "text.primary" },
+              ...focusRing,
+            }}
           >
             {courseTitle}
-          </Link>
+          </Box>
         ) : (
-          <span className="max-w-40 truncate font-medium">{courseTitle}</span>
+          <Box
+            component="span"
+            sx={{ maxWidth: "10rem", ...truncate, fontWeight: 500 }}
+          >
+            {courseTitle}
+          </Box>
         )}
         {moduleTitle ? (
           <>
             <span aria-hidden="true">/</span>
-            <span className="hidden max-w-32 truncate sm:inline">{moduleTitle}</span>
+            <Box
+              component="span"
+              sx={{
+                display: { xs: "none", sm: "inline" },
+                maxWidth: "8rem",
+                ...truncate,
+              }}
+            >
+              {moduleTitle}
+            </Box>
           </>
         ) : null}
         <span aria-hidden="true">/</span>
@@ -87,7 +185,13 @@ export default function WorkspaceHeader({
             aria-label="Jump to lesson"
             defaultValue={lessonSlug}
             onChange={(event) => onLessonSelect(event.target.value)}
-            className="h-7 max-w-44 rounded-md border-border bg-surface px-2 text-xs sm:max-w-52"
+            sx={{
+              height: 28,
+              maxWidth: { xs: "11rem", sm: "13rem" },
+              borderRadius: 1.5,
+              fontSize: "0.75rem",
+              "& .MuiSelect-select": { py: 0.5, pl: 1, pr: 3 },
+            }}
           >
             {(lessons ?? []).map((lesson) => (
               <option key={lesson.slug} value={lesson.slug}>
@@ -96,52 +200,104 @@ export default function WorkspaceHeader({
             ))}
           </Select>
         ) : (
-          <span className="max-w-40 truncate font-semibold text-foreground">
+          <Box
+            component="span"
+            sx={{
+              maxWidth: "10rem",
+              ...truncate,
+              fontWeight: 600,
+              color: "text.primary",
+            }}
+          >
             {lessonTitle}
-          </span>
+          </Box>
         )}
-      </nav>
+      </Box>
 
-      <div className="flex items-center gap-1.5 sm:gap-2">
-        <Link
+      <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 0.75, sm: 1 } }}>
+        <Box
+          component={NextLink}
           href="/profile"
           aria-label={`Level ${level}, ${stats.totalXp} XP, ${stats.currentStreak} day streak, open profile`}
-          className="hidden items-center gap-2 rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-semibold text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
+          sx={{
+            display: { xs: "none", sm: "inline-flex" },
+            alignItems: "center",
+            gap: 1,
+            borderRadius: 9999,
+            border: "1px solid",
+            borderColor: "divider",
+            bgcolor: "background.paper",
+            px: 1.25,
+            py: 0.5,
+            fontSize: "0.75rem",
+            fontWeight: 600,
+            color: "text.primary",
+            transition: "background-color 150ms",
+            "&:hover": { bgcolor: "surfaceMuted" },
+            ...focusRing,
+          }}
         >
-          <span className="inline-flex items-center gap-1 text-brand">
-            <Sparkles className="size-3.5" aria-hidden="true" />
+          <Box
+            component="span"
+            sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, color: "primary.main" }}
+          >
+            <Sparkles size={14} aria-hidden="true" />
             Level {level}
-          </span>
-          <span className="inline-flex items-center gap-1 text-warning">
-            <Flame className="size-3.5" aria-hidden="true" />
+          </Box>
+          <Box
+            component="span"
+            sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, color: "warning.main" }}
+          >
+            <Flame size={14} aria-hidden="true" />
             {stats.currentStreak}
-          </span>
-        </Link>
+          </Box>
+        </Box>
 
-        <Link
+        <Box
+          component={NextLink}
           href="/profile"
-          className="hidden items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex"
+          sx={{
+            display: { xs: "none", md: "flex" },
+            alignItems: "center",
+            gap: 0.75,
+            borderRadius: "0.5rem",
+            px: 1,
+            py: 0.75,
+            fontSize: "0.875rem",
+            fontWeight: 500,
+            color: "text.primary",
+            transition: "background-color 150ms",
+            "&:hover": { bgcolor: "surfaceMuted" },
+            ...focusRing,
+          }}
         >
-          <UserRound className="size-4" aria-hidden="true" />
-          <span className="max-w-28 truncate">{learner.name}</span>
-        </Link>
+          <UserRound size={16} aria-hidden="true" />
+          <Box component="span" sx={{ maxWidth: "7rem", ...truncate }}>
+            {learner.name}
+          </Box>
+        </Box>
 
-        <Button asChild variant="outline" size="sm" className="hidden md:inline-flex">
-          <Link href="/learn">Exit</Link>
+        <Button
+          asChild
+          variant="outline"
+          size="sm"
+          sx={{ display: { xs: "none", md: "inline-flex" } }}
+        >
+          <NextLink href="/learn">Exit</NextLink>
         </Button>
 
         <Button
           type="button"
           variant="ghost"
           size="icon"
-          className="md:hidden"
+          sx={{ display: { xs: "inline-flex", md: "none" } }}
           aria-label="Open workspace menu"
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen(true)}
         >
-          <Menu aria-hidden="true" />
+          <Menu size={16} aria-hidden="true" />
         </Button>
-      </div>
+      </Box>
 
       <Sheet
         open={menuOpen}
@@ -150,32 +306,24 @@ export default function WorkspaceHeader({
         description="Leave this lesson or manage your account"
         side="right"
       >
-        <nav aria-label="Workspace menu" className="flex flex-col gap-1">
-          <Link
-            href="/learn"
-            onClick={closeMenu}
-            className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-surface-muted"
-          >
+        <Box
+          component="nav"
+          aria-label="Workspace menu"
+          sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}
+        >
+          <Box component={NextLink} href="/learn" onClick={closeMenu} sx={menuItemSx}>
             Exit
-          </Link>
-          <Link
-            href="/profile"
-            onClick={closeMenu}
-            className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-surface-muted"
-          >
-            <UserRound className="size-4" aria-hidden="true" />
+          </Box>
+          <Box component={NextLink} href="/profile" onClick={closeMenu} sx={menuItemSx}>
+            <UserRound size={16} aria-hidden="true" />
             {learner.name}
-          </Link>
-          <Link
-            href="/settings"
-            onClick={closeMenu}
-            className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-surface-muted"
-          >
-            <Settings className="size-4" aria-hidden="true" />
+          </Box>
+          <Box component={NextLink} href="/settings" onClick={closeMenu} sx={menuItemSx}>
+            <Settings size={16} aria-hidden="true" />
             Settings
-          </Link>
-        </nav>
+          </Box>
+        </Box>
       </Sheet>
-    </header>
+    </Box>
   );
 }

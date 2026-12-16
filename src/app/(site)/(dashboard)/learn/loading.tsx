@@ -1,27 +1,75 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import Box from "@mui/material/Box";
+import Skeleton from "@mui/material/Skeleton";
 
 export default function LearnLoading() {
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-8 px-4 py-10 sm:px-6">
-      <div className="space-y-3">
-        <Skeleton className="h-3 w-48" />
-        <Skeleton className="h-8 w-80" />
-        <Skeleton className="h-4 w-full max-w-xl" />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <Box
+      sx={{
+        mx: "auto",
+        width: "100%",
+        maxWidth: "72rem",
+        display: "flex",
+        flexDirection: "column",
+        gap: 4,
+        px: { xs: 2, sm: 3 },
+        py: 5,
+      }}
+    >
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+        <Skeleton variant="rounded" sx={{ height: 12, width: 192 }} />
+        <Skeleton variant="rounded" sx={{ height: 32, width: 320 }} />
+        <Skeleton
+          variant="rounded"
+          sx={{ height: 16, width: "100%", maxWidth: 576 }}
+        />
+      </Box>
+      <Box
+        sx={{
+          display: "grid",
+          gap: 2,
+          gridTemplateColumns: {
+            xs: "1fr",
+            sm: "repeat(2, minmax(0, 1fr))",
+            lg: "repeat(4, minmax(0, 1fr))",
+          },
+        }}
+      >
         {Array.from({ length: 4 }).map((_, index) => (
-          <div key={index} className="rounded-xl border border-border bg-surface p-6">
-            <Skeleton className="h-3 w-20" />
-            <Skeleton className="mt-3 h-8 w-16" />
-            <Skeleton className="mt-2 h-3 w-32" />
-          </div>
+          <Box
+            key={index}
+            sx={{
+              borderRadius: "16px",
+              border: "1px solid var(--mui-palette-divider)",
+              backgroundColor: "var(--mui-palette-background-paper)",
+              p: 3,
+            }}
+          >
+            <Skeleton variant="rounded" sx={{ height: 12, width: 80 }} />
+            <Skeleton
+              variant="rounded"
+              sx={{ mt: 1.5, height: 32, width: 64 }}
+            />
+            <Skeleton
+              variant="rounded"
+              sx={{ mt: 1, height: 12, width: 128 }}
+            />
+          </Box>
         ))}
-      </div>
-      <Skeleton className="h-40 w-full rounded-xl" />
-      <div className="grid gap-4 md:grid-cols-2">
-        <Skeleton className="h-56 w-full rounded-xl" />
-        <Skeleton className="h-56 w-full rounded-xl" />
-      </div>
-    </div>
+      </Box>
+      <Skeleton variant="rounded" sx={{ height: 160, width: "100%", borderRadius: "16px" }} />
+      <Box
+        sx={{
+          display: "grid",
+          gap: 2,
+          gridTemplateColumns: {
+            xs: "1fr",
+            md: "repeat(2, minmax(0, 1fr))",
+          },
+        }}
+      >
+        <Skeleton variant="rounded" sx={{ height: 224, width: "100%", borderRadius: "16px" }} />
+        <Skeleton variant="rounded" sx={{ height: 224, width: "100%", borderRadius: "16px" }} />
+      </Box>
+    </Box>
   );
 }

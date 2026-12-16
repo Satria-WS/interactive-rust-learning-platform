@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { Toaster } from "sonner";
+import { Toaster } from "@/components/ui/toast";
 import "highlight.js/styles/github-dark.css";
 
 import { MuiProvider } from "@/components/providers/mui-provider";
@@ -35,13 +35,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="flex min-h-full flex-col bg-background text-foreground">
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+      <body>
         <MuiProvider>{children}</MuiProvider>
-        <Toaster richColors theme="light" position="top-right" />
+        <Toaster />
       </body>
     </html>
   );

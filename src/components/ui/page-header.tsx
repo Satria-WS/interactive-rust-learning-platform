@@ -1,6 +1,9 @@
-import Link from "next/link";
+﻿"use client";
 
-import { cn } from "@/lib/utils";
+import Link from "next/link";
+import Box from "@mui/material/Box";
+import MuiLink from "@mui/material/Link";
+import Typography from "@mui/material/Typography";
 
 export type Breadcrumb = {
   label: string;
@@ -23,46 +26,123 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <header className={cn("flex flex-wrap items-start justify-between gap-4", className)}>
-      <div className="min-w-0">
+    <Box
+      component="header"
+      className={className}
+      sx={{
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "flex-start",
+        justifyContent: "space-between",
+        gap: 2,
+      }}
+    >
+      <Box sx={{ minWidth: 0 }}>
         {breadcrumbs && breadcrumbs.length > 0 ? (
-          <nav aria-label="Breadcrumb" className="mb-2">
-            <ol className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+          <Box component="nav" aria-label="Breadcrumb" sx={{ mb: 1 }}>
+            <Box
+              component="ol"
+              sx={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                gap: 0.75,
+                fontSize: "0.75rem",
+                color: "text.secondary",
+                listStyle: "none",
+                margin: 0,
+                padding: 0,
+              }}
+            >
               {breadcrumbs.map((crumb, index) => (
-                <li key={`${crumb.label}-${index}`} className="flex items-center gap-1.5">
+                <Box
+                  component="li"
+                  key={`${crumb.label}-${index}`}
+                  sx={{ display: "flex", alignItems: "center", gap: 0.75 }}
+                >
                   {crumb.href ? (
-                    <Link
+                    <MuiLink
                       href={crumb.href}
-                      className="rounded-sm hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      component={Link}
+                      color="inherit"
+                      underline="hover"
+                      sx={{
+                        borderRadius: 1,
+                        "&:hover": { color: "primary.main" },
+                      }}
                     >
                       {crumb.label}
-                    </Link>
+                    </MuiLink>
                   ) : (
-                    <span aria-current={index === breadcrumbs.length - 1 ? "page" : undefined}>
+                    <span
+                      aria-current={
+                        index === breadcrumbs.length - 1 ? "page" : undefined
+                      }
+                    >
                       {crumb.label}
                     </span>
                   )}
                   {index < breadcrumbs.length - 1 ? (
                     <span aria-hidden="true">/</span>
                   ) : null}
-                </li>
+                </Box>
               ))}
-            </ol>
-          </nav>
+            </Box>
+          </Box>
         ) : null}
         {eyebrow ? (
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand">
+          <Typography
+            component="p"
+            sx={{
+              fontSize: "0.75rem",
+              fontWeight: 700,
+              textTransform: "uppercase",
+              letterSpacing: "0.2em",
+              color: "primary.main",
+            }}
+          >
             {eyebrow}
-          </p>
+          </Typography>
         ) : null}
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground">
+        <Typography
+          component="h1"
+          sx={{
+            mt: 0.5,
+            fontSize: "1.5rem",
+            lineHeight: "2rem",
+            fontWeight: 700,
+            letterSpacing: "-0.025em",
+          }}
+        >
           {title}
-        </h1>
+        </Typography>
         {description ? (
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{description}</p>
+          <Typography
+            component="p"
+            sx={{
+              mt: 1,
+              maxWidth: "42rem",
+              fontSize: "0.875rem",
+              lineHeight: "1.25rem",
+              color: "text.secondary",
+            }}
+          >
+            {description}
+          </Typography>
         ) : null}
-      </div>
-      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
-    </header>
+      </Box>
+      {actions ? (
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: 1,
+          }}
+        >
+          {actions}
+        </Box>
+      ) : null}
+    </Box>
   );
 }

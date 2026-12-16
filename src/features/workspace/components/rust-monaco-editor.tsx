@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Box from "@mui/material/Box";
 import Editor from "@monaco-editor/react";
 
 export default function RustMonacoEditor({
@@ -30,7 +31,14 @@ export default function RustMonacoEditor({
 
   if (!isMounted) {
     return (
-      <div className="h-full animate-pulse bg-zinc-900" aria-label="Loading code editor" />
+      <Box
+        aria-label="Loading code editor"
+        sx={{
+          height: "100%",
+          bgcolor: "terminal.surface",
+          animation: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+        }}
+      />
     );
   }
 

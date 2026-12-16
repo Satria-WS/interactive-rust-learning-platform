@@ -1,5 +1,9 @@
+﻿"use client";
+
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+
 import { Card, CardContent } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
 
 export function StatCard({
   label,
@@ -16,20 +20,61 @@ export function StatCard({
 }) {
   return (
     <Card className={className}>
-      <CardContent className="flex items-start justify-between gap-3 pt-6">
-        <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <CardContent
+        sx={{
+          display: "flex",
+          alignItems: "flex-start",
+          justifyContent: "space-between",
+          gap: 3,
+          pt: 3,
+        }}
+      >
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            sx={{
+              fontSize: "0.75rem",
+              fontWeight: 600,
+              textTransform: "uppercase",
+              letterSpacing: "0.025em",
+              color: "text.secondary",
+            }}
+          >
             {label}
-          </p>
-          <p className="mt-1 text-2xl font-bold text-foreground">{value}</p>
+          </Typography>
+          <Typography
+            sx={{
+              mt: 1,
+              fontSize: "1.5rem",
+              lineHeight: "2rem",
+              fontWeight: 700,
+              color: "text.primary",
+            }}
+          >
+            {value}
+          </Typography>
           {hint ? (
-            <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
+            <Typography
+              sx={{
+                mt: 1,
+                fontSize: "0.75rem",
+                lineHeight: "1rem",
+                color: "text.secondary",
+              }}
+            >
+              {hint}
+            </Typography>
           ) : null}
-        </div>
+        </Box>
         {icon ? (
-          <div className="text-muted-foreground [&_svg]:size-5" aria-hidden="true">
+          <Box
+            aria-hidden="true"
+            sx={{
+              color: "text.secondary",
+              "& svg": { width: 20, height: 20 },
+            }}
+          >
             {icon}
-          </div>
+          </Box>
         ) : null}
       </CardContent>
     </Card>
@@ -39,5 +84,3 @@ export function StatCard({
 export function formatCount(count: number, singular: string, plural?: string) {
   return `${count} ${count === 1 ? singular : (plural ?? `${singular}s`)}`;
 }
-
-export { cn };

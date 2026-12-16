@@ -8,11 +8,13 @@ import {
   Sparkles,
   Terminal,
 } from "lucide-react";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 
+import AppLink from "@/components/layout/app-link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { PageContainer } from "@/components/ui/page-container";
 
 const FEATURES = [
   {
@@ -35,126 +37,322 @@ const FEATURES = [
   },
 ];
 
+const containerSx = {
+  mx: "auto",
+  width: "100%",
+  maxWidth: 1024,
+  px: { xs: 2, sm: 3, lg: 4 },
+} as const;
+
 export default function Home() {
   return (
     <>
-      <section className="border-b border-border bg-surface">
-        <PageContainer className="grid min-w-0 grid-cols-1 items-center gap-12 py-16 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:py-24">
-          <div className="min-w-0">
-            <Badge variant="default" className="gap-1.5">
-              <Sparkles className="size-3" aria-hidden="true" />
-              Interactive Rust learning
+      <Box component="section" sx={{ borderBottom: 1, borderColor: "divider", backgroundColor: "background.paper" }}>
+        <Box
+          sx={{
+            ...containerSx,
+            display: "grid",
+            minWidth: 0,
+            gridTemplateColumns: {
+              xs: "minmax(0, 1fr)",
+              md: "minmax(0, 1.1fr) minmax(0, 1fr)",
+            },
+            alignItems: "center",
+            gap: 6,
+            py: { xs: 8, md: 12 },
+          }}
+        >
+          <Box sx={{ minWidth: 0 }}>
+            <Badge variant="default">
+              <Box
+                component="span"
+                sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}
+              >
+                <Sparkles size={12} aria-hidden="true" />
+                Interactive Rust learning
+              </Box>
             </Badge>
-            <h1 className="mt-5 text-4xl font-black leading-[1.1] tracking-tight text-foreground sm:text-5xl">
+            <Typography
+              component="h1"
+              sx={{
+                mt: 2.5,
+                fontSize: { xs: "2.25rem", sm: "3rem" },
+                lineHeight: 1.1,
+                fontWeight: 900,
+                letterSpacing: "-0.025em",
+                color: "text.primary",
+              }}
+            >
               Learn Rust by writing and testing real code.
-            </h1>
-            <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
+            </Typography>
+            <Typography
+              component="p"
+              sx={{
+                mt: 2.5,
+                maxWidth: 576,
+                fontSize: { xs: "1rem", sm: "1.125rem" },
+                lineHeight: { xs: "1.75rem", sm: "1.75rem" },
+                color: "text.secondary",
+              }}
+            >
               Follow a guided curriculum, practice in a browser editor, and get
               instant compiler feedback. Every lesson ends with tests you can
               actually pass.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            </Typography>
+            <Box sx={{ mt: 4, display: "flex", flexWrap: "wrap", gap: 1.5 }}>
               <Button asChild size="lg">
                 <Link href="/register">Start learning</Link>
               </Button>
               <Button asChild size="lg" variant="outline">
                 <Link href="/syllabus">View syllabus</Link>
               </Button>
-            </div>
-            <p className="mt-4 text-sm text-muted-foreground">
+            </Box>
+            <Typography component="p" sx={{ mt: 2, fontSize: "0.875rem", color: "text.secondary" }}>
               Already learning?{" "}
-              <Link
+              <AppLink
                 href="/login"
-                className="font-semibold text-brand underline-offset-4 hover:underline"
+                underline="hover"
+                sx={{ fontWeight: 600, color: "primary.main", textUnderlineOffset: 4 }}
               >
                 Sign in
-              </Link>
+              </AppLink>
               .
-            </p>
-          </div>
+            </Typography>
+          </Box>
 
-          <div className="relative min-w-0">
-            <div className="absolute -inset-4 rounded-3xl bg-brand-soft/60 blur-2xl" aria-hidden="true" />
-            <div className="relative overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 shadow-xl">
-              <div className="flex items-center gap-2 border-b border-zinc-800 px-4 py-3">
-                <span className="size-2.5 rounded-full bg-red-400" aria-hidden="true" />
-                <span className="size-2.5 rounded-full bg-amber-400" aria-hidden="true" />
-                <span className="size-2.5 rounded-full bg-green-400" aria-hidden="true" />
-                <span className="ml-2 font-mono text-xs text-zinc-400">
+          <Box sx={{ position: "relative", minWidth: 0 }}>
+            <Box
+              aria-hidden="true"
+              sx={{
+                position: "absolute",
+                inset: -16,
+                borderRadius: "1.5rem",
+                backgroundColor: "brandSoft",
+                opacity: 0.6,
+                filter: "blur(40px)",
+              }}
+            />
+            <Box
+              sx={{
+                position: "relative",
+                overflow: "hidden",
+                borderRadius: "1rem",
+                border: 1,
+                borderColor: "var(--mui-palette-terminal-border)",
+                backgroundColor: "var(--mui-palette-terminal-background)",
+                boxShadow: 8,
+              }}
+            >
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 1,
+                  borderBottom: 1,
+                  borderColor: "var(--mui-palette-terminal-border)",
+                  px: 2,
+                  py: 1.5,
+                }}
+              >
+                <Box
+                  component="span"
+                  aria-hidden="true"
+                  sx={{
+                    width: 10,
+                    height: 10,
+                    borderRadius: "50%",
+                    backgroundColor: "var(--mui-palette-terminal-red)",
+                  }}
+                />
+                <Box
+                  component="span"
+                  aria-hidden="true"
+                  sx={{
+                    width: 10,
+                    height: 10,
+                    borderRadius: "50%",
+                    backgroundColor: "warning.main",
+                  }}
+                />
+                <Box
+                  component="span"
+                  aria-hidden="true"
+                  sx={{
+                    width: 10,
+                    height: 10,
+                    borderRadius: "50%",
+                    backgroundColor: "var(--mui-palette-terminal-green)",
+                  }}
+                />
+                <Typography
+                  component="span"
+                  sx={{
+                    ml: 1,
+                    fontFamily: "var(--font-geist-mono)",
+                    fontSize: "0.75rem",
+                    color: "grey.400",
+                  }}
+                >
                   hello.rs
-                </span>
-              </div>
-              <pre className="max-w-full overflow-x-auto p-5 text-sm leading-6 text-zinc-100">
+                </Typography>
+              </Box>
+              <Box
+                component="pre"
+                sx={{
+                  maxWidth: "100%",
+                  overflowX: "auto",
+                  p: 2.5,
+                  m: 0,
+                  fontSize: "0.875rem",
+                  lineHeight: "1.5rem",
+                  color: "grey.100",
+                }}
+              >
                 <code>{`fn main() {
     let language = "Rust";
     let lesson = Lesson::new("Hello, Rust!");
     lesson.print(&language);
 }`}</code>
-              </pre>
-              <div className="border-t border-zinc-800 bg-zinc-900 px-4 py-3 font-mono text-xs text-green-400">
-                <span className="inline-flex items-center gap-2">
-                  <Play className="size-3" aria-hidden="true" />
+              </Box>
+              <Box
+                sx={{
+                  borderTop: 1,
+                  borderColor: "var(--mui-palette-terminal-border)",
+                  backgroundColor: "var(--mui-palette-auth-surface)",
+                  px: 2,
+                  py: 1.5,
+                  fontFamily: "var(--font-geist-mono)",
+                  fontSize: "0.75rem",
+                  color: "var(--mui-palette-terminal-green)",
+                }}
+              >
+                <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 1 }}>
+                  <Play size={12} aria-hidden="true" />
                   running tests… 2 passed
-                </span>
-              </div>
-            </div>
-          </div>
-        </PageContainer>
-      </section>
+                </Box>
+              </Box>
+            </Box>
+          </Box>
+        </Box>
+      </Box>
 
-      <section aria-labelledby="how-it-works">
-        <PageContainer>
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-brand">
-            <Terminal className="size-4" aria-hidden="true" />
+      <Box component="section" aria-labelledby="how-it-works">
+        <Box sx={{ ...containerSx, py: 4 }}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              fontSize: "0.75rem",
+              fontWeight: 700,
+              textTransform: "uppercase",
+              letterSpacing: "0.2em",
+              color: "primary.main",
+            }}
+          >
+            <Terminal size={16} aria-hidden="true" />
             How it works
-          </div>
-          <h2
+          </Box>
+          <Typography
+            component="h2"
             id="how-it-works"
-            className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+            sx={{
+              mt: 1.5,
+              fontSize: { xs: "1.5rem", sm: "1.875rem" },
+              lineHeight: { xs: "2rem", sm: "2.25rem" },
+              fontWeight: 700,
+              letterSpacing: "-0.025em",
+              color: "text.primary",
+            }}
           >
             Read, run, submit, repeat.
-          </h2>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            {FEATURES.map((feature) => (
-              <Card key={feature.title}>
-                <CardContent className="pt-6">
-                  <feature.icon
-                    className="size-6 text-brand"
-                    aria-hidden="true"
-                  />
-                  <h3 className="mt-4 font-bold text-foreground">
-                    {feature.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                    {feature.description}
-                  </p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </PageContainer>
-      </section>
+          </Typography>
+          <Box
+            sx={{
+              mt: 4,
+              display: "grid",
+              gap: 2,
+              gridTemplateColumns: { xs: "1fr", md: "repeat(3, minmax(0, 1fr))" },
+            }}
+          >
+            {FEATURES.map((feature) => {
+              const Icon = feature.icon;
+              return (
+                <Card key={feature.title}>
+                  <CardContent sx={{ pt: 3 }}>
+                    <Box sx={{ display: "inline-flex", color: "primary.main" }}>
+                      <Icon size={24} aria-hidden="true" />
+                    </Box>
+                    <Typography
+                      component="h3"
+                      sx={{ mt: 2, fontWeight: 700, color: "text.primary" }}
+                    >
+                      {feature.title}
+                    </Typography>
+                    <Typography
+                      component="p"
+                      sx={{
+                        mt: 1,
+                        fontSize: "0.875rem",
+                        lineHeight: "1.5rem",
+                        color: "text.secondary",
+                      }}
+                    >
+                      {feature.description}
+                    </Typography>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </Box>
+        </Box>
+      </Box>
 
-      <section className="border-t border-border bg-surface">
-        <PageContainer className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-          <div>
-            <div className="flex items-center gap-2 text-brand">
-              <BookOpen className="size-5" aria-hidden="true" />
-              <span className="text-sm font-semibold">Structured curriculum</span>
-            </div>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight text-foreground">
+      <Box component="section" sx={{ borderTop: 1, borderColor: "divider", backgroundColor: "background.paper" }}>
+        <Box
+          sx={{
+            ...containerSx,
+            py: 4,
+            display: "flex",
+            flexDirection: { xs: "column", sm: "row" },
+            alignItems: { sm: "center" },
+            justifyContent: "space-between",
+            gap: 3,
+          }}
+        >
+          <Box>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1, color: "primary.main" }}>
+              <BookOpen size={20} aria-hidden="true" />
+              <Box component="span" sx={{ fontSize: "0.875rem", fontWeight: 600 }}>
+                Structured curriculum
+              </Box>
+            </Box>
+            <Typography
+              component="h2"
+              sx={{
+                mt: 1,
+                fontSize: "1.5rem",
+                lineHeight: "2rem",
+                fontWeight: 700,
+                letterSpacing: "-0.025em",
+                color: "text.primary",
+              }}
+            >
               Start with Rust fundamentals.
-            </h2>
-            <p className="mt-2 max-w-xl text-sm text-muted-foreground">
+            </Typography>
+            <Typography
+              component="p"
+              sx={{ mt: 1, maxWidth: 576, fontSize: "0.875rem", color: "text.secondary" }}
+            >
               Preview the published courses and the lessons inside them before
               you create an account.
-            </p>
-          </div>
+            </Typography>
+          </Box>
           <Button asChild variant="outline" size="lg">
             <Link href="/syllabus">Browse the syllabus</Link>
           </Button>
-        </PageContainer>
-      </section>
+        </Box>
+      </Box>
     </>
   );
 }

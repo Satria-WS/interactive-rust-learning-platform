@@ -2,8 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import Box from "@mui/material/Box";
 import { Loader2, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -48,13 +49,25 @@ export function AdminDeleteControl({
         type="button"
         size="sm"
         variant="ghost"
-        className="text-danger hover:bg-danger-soft"
+        sx={{
+          color: "error.main",
+          "&:hover": { backgroundColor: (theme) => theme.palette.dangerSoft },
+        }}
         onClick={() => setOpen(true)}
       >
         {pending ? (
-          <Loader2 className="animate-spin" aria-hidden="true" />
+          <Box
+            component="span"
+            aria-hidden="true"
+            sx={{
+              display: "inline-flex",
+              animation: "spin 1s linear infinite",
+            }}
+          >
+            <Loader2 size={16} aria-hidden="true" />
+          </Box>
         ) : (
-          <Trash2 aria-hidden="true" />
+          <Trash2 size={16} aria-hidden="true" />
         )}
         Delete {kind}
       </Button>

@@ -1,4 +1,7 @@
-import Link from "next/link";
+﻿import Link from "next/link";
+import Box from "@mui/material/Box";
+import AppLink from "@/components/layout/app-link";
+import Typography from "@mui/material/Typography";
 import { Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -51,133 +54,220 @@ export default async function CoursesPage({
   });
 
   return (
-    <PageContainer size="wide" className="space-y-8 py-10">
-      <PageHeader
-        title="Course catalog"
-        description="Search published Rust courses and filter by difficulty. Open a course to see its full lesson outline."
-        actions={
-          <Button asChild variant="outline">
-            <Link href="/paths">Browse learning paths</Link>
-          </Button>
-        }
-      />
-
-      <form
-        method="get"
-        className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-surface p-4"
-      >
-        <div className="min-w-56 flex-1">
-          <label htmlFor="course-search" className="mb-1.5 block text-sm font-medium">
-            Search
-          </label>
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <Input
-              id="course-search"
-              name="q"
-              defaultValue={query}
-              placeholder="Course or lesson title"
-              className="pl-9"
-            />
-          </div>
-        </div>
-        <div>
-          <label
-            htmlFor="course-difficulty"
-            className="mb-1.5 block text-sm font-medium"
-          >
-            Difficulty
-          </label>
-          <Select
-            id="course-difficulty"
-            name="difficulty"
-            defaultValue={difficulty}
-            className="w-48"
-          >
-            <option value="">All levels</option>
-            <option value="BEGINNER">Beginner</option>
-            <option value="INTERMEDIATE">Intermediate</option>
-            <option value="ADVANCED">Advanced</option>
-          </Select>
-        </div>
-        <Button type="submit">Search</Button>
-        {query || difficulty ? (
-          <Button asChild variant="outline">
-            <Link href="/courses">Clear</Link>
-          </Button>
-        ) : null}
-      </form>
-
-      <section className="grid gap-4 lg:grid-cols-2" aria-label="Courses">
-        {courses.map((course) => (
-          <Card key={course.id}>
-            <CardHeader className="gap-3">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <CardTitle>
-                  <Link
-                    href={`/courses/${course.slug}`}
-                    className="underline-offset-4 hover:underline"
-                  >
-                    {course.title}
-                  </Link>
-                </CardTitle>
-                <DifficultyBadge difficulty={course.difficulty} />
-              </div>
-              <p className="text-sm text-muted-foreground">{course.description}</p>
-              <p className="text-xs text-muted-foreground">
-                {course.lessonCount} lessons · {course.totalMinutes} min ·{" "}
-                {course.completedLessons}/{course.lessonCount} complete
-              </p>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <Progress
-                value={course.percentage}
-                aria-label={`${course.title} progress`}
-              />
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="text-sm text-muted-foreground">
-                  {course.percentage}% complete
-                </span>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button asChild size="sm" variant="outline">
-                    <Link href={`/courses/${course.slug}`}>View course</Link>
-                  </Button>
-                  {course.nextLesson ? (
-                    <Button asChild size="sm">
-                      <Link href={`/workspace/${course.nextLesson.slug}`}>
-                        {course.percentage === 100
-                          ? "Review course"
-                          : "Continue learning"}
-                      </Link>
-                    </Button>
-                  ) : null}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </section>
-
-      {courses.length === 0 ? (
-        <EmptyState
-          title="No courses match your search"
-          description={
-            query || difficulty
-              ? "Try a different keyword or clear the difficulty filter."
-              : "No published courses are available yet."
-          }
-          action={
-            query || difficulty ? (
-              <Button asChild variant="outline">
-                <Link href="/courses">Clear filters</Link>
-              </Button>
-            ) : undefined
+    <PageContainer size="wide">
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 4, py: 1 }}>
+        <PageHeader
+          title="Course catalog"
+          description="Search published Rust courses and filter by difficulty. Open a course to see its full lesson outline."
+          actions={
+            <Button asChild variant="outline">
+              <Link href="/paths">Browse learning paths</Link>
+            </Button>
           }
         />
-      ) : null}
+
+        <Box
+          component="form"
+          method="get"
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "flex-end",
+            gap: 1.5,
+            borderRadius: "12px",
+            border: "1px solid var(--mui-palette-divider)",
+            backgroundColor: "var(--mui-palette-background-paper)",
+            p: 2,
+          }}
+        >
+          <Box sx={{ minWidth: 224, flex: 1 }}>
+            <Typography
+              component="label"
+              htmlFor="course-search"
+              sx={{
+                mb: 0.75,
+                display: "block",
+                fontSize: "0.875rem",
+                fontWeight: 500,
+              }}
+            >
+              Search
+            </Typography>
+            <Box sx={{ position: "relative" }}>
+              <Box
+                component="span"
+                sx={{
+                  pointerEvents: "none",
+                  position: "absolute",
+                  left: 12,
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  display: "inline-flex",
+                  color: "text.secondary",
+                }}
+              >
+                <Search size={16} aria-hidden="true" />
+              </Box>
+              <Input
+                id="course-search"
+                name="q"
+                defaultValue={query}
+                placeholder="Course or lesson title"
+                sx={{ "& input": { pl: "36px" } }}
+              />
+            </Box>
+          </Box>
+          <Box>
+            <Typography
+              component="label"
+              htmlFor="course-difficulty"
+              sx={{
+                mb: 0.75,
+                display: "block",
+                fontSize: "0.875rem",
+                fontWeight: 500,
+              }}
+            >
+              Difficulty
+            </Typography>
+            <Box sx={{ width: 192 }}>
+              <Select
+                id="course-difficulty"
+                name="difficulty"
+                defaultValue={difficulty}
+              >
+                <option value="">All levels</option>
+                <option value="BEGINNER">Beginner</option>
+                <option value="INTERMEDIATE">Intermediate</option>
+                <option value="ADVANCED">Advanced</option>
+              </Select>
+            </Box>
+          </Box>
+          <Button type="submit">Search</Button>
+          {query || difficulty ? (
+            <Button asChild variant="outline">
+              <Link href="/courses">Clear</Link>
+            </Button>
+          ) : null}
+        </Box>
+
+        <Box
+          component="section"
+          aria-label="Courses"
+          sx={{
+            display: "grid",
+            gap: 2,
+            gridTemplateColumns: {
+              xs: "1fr",
+              lg: "repeat(2, minmax(0, 1fr))",
+            },
+          }}
+        >
+          {courses.map((course) => (
+            <Card key={course.id}>
+              <CardHeader sx={{ gap: 1.5 }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "flex-start",
+                    justifyContent: "space-between",
+                    gap: 1,
+                  }}
+                >
+                  <CardTitle>
+                    <AppLink
+                      href={`/courses/${course.slug}`}
+                      color="inherit"
+                      underline="hover"
+                      sx={{ textUnderlineOffset: "4px" }}
+                    >
+                      {course.title}
+                    </AppLink>
+                  </CardTitle>
+                  <DifficultyBadge difficulty={course.difficulty} />
+                </Box>
+                <Typography
+                  component="p"
+                  sx={{ fontSize: "0.875rem", color: "text.secondary" }}
+                >
+                  {course.description}
+                </Typography>
+                <Typography
+                  component="p"
+                  sx={{ fontSize: "0.75rem", color: "text.secondary" }}
+                >
+                  {course.lessonCount} lessons · {course.totalMinutes} min ·{" "}
+                  {course.completedLessons}/{course.lessonCount} complete
+                </Typography>
+              </CardHeader>
+              <CardContent
+                sx={{ display: "flex", flexDirection: "column", gap: 2 }}
+              >
+                <Progress
+                  value={course.percentage}
+                  aria-label={`${course.title} progress`}
+                />
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 1.5,
+                  }}
+                >
+                  <Box
+                    component="span"
+                    sx={{ fontSize: "0.875rem", color: "text.secondary" }}
+                  >
+                    {course.percentage}% complete
+                  </Box>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      alignItems: "center",
+                      gap: 1,
+                    }}
+                  >
+                    <Button asChild size="sm" variant="outline">
+                      <Link href={`/courses/${course.slug}`}>View course</Link>
+                    </Button>
+                    {course.nextLesson ? (
+                      <Button asChild size="sm">
+                        <Link href={`/workspace/${course.nextLesson.slug}`}>
+                          {course.percentage === 100
+                            ? "Review course"
+                            : "Continue learning"}
+                        </Link>
+                      </Button>
+                    ) : null}
+                  </Box>
+                </Box>
+              </CardContent>
+            </Card>
+          ))}
+        </Box>
+
+        {courses.length === 0 ? (
+          <EmptyState
+            title="No courses match your search"
+            description={
+              query || difficulty
+                ? "Try a different keyword or clear the difficulty filter."
+                : "No published courses are available yet."
+            }
+            action={
+              query || difficulty ? (
+                <Button asChild variant="outline">
+                  <Link href="/courses">Clear filters</Link>
+                </Button>
+              ) : undefined
+            }
+          />
+        ) : null}
+      </Box>
     </PageContainer>
   );
 }

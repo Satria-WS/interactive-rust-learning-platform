@@ -1,8 +1,9 @@
 "use client";
 
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import { Loader2 } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -43,19 +44,33 @@ export function ConfirmDialog({
         <DialogFooter>
           <Button
             type="button"
-            variant="outline"
+            variant="outlined"
+            color="inherit"
             onClick={() => onOpenChange(false)}
             disabled={pending}
+            sx={{ color: "text.primary" }}
           >
             {cancelLabel}
           </Button>
           <Button
             type="button"
-            variant={destructive ? "destructive" : "default"}
+            variant="contained"
+            color={destructive ? "error" : "primary"}
             onClick={onConfirm}
             disabled={pending}
           >
-            {pending ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+            {pending ? (
+              <Box
+                component="span"
+                aria-hidden="true"
+                sx={{
+                  display: "inline-flex",
+                  animation: "spin 1s linear infinite",
+                }}
+              >
+                <Loader2 size={16} aria-hidden="true" />
+              </Box>
+            ) : null}
             {confirmLabel}
           </Button>
         </DialogFooter>

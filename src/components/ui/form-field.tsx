@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-
-import { Label } from "@/components/ui/label";
-import { cn } from "@/lib/utils";
+import FormControl from "@mui/material/FormControl";
+import FormHelperText from "@mui/material/FormHelperText";
+import FormLabel from "@mui/material/FormLabel";
 
 type FieldControlProps = {
   id: string;
@@ -35,30 +35,44 @@ export function FormField({
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
 
   return (
-    <div className={cn("space-y-1.5", className)}>
-      <Label htmlFor={id}>
+    <FormControl
+      error={Boolean(error)}
+      className={className}
+      sx={{ display: "flex", flexDirection: "column", width: "100%" }}
+    >
+      <FormLabel
+        htmlFor={id}
+        required={required}
+        sx={{ display: "block", mb: 0.75, lineHeight: 1 }}
+      >
         {label}
-        {required && (
-          <span className="ml-1 text-danger" aria-hidden="true">
-            *
-          </span>
-        )}
-      </Label>
+      </FormLabel>
       {children({
         id,
         "aria-invalid": Boolean(error),
         "aria-describedby": describedBy,
       })}
       {hint && (
-        <p id={hintId} className="text-xs text-muted-foreground">
+        <FormHelperText id={hintId} sx={{ mt: 0.75, ml: 0 }}>
           {hint}
-        </p>
+        </FormHelperText>
       )}
       {error && (
-        <p id={errorId} role="alert" className="text-sm text-danger">
+        <FormHelperText
+          id={errorId}
+          role="alert"
+          error
+          sx={{
+            mt: 0.75,
+            ml: 0,
+            fontSize: "0.875rem",
+            lineHeight: "1.25rem",
+            color: "error.main",
+          }}
+        >
           {error}
-        </p>
+        </FormHelperText>
       )}
-    </div>
+    </FormControl>
   );
 }

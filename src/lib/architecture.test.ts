@@ -190,6 +190,95 @@ describe("architecture boundaries", () => {
     }
   });
 
+  it("keeps removed styling and UI dependencies out of source imports", () => {
+    const forbidden = [
+      /^tailwindcss$/,
+      /^@tailwindcss\//,
+      /^tailwind-merge$/,
+      /^clsx$/,
+      /^class-variance-authority$/,
+      /^sonner$/,
+      /^@radix-ui\//,
+      /^@mui\/material$/,
+    ];
+    const violations: string[] = [];
+
+    for (const filePath of sourceFiles(sourceRoot)) {
+      if (/\.test\.(ts|tsx)$/.test(filePath)) continue;
+      for (const specifier of moduleSpecifiers(filePath)) {
+        if (forbidden.some((pattern) => pattern.test(specifier))) {
+          violations.push(
+            `${path.relative(sourceRoot, filePath)} imports ${specifier}`,
+          );
+        }
+      }
+    }
+
+    expect(violations).toEqual([]);
+  });
+
+  it("does not reintroduce Tailwind utilities or config", () => {
+    const violations: string[] = [];
+    const utilityPattern =
+      /\b(?:flex|grid|hidden|block|inline-flex|rounded(?:-[a-z0-9]+)?|border(?:-[a-z0-9/]+)?|bg-[a-z0-9-]+|text-[a-z0-9-]+|px-[0-9.]+|py-[0-9.]+|mt-[0-9.]+|mb-[0-9.]+|gap-[0-9.]+|size-[0-9.]+|animate-[a-z0-9[\]_-]+|truncate|sr-only|space-[xy]-[0-9.]+|hover:[a-z0-9-]+|focus-visible:[a-z0-9-]+|sm:[a-z0-9-]+|md:[a-z0-9-]+|lg:[a-z0-9-]+)\b/;
+
+    for (const filePath of sourceFiles(sourceRoot)) {
+      if (!filePath.endsWith(".tsx") || /\.test\.tsx$/.test(filePath)) continue;
+      const source = readFileSync(filePath, "utf8");
+      const classNameLiterals = source.matchAll(/className=(?:"([^"]*)"|\{`([^`]*)`\})/g);
+      for (const match of classNameLiterals) {
+        const value = match[1] ?? match[2] ?? "";
+        const cleaned = value
+          .replace(/\$\{[^}]*\}/g, "")
+          .replace(/\b(?:markdown-content|test-bar-segment)\b/g, "");
+        if (utilityPattern.test(cleaned)) {
+          violations.push(
+            `${path.relative(sourceRoot, filePath)}: className="${value}"`,
+          );
+        }
+      }
+    }
+
+    const css = readFileSync(path.join(sourceRoot, "app", "globals.css"), "utf8");
+    if (/@import\s+["']tailwindcss["']|@theme\b|@tailwind\b/.test(css)) {
+      violations.push("src/app/globals.css still contains Tailwind directives");
+    }
+
+    const nextConfig = readFileSync(
+      path.resolve(process.cwd(), "next.config.ts"),
+      "utf8",
+    );
+    if (nextConfig.includes("@tailwindcss/turbopack")) {
+      violations.push("next.config.ts still loads @tailwindcss/turbopack");
+    }
+
+    expect(violations).toEqual([]);
+  });
+
+  it("does not keep removed styling dependencies in package.json", () => {
+    const pkg = JSON.parse(
+      readFileSync(path.resolve(process.cwd(), "package.json"), "utf8"),
+    ) as {
+      dependencies?: Record<string, string>;
+      devDependencies?: Record<string, string>;
+    };
+    const all = { ...pkg.dependencies, ...pkg.devDependencies };
+    const removed = [
+      "tailwindcss",
+      "@tailwindcss/turbopack",
+      "tailwind-merge",
+      "clsx",
+      "class-variance-authority",
+      "sonner",
+      "@radix-ui/react-dialog",
+      "@radix-ui/react-progress",
+      "@radix-ui/react-scroll-area",
+      "@radix-ui/react-slot",
+      "@radix-ui/react-tabs",
+    ];
+    expect(removed.filter((name) => name in all)).toEqual([]);
+  });
+
   it("routes lesson completion side effects through the shared service", () => {
     const completionActions = [
       "features/workspace/actions/submit-lesson-solution.ts",

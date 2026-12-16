@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 import { Eye } from "lucide-react";
 
 import { requireCurrentSession } from "@/lib/get-current-session";
@@ -56,25 +58,42 @@ export default async function WorkspacePage({
     attemptsCount: progress?.attemptsCount ?? 0,
   };
   const previewBanner = previewMode ? (
-    <div className="flex items-center gap-2 border-b border-warning/20 bg-warning-soft px-4 py-2 text-sm text-warning sm:px-6">
-      <Eye className="size-4" aria-hidden="true" />
-      Admin preview: this lesson is read-only until its course is published.
-    </div>
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        gap: 1,
+        borderBottom: "1px solid",
+        borderColor:
+          "color-mix(in srgb, var(--mui-palette-warning-main) 20%, transparent)",
+        bgcolor: "warningSoft",
+        px: { xs: 2, sm: 3 },
+        py: 1,
+        fontSize: "0.875rem",
+        lineHeight: "1.25rem",
+        color: "warning.main",
+      }}
+    >
+      <Eye size={16} aria-hidden="true" />
+      <Typography component="span" sx={{ fontSize: "inherit", lineHeight: "inherit" }}>
+        Admin preview: this lesson is read-only until its course is published.
+      </Typography>
+    </Box>
   ) : null;
 
   if (lesson.lessonType === "ARTICLE") {
     return (
-      <div className="flex h-full min-h-0 flex-col">
+      <Box sx={{ display: "flex", height: "100%", minHeight: 0, flexDirection: "column" }}>
         {previewBanner}
-        <div className="min-h-0 flex-1">
+        <Box sx={{ minHeight: 0, flex: 1 }}>
           <ArticleLesson
             key={lesson.slug}
             lesson={lessonView}
             navigation={navigation}
             previewMode={previewMode}
           />
-        </div>
-      </div>
+        </Box>
+      </Box>
     );
   }
 
@@ -85,9 +104,9 @@ export default async function WorkspacePage({
     if (!quiz) notFound();
 
     return (
-      <div className="flex h-full min-h-0 flex-col">
+      <Box sx={{ display: "flex", height: "100%", minHeight: 0, flexDirection: "column" }}>
         {previewBanner}
-        <div className="min-h-0 flex-1">
+        <Box sx={{ minHeight: 0, flex: 1 }}>
           <QuizLesson
             key={lesson.slug}
             lesson={{
@@ -100,17 +119,17 @@ export default async function WorkspacePage({
             navigation={navigation}
             previewMode={previewMode}
           />
-        </div>
-      </div>
+        </Box>
+      </Box>
     );
   }
 
   const headerStats = await getUserHeaderStats(session.user.id);
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <Box sx={{ display: "flex", height: "100%", minHeight: 0, flexDirection: "column" }}>
       {previewBanner}
-      <div className="min-h-0 flex-1">
+      <Box sx={{ minHeight: 0, flex: 1 }}>
         <WorkspaceShell
           key={lesson.slug}
           lesson={{
@@ -120,11 +139,14 @@ export default async function WorkspacePage({
             courseSlug: lesson.module.course.slug,
           }}
           navigation={navigation}
-          learner={{ name: session.user.name ?? session.user.email, role: session.user.role ?? "STUDENT" }}
+          learner={{
+            name: session.user.name ?? session.user.email,
+            role: session.user.role ?? "STUDENT",
+          }}
           stats={headerStats}
           previewMode={previewMode}
         />
-      </div>
-    </div>
+      </Box>
+    </Box>
   );
 }

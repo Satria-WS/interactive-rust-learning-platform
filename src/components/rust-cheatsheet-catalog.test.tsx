@@ -1,6 +1,6 @@
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { renderWithThemeProvider } from "@/lib/test-utils";
 import { RustCheatSheetCatalog } from "./rust-cheatsheet-catalog";
 import { rustCheatSheetCategories } from "@/lib/rust-cheatsheet";
 import { rustCheatSheetCatalogCards } from "@/lib/rust-cheatsheet-routes";
@@ -16,7 +16,7 @@ function decodeEntities(html: string): string {
 
 function renderCatalog() {
   return decodeEntities(
-    renderToStaticMarkup(
+    renderWithThemeProvider(
       <RustCheatSheetCatalog
         categories={rustCheatSheetCategories}
         cards={rustCheatSheetCatalogCards}

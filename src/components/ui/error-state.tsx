@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { AlertTriangle, ArrowLeft, RotateCcw } from "lucide-react";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 
 import { Button } from "@/components/ui/button";
 
@@ -19,13 +21,61 @@ export function ErrorState({
   backLabel?: string;
 }) {
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 py-12 text-center">
-      <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-danger-soft text-danger">
-        <AlertTriangle className="size-6" aria-hidden="true" />
-      </div>
-      <h1 className="text-xl font-bold text-foreground">{title}</h1>
-      <p className="mt-2 max-w-md text-sm text-muted-foreground">{description}</p>
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+    <Box
+      sx={{
+        display: "flex",
+        minHeight: "60vh",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        textAlign: "center",
+        px: 3,
+        py: 6,
+      }}
+    >
+      <Box
+        sx={(theme) => ({
+          mb: 2,
+          display: "flex",
+          width: 48,
+          height: 48,
+          alignItems: "center",
+          justifyContent: "center",
+          borderRadius: "50%",
+          backgroundColor: theme.palette.dangerSoft,
+          color: theme.palette.error.main,
+        })}
+      >
+        <AlertTriangle size={24} aria-hidden="true" />
+      </Box>
+      <Typography
+        component="h1"
+        sx={{ fontSize: "1.25rem", lineHeight: "1.75rem", fontWeight: 700 }}
+      >
+        {title}
+      </Typography>
+      <Typography
+        component="p"
+        sx={{
+          mt: 1,
+          maxWidth: "28rem",
+          fontSize: "0.875rem",
+          lineHeight: "1.25rem",
+          color: "text.secondary",
+        }}
+      >
+        {description}
+      </Typography>
+      <Box
+        sx={{
+          mt: 3,
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 1.5,
+        }}
+      >
         {reset ? (
           <Button type="button" onClick={reset}>
             <RotateCcw aria-hidden="true" />
@@ -38,7 +88,7 @@ export function ErrorState({
             {backLabel}
           </Link>
         </Button>
-      </div>
-    </div>
+      </Box>
+    </Box>
   );
 }

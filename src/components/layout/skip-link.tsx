@@ -1,10 +1,47 @@
+import Box from "@mui/material/Box";
+
+const visuallyHidden = {
+  border: 0,
+  clip: "rect(0 0 0 0)",
+  height: "1px",
+  margin: "-1px",
+  overflow: "hidden",
+  padding: 0,
+  position: "absolute",
+  whiteSpace: "nowrap",
+  width: "1px",
+} as const;
+
 export function SkipLink() {
   return (
-    <a
+    <Box
+      component="a"
       href="#main-content"
-      className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+      sx={{
+        ...visuallyHidden,
+        "&:focus": {
+          position: "fixed",
+          left: 16,
+          top: 16,
+          zIndex: 60,
+          width: "auto",
+          height: "auto",
+          margin: 0,
+          overflow: "visible",
+          clip: "auto",
+          whiteSpace: "normal",
+          borderRadius: 2,
+          backgroundColor: "primary.main",
+          px: 2,
+          py: 1,
+          fontSize: "0.875rem",
+          fontWeight: 600,
+          color: "primary.contrastText",
+          textDecoration: "none",
+        },
+      }}
     >
       Skip to content
-    </a>
+    </Box>
   );
 }

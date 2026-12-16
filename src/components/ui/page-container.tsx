@@ -1,25 +1,40 @@
-import { cn } from "@/lib/utils";
+﻿"use client";
+
+import Box from "@mui/material/Box";
+import type { SxProps, Theme } from "@mui/material/styles";
+
+const MAX_WIDTHS = {
+  narrow: "48rem",
+  default: "64rem",
+  wide: "72rem",
+} as const;
 
 export function PageContainer({
   children,
   className,
+  sx,
   size = "default",
 }: {
   children: React.ReactNode;
   className?: string;
+  sx?: SxProps<Theme>;
   size?: "default" | "narrow" | "wide";
 }) {
   return (
-    <div
-      className={cn(
-        "mx-auto w-full px-4 py-8 sm:px-6 lg:px-8",
-        size === "narrow" && "max-w-3xl",
-        size === "default" && "max-w-5xl",
-        size === "wide" && "max-w-6xl",
-        className,
-      )}
+    <Box
+      className={className}
+      sx={[
+        {
+          mx: "auto",
+          width: "100%",
+          maxWidth: MAX_WIDTHS[size],
+          px: { xs: 2, sm: 3, lg: 4 },
+          py: 4,
+        },
+        ...(Array.isArray(sx) ? sx : [sx]),
+      ]}
     >
       {children}
-    </div>
+    </Box>
   );
 }

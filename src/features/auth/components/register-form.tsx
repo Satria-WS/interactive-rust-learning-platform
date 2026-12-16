@@ -1,8 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState } from "react";
+import Box from "@mui/material/Box";
+import Link from "@mui/material/Link";
 
+import NextLink from "@/components/layout/mui-link";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
@@ -15,8 +17,12 @@ export function RegisterForm({ providers }: { providers: OAuthProvider[] }) {
   const [state, action, pending] = useActionState(register, null);
 
   return (
-    <div className="space-y-5">
-      <form action={action} className="space-y-4">
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
+      <Box
+        component="form"
+        action={action}
+        sx={{ display: "flex", flexDirection: "column", gap: 2 }}
+      >
         <FormField
           id="register-name"
           label="Name"
@@ -63,26 +69,71 @@ export function RegisterForm({ providers }: { providers: OAuthProvider[] }) {
         </FormField>
 
         {state?.success === false && state.message ? (
-          <p className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">
+          <Box
+            component="p"
+            role="alert"
+            sx={{
+              m: 0,
+              borderRadius: "0.5rem",
+              backgroundColor: "dangerSoft",
+              px: 1.5,
+              py: 1,
+              fontSize: "0.875rem",
+              lineHeight: "1.25rem",
+              color: "error.main",
+            }}
+          >
             {state.message}
-          </p>
+          </Box>
         ) : null}
 
-        <Button type="submit" className="w-full" disabled={pending} aria-busy={pending}>
+        <Button
+          type="submit"
+          sx={{ width: "100%" }}
+          disabled={pending}
+          aria-busy={pending}
+        >
           {pending ? "Creating account…" : "Create account"}
         </Button>
 
-        <p className="text-center text-sm text-muted-foreground">
+        <Box
+          component="p"
+          sx={{
+            m: 0,
+            textAlign: "center",
+            fontSize: "0.875rem",
+            lineHeight: "1.25rem",
+            color: "text.secondary",
+          }}
+        >
           Already learning?{" "}
-          <Link className="font-semibold text-brand underline-offset-4 hover:underline" href="/login">
+          <Link
+            component={NextLink}
+            href="/login"
+            underline="hover"
+            sx={{
+              fontWeight: 600,
+              color: "primary.main",
+              textUnderlineOffset: 4,
+            }}
+          >
             Sign in
           </Link>
-        </p>
-        <p className="text-center text-xs text-muted-foreground">
+        </Box>
+        <Box
+          component="p"
+          sx={{
+            m: 0,
+            textAlign: "center",
+            fontSize: "0.75rem",
+            lineHeight: "1rem",
+            color: "text.secondary",
+          }}
+        >
           By creating an account you agree to use KaratRust for learning.
-        </p>
-      </form>
+        </Box>
+      </Box>
       <OAuthButtons providers={providers} />
-    </div>
+    </Box>
   );
 }

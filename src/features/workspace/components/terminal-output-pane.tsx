@@ -1,10 +1,12 @@
 "use client";
 
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import { alpha, type Theme } from "@mui/material/styles";
 import { CheckCircle2, Copy, Loader2, MinusCircle, XCircle } from "lucide-react";
 
 import RustErrorExplainer from "@/components/rust-error-explainer";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { countTestResults, didAllTestsPass } from "@/lib/cargo-test";
 import type {
   RustExecutionResult,
@@ -12,6 +14,7 @@ import type {
 } from "@/types/rust-execution";
 
 type PendingStatus = "idle" | "run" | "submit";
+type TestTone = "success" | "danger" | "warning";
 
 function statusLabel(status: RustTestStatus): string {
   if (status === "passed") return "passed";
@@ -26,33 +29,52 @@ function formatTestName(name: string): string {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
-function statusIcon(status: RustTestStatus) {
-  if (status === "passed") {
-    return (
-      <CheckCircle2
-        className="mt-0.5 size-4 shrink-0 text-green-400"
-        aria-hidden="true"
-      />
-    );
-  }
-  if (status === "ignored") {
-    return (
-      <MinusCircle
-        className="mt-0.5 size-4 shrink-0 text-zinc-400"
-        aria-hidden="true"
-      />
-    );
-  }
-  return (
-    <XCircle
-      className="mt-0.5 size-4 shrink-0 text-red-400"
-      aria-hidden="true"
-    />
-  );
+function toneColor(theme: Theme, tone: TestTone) {
+  if (tone === "success") return theme.palette.success.main;
+  if (tone === "danger") return theme.palette.error.main;
+  return theme.palette.warning.main;
+}
+
+function toneSoftBackground(theme: Theme, tone: TestTone) {
+  if (tone === "success") return theme.palette.successSoft;
+  if (tone === "danger") return theme.palette.dangerSoft;
+  return theme.palette.warningSoft;
 }
 
 function errorHeading(stderr: string) {
   return /\berror(\[E\d+\])?:/i.test(stderr) ? "Compiler output" : "Error output";
+}
+
+const terminalTextMuted = (theme: Theme) => alpha(theme.palette.common.white, 0.6);
+const terminalTextStrong = (theme: Theme) => alpha(theme.palette.common.white, 0.87);
+
+function statusIcon(status: RustTestStatus) {
+  const icon =
+    status === "passed" ? (
+      <CheckCircle2 size={16} aria-hidden="true" />
+    ) : status === "ignored" ? (
+      <MinusCircle size={16} aria-hidden="true" />
+    ) : (
+      <XCircle size={16} aria-hidden="true" />
+    );
+  return (
+    <Box
+      component="span"
+      sx={{
+        display: "inline-flex",
+        mt: "2px",
+        flexShrink: 0,
+        color:
+          status === "passed"
+            ? "terminal.green"
+            : status === "ignored"
+              ? "grey.400"
+              : "terminal.red",
+      }}
+    >
+      {icon}
+    </Box>
+  );
 }
 
 export default function TerminalOutputPane({
@@ -65,32 +87,80 @@ export default function TerminalOutputPane({
   status?: PendingStatus;
   outcome?: "idle" | "passed" | "failed";
 }) {
-  const pending = status !== "idle";
-
-  if (pending) {
+  if (status !== "idle") {
     return (
-      <div
-        className="flex h-full min-h-0 flex-col p-3"
+      <Box
+        sx={{
+          display: "flex",
+          height: "100%",
+          minHeight: 0,
+          flexDirection: "column",
+          p: 1.5,
+        }}
         aria-busy="true"
         aria-live="polite"
       >
-        <h2 className="mb-3 text-sm font-bold">Output</h2>
-        <div className="flex items-center gap-2 rounded-lg border border-border bg-surface-muted p-3 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin text-brand" aria-hidden="true" />
+        <Typography
+          component="h2"
+          sx={{ mb: 1.5, fontSize: "0.875rem", lineHeight: "1.25rem", fontWeight: 700 }}
+        >
+          Output
+        </Typography>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 1,
+            borderRadius: "0.5rem",
+            border: "1px solid",
+            borderColor: "divider",
+            bgcolor: "surfaceMuted",
+            p: 1.5,
+            fontSize: "0.875rem",
+            lineHeight: "1.25rem",
+            color: "text.secondary",
+          }}
+        >
+          <Box
+            component="span"
+            sx={{
+              display: "inline-flex",
+              color: "primary.main",
+              animation: "spin 1s linear infinite",
+            }}
+          >
+            <Loader2 size={16} aria-hidden="true" />
+          </Box>
           {status === "submit" ? "Running tests…" : "Running code…"}
-        </div>
-      </div>
+        </Box>
+      </Box>
     );
   }
 
   if (!result) {
     return (
-      <div className="flex h-full min-h-0 flex-col p-3">
-        <h2 className="mb-3 text-sm font-bold">Output</h2>
-        <p className="text-sm text-muted-foreground">
+      <Box
+        sx={{
+          display: "flex",
+          height: "100%",
+          minHeight: 0,
+          flexDirection: "column",
+          p: 1.5,
+        }}
+      >
+        <Typography
+          component="h2"
+          sx={{ mb: 1.5, fontSize: "0.875rem", lineHeight: "1.25rem", fontWeight: 700 }}
+        >
+          Output
+        </Typography>
+        <Typography
+          component="p"
+          sx={{ fontSize: "0.875rem", lineHeight: "1.25rem", color: "text.secondary" }}
+        >
           Run your code to see output here.
-        </p>
-      </div>
+        </Typography>
+      </Box>
     );
   }
 
@@ -105,30 +175,16 @@ export default function TerminalOutputPane({
       : testCounts.ignored > 0
         ? "Some test cases were ignored"
         : "Tests did not pass";
-  const testTone = testsPassed
+  const testTone: TestTone = testsPassed
     ? "success"
     : testCounts.failed > 0 || !result.success
       ? "danger"
       : "warning";
-  const testToneClasses =
-    testTone === "success"
-      ? {
-          card: "border-success/30 bg-success-soft",
-          text: "text-success",
-        }
-      : testTone === "danger"
-        ? {
-            card: "border-danger/30 bg-danger-soft",
-            text: "text-danger",
-          }
-        : {
-            card: "border-warning/30 bg-warning-soft",
-            text: "text-warning",
-          };
 
   async function copyOutput() {
     if (!result) return;
-    const text = [result.stdout, result.stderr].filter(Boolean).join("\n\n");    try {
+    const text = [result.stdout, result.stderr].filter(Boolean).join("\n\n");
+    try {
       await navigator.clipboard.writeText(text);
     } catch {
       // Clipboard access can be denied; the output remains selectable.
@@ -136,172 +192,366 @@ export default function TerminalOutputPane({
   }
 
   return (
-    <div
-      className={`flex h-full min-h-0 flex-col p-3 ${
-        outcome === "passed"
-          ? "animate-[result-pop_450ms_ease-out]"
-          : outcome === "failed"
-            ? "animate-[result-shake_320ms_ease-out]"
-            : ""
-      }`}
+    <Box
+      sx={{
+        display: "flex",
+        height: "100%",
+        minHeight: 0,
+        flexDirection: "column",
+        p: 1.5,
+        animation:
+          outcome === "passed"
+            ? "result-pop 450ms ease-out"
+            : outcome === "failed"
+              ? "result-shake 320ms ease-out"
+              : undefined,
+      }}
       aria-live="polite"
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-bold">Output</h2>
+      <Box
+        sx={{
+          mb: 1.5,
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 1,
+        }}
+      >
+        <Typography
+          component="h2"
+          sx={{ fontSize: "0.875rem", lineHeight: "1.25rem", fontWeight: 700 }}
+        >
+          Output
+        </Typography>
         {hasOutput ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            onClick={() => void copyOutput()}
-          >
-            <Copy aria-hidden="true" />
+          <Button type="button" size="sm" variant="ghost" onClick={() => void copyOutput()}>
+            <Copy size={16} aria-hidden="true" />
             Copy
           </Button>
         ) : null}
-      </div>
+      </Box>
       {hasTests ? (
-        <section aria-label="Test results" className="mb-3 space-y-3">
-          <div
-            className={`rounded-lg border p-4 ${testToneClasses.card}`}
+        <Box
+          component="section"
+          aria-label="Test results"
+          sx={{ mb: 1.5, display: "flex", flexDirection: "column", gap: 1.5 }}
+        >
+          <Box
+            sx={(theme) => ({
+              borderRadius: "0.5rem",
+              border: "1px solid",
+              borderColor: alpha(toneColor(theme, testTone), 0.3),
+              bgcolor: toneSoftBackground(theme, testTone),
+              p: 2,
+            })}
           >
-            <div className="flex items-start gap-3">
-              {testsPassed ? (
-                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
-              ) : testTone === "warning" ? (
-                <MinusCircle className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden="true" />
-              ) : (
-                <XCircle className="mt-0.5 size-5 shrink-0 text-danger" aria-hidden="true" />
-              )}
-              <div className="min-w-0 flex-1">
-                <p className={`font-semibold ${testToneClasses.text}`}>
+            <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.5 }}>
+              <Box
+                component="span"
+                sx={(theme) => ({
+                  display: "inline-flex",
+                  mt: "2px",
+                  flexShrink: 0,
+                  color: toneColor(theme, testTone),
+                })}
+              >
+                {testsPassed ? (
+                  <CheckCircle2 size={20} aria-hidden="true" />
+                ) : testTone === "warning" ? (
+                  <MinusCircle size={20} aria-hidden="true" />
+                ) : (
+                  <XCircle size={20} aria-hidden="true" />
+                )}
+              </Box>
+              <Box sx={{ minWidth: 0, flex: 1 }}>
+                <Typography
+                  component="p"
+                  sx={(theme) => ({ fontWeight: 600, color: toneColor(theme, testTone) })}
+                >
                   {testSummary}
-                </p>
-                <p className="mt-1 text-sm text-muted-foreground">
+                </Typography>
+                <Typography
+                  component="p"
+                  sx={{
+                    mt: 0.5,
+                    fontSize: "0.875rem",
+                    lineHeight: "1.25rem",
+                    color: "text.secondary",
+                  }}
+                >
                   {testCounts.passed}/{result.tests.length} test cases passed
                   {testCounts.failed > 0 ? ` · ${testCounts.failed} failed` : ""}
                   {testCounts.ignored > 0 ? ` · ${testCounts.ignored} ignored` : ""}
-                </p>
-              </div>
-              <span className="shrink-0 text-xs text-muted-foreground">
+                </Typography>
+              </Box>
+              <Box
+                component="span"
+                sx={{
+                  flexShrink: 0,
+                  fontSize: "0.75rem",
+                  lineHeight: "1rem",
+                  color: "text.secondary",
+                }}
+              >
                 {result.executionTimeMs} ms
-              </span>
-            </div>
-            <div
+              </Box>
+            </Box>
+            <Box
               role="meter"
               aria-label="Test case outcomes"
               aria-valuemin={0}
               aria-valuemax={result.tests.length}
               aria-valuenow={testCounts.passed}
               aria-valuetext={`${testCounts.passed} passed, ${testCounts.failed} failed, ${testCounts.ignored} ignored`}
-              className="mt-3 flex h-2 overflow-hidden rounded-full bg-surface-muted"
+              sx={{
+                mt: 1.5,
+                display: "flex",
+                height: 8,
+                overflow: "hidden",
+                borderRadius: "9999px",
+                bgcolor: "surfaceMuted",
+              }}
             >
               {testCounts.passed > 0 ? (
-                <span
+                <Box
+                  component="span"
                   aria-hidden="true"
-                  className="test-bar-segment bg-success"
+                  className="test-bar-segment"
+                  sx={{ bgcolor: "success.main" }}
                   style={{ width: `${(testCounts.passed / result.tests.length) * 100}%` }}
                 />
               ) : null}
               {testCounts.failed > 0 ? (
-                <span
+                <Box
+                  component="span"
                   aria-hidden="true"
-                  className="test-bar-segment bg-danger"
+                  className="test-bar-segment"
+                  sx={{ bgcolor: "error.main" }}
                   style={{ width: `${(testCounts.failed / result.tests.length) * 100}%` }}
                 />
               ) : null}
               {testCounts.ignored > 0 ? (
-                <span
+                <Box
+                  component="span"
                   aria-hidden="true"
-                  className="test-bar-segment bg-muted-foreground/50"
+                  className="test-bar-segment"
+                  sx={(theme) => ({ bgcolor: alpha(theme.palette.text.secondary, 0.5) })}
                   style={{ width: `${(testCounts.ignored / result.tests.length) * 100}%` }}
                 />
               ) : null}
-            </div>
-          </div>
+            </Box>
+          </Box>
 
-          <ul className="overflow-hidden rounded-lg border border-border bg-surface">
+          <Box
+            component="ul"
+            sx={{
+              m: 0,
+              p: 0,
+              listStyle: "none",
+              overflow: "hidden",
+              borderRadius: "0.5rem",
+              border: "1px solid",
+              borderColor: "divider",
+              bgcolor: "background.paper",
+            }}
+          >
             {result.tests.map((test, index) => (
-              <li
+              <Box
+                component="li"
                 key={`${test.name}-${index}`}
-                className="flex items-center gap-3 border-b border-border px-3 py-3 last:border-b-0"
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 1.5,
+                  borderBottom: "1px solid",
+                  borderColor: "divider",
+                  px: 1.5,
+                  py: 1.5,
+                  "&:last-child": { borderBottom: 0 },
+                }}
                 style={{
                   animation: "test-row-in 280ms ease-out both",
                   animationDelay: `${Math.min(index * 55, 275)}ms`,
                 }}
               >
                 {statusIcon(test.status)}
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-foreground">
+                <Box sx={{ minWidth: 0, flex: 1 }}>
+                  <Typography
+                    component="p"
+                    sx={{
+                      fontSize: "0.875rem",
+                      lineHeight: "1.25rem",
+                      fontWeight: 500,
+                      color: "text.primary",
+                    }}
+                  >
                     Test Case {index + 1}
-                  </p>
-                  <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                  </Typography>
+                  <Typography
+                    component="p"
+                    sx={{
+                      mt: 0.25,
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                      fontSize: "0.75rem",
+                      lineHeight: "1rem",
+                      color: "text.secondary",
+                    }}
+                  >
                     {formatTestName(test.name)}
-                  </p>
-                </div>
-                <span
-                  className={`shrink-0 rounded-full px-2 py-1 text-xs font-semibold ${
-                    test.status === "passed"
-                      ? "bg-success-soft text-success"
+                  </Typography>
+                </Box>
+                <Box
+                  component="span"
+                  sx={(theme) => ({
+                    flexShrink: 0,
+                    borderRadius: "9999px",
+                    px: 1,
+                    py: 0.5,
+                    fontSize: "0.75rem",
+                    lineHeight: "1rem",
+                    fontWeight: 600,
+                    ...(test.status === "passed"
+                      ? { bgcolor: theme.palette.successSoft, color: theme.palette.success.main }
                       : test.status === "ignored"
-                        ? "bg-surface-muted text-muted-foreground"
-                        : "bg-danger-soft text-danger"
-                  }`}
+                        ? { bgcolor: theme.palette.surfaceMuted, color: theme.palette.text.secondary }
+                        : { bgcolor: theme.palette.dangerSoft, color: theme.palette.error.main }),
+                  })}
                 >
                   {statusLabel(test.status)}
-                </span>
-              </li>
+                </Box>
+              </Box>
             ))}
-          </ul>
-        </section>
+          </Box>
+        </Box>
       ) : (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-          <span>
-            Execution: {result.success ? "Passed" : "Failed"}
-          </span>
-          <span className="text-muted-foreground">{result.executionTimeMs} ms</span>
-        </div>
+        <Box
+          sx={{
+            mb: 1.5,
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 1,
+            fontSize: "0.875rem",
+            lineHeight: "1.25rem",
+          }}
+        >
+          <span>Execution: {result.success ? "Passed" : "Failed"}</span>
+          <Box component="span" sx={{ color: "text.secondary" }}>
+            {result.executionTimeMs} ms
+          </Box>
+        </Box>
       )}
 
-      <ScrollArea className="min-h-0 flex-1 rounded-lg bg-zinc-950 p-4">
+      <Box
+        sx={{
+          position: "relative",
+          minHeight: 0,
+          flex: 1,
+          width: "100%",
+          overflow: "auto",
+          borderRadius: "0.5rem",
+          bgcolor: "terminal.background",
+          p: 2,
+        }}
+      >
         {result.stderr ? (
-          <div className="mb-3">
+          <Box sx={{ mb: 1.5 }}>
             <RustErrorExplainer stderr={result.stderr} />
-          </div>
+          </Box>
         ) : null}
-        <details className="group">
-          <summary className="cursor-pointer text-xs font-semibold text-zinc-400 hover:text-zinc-200">
+        <Box component="details">
+          <Box
+            component="summary"
+            sx={{
+              cursor: "pointer",
+              fontSize: "0.75rem",
+              lineHeight: "1rem",
+              fontWeight: 600,
+              color: terminalTextMuted,
+              "&:hover": { color: terminalTextStrong },
+            }}
+          >
             View execution details
-          </summary>
-          <pre className="mt-3 whitespace-pre-wrap font-mono text-sm text-zinc-100">
-          {result.stdout ? (
-            <>
-              <span className="mb-1 block font-sans text-xs font-semibold text-zinc-400">
-                Standard output
-              </span>
-              {result.stdout}
-            </>
-          ) : null}
-          {result.stderr ? (
-            <>
-              <span className="mb-1 mt-4 block font-sans text-xs font-semibold text-zinc-400">
-                {errorHeading(result.stderr)}
-              </span>
-              {result.stderr}
-            </>
-          ) : null}
-          {result.exitDetail ? (
-            <>
-              <span className="mb-1 mt-4 block font-sans text-xs font-semibold text-zinc-400">
-                Exit status
-              </span>
-              {result.exitDetail}
-            </>
-          ) : null}
-          {!hasOutput && !result.exitDetail && !hasTests ? "No output." : null}
-          </pre>
-        </details>
-      </ScrollArea>
-    </div>
+          </Box>
+          <Box
+            component="pre"
+            sx={{
+              m: 0,
+              mt: 1.5,
+              whiteSpace: "pre-wrap",
+              fontFamily: (theme) => theme.fontFamilyMono,
+              fontSize: "0.875rem",
+              lineHeight: "1.25rem",
+              color: terminalTextStrong,
+            }}
+          >
+            {result.stdout ? (
+              <>
+                <Box
+                  component="span"
+                  sx={{
+                    mb: 0.5,
+                    display: "block",
+                    fontFamily: (theme) => theme.typography.fontFamily,
+                    fontSize: "0.75rem",
+                    lineHeight: "1rem",
+                    fontWeight: 600,
+                    color: terminalTextMuted,
+                  }}
+                >
+                  Standard output
+                </Box>
+                {result.stdout}
+              </>
+            ) : null}
+            {result.stderr ? (
+              <>
+                <Box
+                  component="span"
+                  sx={{
+                    mb: 0.5,
+                    mt: 2,
+                    display: "block",
+                    fontFamily: (theme) => theme.typography.fontFamily,
+                    fontSize: "0.75rem",
+                    lineHeight: "1rem",
+                    fontWeight: 600,
+                    color: terminalTextMuted,
+                  }}
+                >
+                  {errorHeading(result.stderr)}
+                </Box>
+                {result.stderr}
+              </>
+            ) : null}
+            {result.exitDetail ? (
+              <>
+                <Box
+                  component="span"
+                  sx={{
+                    mb: 0.5,
+                    mt: 2,
+                    display: "block",
+                    fontFamily: (theme) => theme.typography.fontFamily,
+                    fontSize: "0.75rem",
+                    lineHeight: "1rem",
+                    fontWeight: 600,
+                    color: terminalTextMuted,
+                  }}
+                >
+                  Exit status
+                </Box>
+                {result.exitDetail}
+              </>
+            ) : null}
+            {!hasOutput && !result.exitDetail && !hasTests ? "No output." : null}
+          </Box>
+        </Box>
+      </Box>
+    </Box>
   );
 }

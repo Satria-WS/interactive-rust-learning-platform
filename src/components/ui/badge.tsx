@@ -1,34 +1,85 @@
+﻿"use client";
+
 import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
+import Chip from "@mui/material/Chip";
+import type { SxProps, Theme } from "@mui/material/styles";
 
-import { cn } from "@/lib/utils";
+export type BadgeVariant =
+  | "default"
+  | "secondary"
+  | "success"
+  | "warning"
+  | "destructive"
+  | "info"
+  | "outline";
 
-const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-  {
-    variants: {
-      variant: {
-        default: "border-transparent bg-brand-soft text-brand",
-        secondary: "border-transparent bg-surface-muted text-foreground",
-        success: "border-transparent bg-success-soft text-success",
-        warning: "border-transparent bg-warning-soft text-warning",
-        destructive: "border-transparent bg-danger-soft text-danger",
-        info: "border-transparent bg-info-soft text-info",
-        outline: "border-border bg-surface text-muted-foreground",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  },
-);
-
-export interface BadgeProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof badgeVariants> {}
-
-function Badge({ className, variant, ...props }: BadgeProps) {
-  return <div className={cn(badgeVariants({ variant }), className)} {...props} />;
+export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
+  variant?: BadgeVariant;
+  sx?: SxProps<Theme>;
 }
 
-export { Badge, badgeVariants };
+/**
+ * Badge parity with the previous legacy/CVA badge: pill shape, 12px
+ * semibold text (provided by the MuiChip theme defaults), with each variant
+ * mapped to the soft semantic palette tokens from `src/lib/mui-theme.ts`.
+ */
+function badgeSx(variant: BadgeVariant): SxProps<Theme> {
+  switch (variant) {
+    case "secondary":
+      return {
+        backgroundColor: (theme) => theme.palette.surfaceMuted,
+        color: (theme) => theme.palette.text.primary,
+      };
+    case "success":
+      return {
+        backgroundColor: (theme) => theme.palette.successSoft,
+        color: (theme) => theme.palette.success.main,
+      };
+    case "warning":
+      return {
+        backgroundColor: (theme) => theme.palette.warningSoft,
+        color: (theme) => theme.palette.warning.main,
+      };
+    case "destructive":
+      return {
+        backgroundColor: (theme) => theme.palette.dangerSoft,
+        color: (theme) => theme.palette.error.main,
+      };
+    case "info":
+      return {
+        backgroundColor: (theme) => theme.palette.infoSoft,
+        color: (theme) => theme.palette.info.main,
+      };
+    case "outline":
+      return {
+        backgroundColor: (theme) => theme.palette.background.paper,
+        color: (theme) => theme.palette.text.secondary,
+        border: (theme) => `1px solid ${theme.palette.divider}`,
+      };
+    case "default":
+    default:
+      return {
+        backgroundColor: (theme) => theme.palette.brandSoft,
+        color: (theme) => theme.palette.primary.main,
+      };
+  }
+}
+
+function Badge({
+  className,
+  variant = "default",
+  sx,
+  children,
+  ...props
+}: BadgeProps) {
+  return (
+    <Chip
+      className={className}
+      label={children}
+      sx={[badgeSx(variant), ...(Array.isArray(sx) ? sx : [sx])]}
+      {...(props as React.ComponentPropsWithoutRef<typeof Chip>)}
+    />
+  );
+}
+
+export { Badge };

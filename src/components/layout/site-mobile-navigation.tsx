@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, LogOut, Menu, Settings, Shield, UserRound } from "lucide-react";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
 
-import { Button } from "@/components/ui/button";
+import MuiLink from "@/components/layout/mui-link";
 import { Sheet } from "@/components/ui/sheet";
 import {
   isActiveRoute,
@@ -14,12 +15,25 @@ import {
   PRIMARY_NAV_ITEMS,
 } from "@/components/layout/primary-nav-items";
 import type { LogoutAction } from "@/types/auth";
-import { cn } from "@/lib/utils";
 
 type SiteHeaderUser = {
   name: string;
   role: string;
 };
+
+const menuItemSx = {
+  display: "flex",
+  alignItems: "center",
+  gap: 1,
+  borderRadius: 2,
+  px: 1.5,
+  py: 1.25,
+  fontSize: "0.875rem",
+  fontWeight: 500,
+  textDecoration: "none",
+  color: "text.primary",
+  "&:hover": { backgroundColor: "var(--surface-muted)" },
+} as const;
 
 export function SiteMobileNavigation({
   user,
@@ -47,7 +61,7 @@ export function SiteMobileNavigation({
         onClick={() => setMenuOpen(true)}
         sx={{ display: { xs: "inline-flex", lg: "none" } }}
       >
-        <Menu aria-hidden="true" />
+        <Menu size={20} aria-hidden="true" />
       </IconButton>
 
       <Sheet
@@ -57,86 +71,123 @@ export function SiteMobileNavigation({
         side="right"
         description="Navigate KaratRust"
       >
-        <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
+        <Box
+          component="nav"
+          aria-label="Mobile navigation"
+          sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}
+        >
           {PRIMARY_NAV_ITEMS.map((item) => {
             const active = isActiveRoute(pathname, item.href);
             return (
-              <Link
+              <Box
                 key={item.href}
+                component={MuiLink}
                 href={item.href}
                 onClick={closeMenu}
                 aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium",
-                  active
-                    ? "bg-brand-soft text-brand"
-                    : "text-foreground hover:bg-surface-muted",
-                )}
+                sx={{
+                  ...menuItemSx,
+                  backgroundColor: active ? "var(--brand-soft)" : "transparent",
+                  color: active ? "primary.main" : "text.primary",
+                }}
               >
-                <BookOpen className="size-4" aria-hidden="true" />
+                <BookOpen size={16} aria-hidden="true" />
                 {item.label}
-              </Link>
+              </Box>
             );
           })}
-        </nav>
+        </Box>
 
-        <div className="mt-4 border-t border-border pt-4">
+        <Box
+          sx={{
+            mt: 2,
+            borderTop: 1,
+            borderColor: "divider",
+            pt: 2,
+          }}
+        >
           {user && !isLandingRoute ? (
             <>
-              <Link
+              <Box
+                component={MuiLink}
                 href="/profile"
                 onClick={closeMenu}
-                className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-surface-muted"
+                sx={menuItemSx}
               >
-                <UserRound className="size-4" aria-hidden="true" />
+                <UserRound size={16} aria-hidden="true" />
                 {user.name}
-              </Link>
-              <Link
+              </Box>
+              <Box
+                component={MuiLink}
                 href="/settings"
                 onClick={closeMenu}
-                className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-surface-muted"
+                sx={menuItemSx}
               >
-                <Settings className="size-4" aria-hidden="true" />
+                <Settings size={16} aria-hidden="true" />
                 Settings
-              </Link>
+              </Box>
               {isAdmin ? (
-                <Link
+                <Box
+                  component={MuiLink}
                   href="/admin/courses"
                   onClick={closeMenu}
-                  className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-surface-muted"
+                  sx={menuItemSx}
                 >
-                  <Shield className="size-4" aria-hidden="true" />
+                  <Shield size={16} aria-hidden="true" />
                   Admin studio
-                </Link>
+                </Box>
               ) : null}
-              <form action={logoutAction} className="mt-2">
-                <Button type="submit" variant="outline" className="w-full justify-start">
-                  <LogOut aria-hidden="true" />
+              <Box component="form" action={logoutAction} sx={{ mt: 1 }}>
+                <Button
+                  type="submit"
+                  variant="outlined"
+                  color="inherit"
+                  startIcon={<LogOut size={16} aria-hidden="true" />}
+                  sx={{
+                    width: "100%",
+                    justifyContent: "flex-start",
+                    color: "text.primary",
+                  }}
+                >
                   Sign out
                 </Button>
-              </form>
+              </Box>
             </>
           ) : user ? (
-            <Button asChild className="w-full">
-              <Link href="/learn" onClick={closeMenu}>
-                Continue learning
-              </Link>
+            <Button
+              component={MuiLink}
+              href="/learn"
+              onClick={closeMenu}
+              variant="contained"
+              fullWidth
+            >
+              Continue learning
             </Button>
           ) : (
-            <div className="flex flex-col gap-2">
-              <Button asChild className="w-full">
-                <Link href="/register" onClick={closeMenu}>
-                  Start learning
-                </Link>
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+              <Button
+                component={MuiLink}
+                href="/register"
+                onClick={closeMenu}
+                variant="contained"
+                fullWidth
+              >
+                Start learning
               </Button>
-              <Button asChild variant="outline" className="w-full">
-                <Link href="/login" onClick={closeMenu}>
-                  Sign in
-                </Link>
+              <Button
+                component={MuiLink}
+                href="/login"
+                onClick={closeMenu}
+                variant="outlined"
+                color="inherit"
+                fullWidth
+                sx={{ color: "text.primary" }}
+              >
+                Sign in
               </Button>
-            </div>
+            </Box>
           )}
-        </div>
+        </Box>
       </Sheet>
     </>
   );

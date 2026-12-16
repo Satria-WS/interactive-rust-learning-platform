@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import { styled } from "@mui/material/styles";
 import {
   CheckCircle2,
   Code2,
@@ -12,7 +15,6 @@ import {
   Send,
 } from "lucide-react";
 import Confetti from "canvas-confetti";
-import { toast } from "sonner";
 import {
   Panel,
   PanelGroup,
@@ -31,6 +33,7 @@ import {
 } from "@/components/ui/dialog";
 import { Kbd } from "@/components/ui/kbd";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { toast } from "@/components/ui/toast";
 import { runRustCode } from "@/features/workspace/actions/run-rust-code";
 import { submitLessonSolution } from "@/features/workspace/actions/submit-lesson-solution";
 import { useAutoSaveCode } from "@/features/workspace/hooks/use-auto-save-code";
@@ -54,6 +57,54 @@ import type { RustExecutionResult } from "@/types/rust-execution";
 import { didAllTestsPass } from "@/lib/cargo-test";
 
 type PendingAction = "run" | "submit" | "reset" | null;
+
+const StyledPanelGroup = styled(PanelGroup)({
+  minHeight: 0,
+  flex: 1,
+});
+
+const StyledResizeHandle = styled(PanelResizeHandle)(({ theme }) => ({
+  zIndex: 10,
+  height: "100%",
+  width: 8,
+  backgroundColor: theme.palette.divider,
+  transition: "background-color 150ms",
+  "&:hover": {
+    backgroundColor: theme.palette.primary.main,
+  },
+  "&:focus-visible": {
+    outline: "2px solid",
+    outlineColor: theme.palette.primary.main,
+    outlineOffset: 2,
+  },
+}));
+
+const visuallyHidden = {
+  border: 0,
+  clip: "rect(0 0 0 0)",
+  height: "1px",
+  margin: "-1px",
+  overflow: "hidden",
+  padding: 0,
+  position: "absolute",
+  whiteSpace: "nowrap",
+  width: "1px",
+} as const;
+
+function SpinnerIcon() {
+  return (
+    <Box
+      component="span"
+      aria-hidden="true"
+      sx={{
+        display: "inline-flex",
+        animation: "spin 1s linear infinite",
+      }}
+    >
+      <Loader2 size={16} aria-hidden="true" />
+    </Box>
+  );
+}
 
 export default function WorkspaceShell({
   lesson,
@@ -277,10 +328,17 @@ export default function WorkspaceShell({
     }
   }
 
-  function renderActionBar(extraClassName?: string) {
+  function renderActionBar() {
     if (previewMode) return null;
     return (
-      <div className={`flex flex-wrap items-center gap-2 ${extraClassName ?? ""}`}>
+      <Box
+        sx={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          gap: 1,
+        }}
+      >
         <RunnerSettings value={runner} onChange={setRunner} />
         <Button
           type="button"
@@ -290,9 +348,9 @@ export default function WorkspaceShell({
           onClick={() => setResetOpen(true)}
         >
           {pendingAction === "reset" ? (
-            <Loader2 className="animate-spin" aria-hidden="true" />
+            <SpinnerIcon />
           ) : (
-            <RotateCcw aria-hidden="true" />
+            <RotateCcw size={16} aria-hidden="true" />
           )}
           Reset
         </Button>
@@ -306,9 +364,9 @@ export default function WorkspaceShell({
           title="Run code (Ctrl+Enter)"
         >
           {pendingAction === "run" ? (
-            <Loader2 className="animate-spin" aria-hidden="true" />
+            <SpinnerIcon />
           ) : (
-            <Play aria-hidden="true" />
+            <Play size={16} aria-hidden="true" />
           )}
           Run
         </Button>
@@ -321,26 +379,38 @@ export default function WorkspaceShell({
           title="Submit solution (Ctrl+Shift+Enter)"
         >
           {pendingAction === "submit" ? (
-            <Loader2 className="animate-spin" aria-hidden="true" />
+            <SpinnerIcon />
           ) : (
-            <Send aria-hidden="true" />
+            <Send size={16} aria-hidden="true" />
           )}
           Submit
         </Button>
-      </div>
+      </Box>
     );
   }
 
   function renderSaveStatus() {
     if (previewMode) {
       return (
-        <p className="text-xs text-warning">
+        <Typography
+          component="p"
+          sx={{ fontSize: "0.75rem", lineHeight: "1rem", color: "warning.main" }}
+        >
           Preview mode — Run and Submit are disabled.
-        </p>
+        </Typography>
       );
     }
     return (
-      <div className="flex items-center gap-3 text-xs text-muted-foreground">
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: 1.5,
+          fontSize: "0.75rem",
+          lineHeight: "1rem",
+          color: "text.secondary",
+        }}
+      >
         <span aria-live="polite">
           {autosave.status === "saving"
             ? "Saving draft…"
@@ -353,52 +423,146 @@ export default function WorkspaceShell({
         {lesson.attemptsCount > 0 ? (
           <span>{lesson.attemptsCount} previous attempts</span>
         ) : null}
-        <span className="hidden rounded border border-border bg-surface-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground sm:inline">
+        <Box
+          component="span"
+          sx={{
+            display: { xs: "none", sm: "inline" },
+            borderRadius: "0.25rem",
+            border: "1px solid",
+            borderColor: "divider",
+            bgcolor: "surfaceMuted",
+            px: 1,
+            py: 0.25,
+            fontFamily: (theme) => theme.fontFamilyMono,
+            fontSize: "11px",
+            color: "text.secondary",
+          }}
+        >
           {runner.channel} · {runner.edition} · {runner.mode}
-        </span>
-      </div>
+        </Box>
+      </Box>
     );
   }
 
   function renderEditor() {
     return (
-      <div className="flex h-full min-h-0 flex-col bg-surface">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2">
+      <Box
+        sx={{
+          display: "flex",
+          height: "100%",
+          minHeight: 0,
+          flexDirection: "column",
+          bgcolor: "background.paper",
+        }}
+      >
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 1,
+            borderBottom: "1px solid",
+            borderColor: "divider",
+            px: 1.5,
+            py: 1,
+          }}
+        >
           {renderSaveStatus()}
-          <div className="hidden lg:flex">{renderActionBar()}</div>
-        </div>
-        <div className="flex min-h-0 flex-1 flex-col bg-zinc-950 px-3 py-2 text-sm text-zinc-400">
-          <div className="flex items-center justify-between pb-2 text-xs">
-            <span className="inline-flex items-center gap-1.5">
-              <Code2 className="size-3.5" aria-hidden="true" />
+          <Box sx={{ display: { xs: "none", lg: "flex" } }}>{renderActionBar()}</Box>
+        </Box>
+        <Box
+          sx={{
+            display: "flex",
+            minHeight: 0,
+            flex: 1,
+            flexDirection: "column",
+            bgcolor: "terminal.background",
+            px: 1.5,
+            py: 1,
+            fontSize: "0.875rem",
+            lineHeight: "1.25rem",
+            color: "terminal.border",
+          }}
+        >
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              pb: 1,
+              fontSize: "0.75rem",
+              lineHeight: "1rem",
+            }}
+          >
+            <Box
+              component="span"
+              sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}
+            >
+              <Code2 size={14} aria-hidden="true" />
               main.rs
-            </span>
-            <span className="hidden 2xl:inline text-zinc-500">
+            </Box>
+            <Box
+              component="span"
+              sx={{
+                display: { xs: "none", sm: "inline" },
+                color: "grey.600",
+              }}
+            >
               <Kbd>Ctrl</Kbd> + <Kbd>Enter</Kbd>
-            </span>
-          </div>
-          <div className="min-h-0 flex-1">
+            </Box>
+          </Box>
+          <Box sx={{ minHeight: 0, flex: 1 }}>
             <RustMonacoEditor
               code={code}
               onChange={setCode}
               path={`karatrust/workspace/${lesson.slug}.rs`}
               readOnly={previewMode}
             />
-          </div>
-        </div>
-        <div className="flex min-h-11 flex-wrap items-center justify-between gap-3 border-t border-border px-3 py-2">
-          <p role="status" className="text-sm text-foreground" aria-live="polite">
+          </Box>
+        </Box>
+        <Box
+          sx={{
+            display: "flex",
+            minHeight: 44,
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 1.5,
+            borderTop: "1px solid",
+            borderColor: "divider",
+            px: 1.5,
+            py: 1,
+          }}
+        >
+          <Typography
+            component="p"
+            role="status"
+            sx={{
+              fontSize: "0.875rem",
+              lineHeight: "1.25rem",
+              color: "text.primary",
+            }}
+            aria-live="polite"
+          >
             {previewMode
               ? "Preview mode — publish the course to enable Run and Submit."
               : message ||
                 (completed
                   ? "Lesson completed"
                   : `Complete the tests to earn ${lesson.xpReward} XP`)}
-          </p>
-          <div className="flex shrink-0 items-center gap-2">
+          </Typography>
+          <Box
+            sx={{
+              display: "flex",
+              flexShrink: 0,
+              alignItems: "center",
+              gap: 1,
+            }}
+          >
             {completed ? (
               <Badge variant="success">
-                <CheckCircle2 aria-hidden="true" />
+                <CheckCircle2 size={14} aria-hidden="true" />
                 Completed
               </Badge>
             ) : null}
@@ -409,19 +573,18 @@ export default function WorkspaceShell({
                 </Link>
               </Button>
             ) : null}
-          </div>
-        </div>
-      </div>
+          </Box>
+        </Box>
+      </Box>
     );
   }
 
   function renderDesktop() {
     return (
-      <div className="flex min-h-0 flex-1">
-        <PanelGroup
+      <Box sx={{ display: "flex", minHeight: 0, flex: 1 }}>
+        <StyledPanelGroup
           autoSaveId={`workspace-${lesson.slug}`}
           direction="horizontal"
-          className="min-h-0 flex-1"
         >
           <Panel defaultSize={26} minSize={18}>
             <InstructionPane
@@ -431,35 +594,37 @@ export default function WorkspaceShell({
               hasRunResult={output !== null}
             />
           </Panel>
-          <PanelResizeHandle
+          <StyledResizeHandle
             aria-label="Resize instructions and editor panes"
-            className="z-10 h-full w-2 bg-border transition-colors hover:bg-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             hitAreaMargins={{ coarse: 15, fine: 5 }}
           />
           <Panel defaultSize={48} minSize={30}>
             {renderEditor()}
           </Panel>
-          <PanelResizeHandle
+          <StyledResizeHandle
             aria-label="Resize editor and output panes"
-            className="z-10 h-full w-2 bg-border transition-colors hover:bg-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             hitAreaMargins={{ coarse: 15, fine: 5 }}
           />
           <Panel defaultSize={26} minSize={18}>
             <TerminalOutputPane
               result={output}
               mode={outputMode}
-              status={pendingAction === "run" || pendingAction === "submit" ? pendingAction : "idle"}
+              status={
+                pendingAction === "run" || pendingAction === "submit"
+                  ? pendingAction
+                  : "idle"
+              }
               outcome={outcome}
             />
           </Panel>
-        </PanelGroup>
-      </div>
+        </StyledPanelGroup>
+      </Box>
     );
   }
 
   function renderMobile() {
     return (
-      <div className="flex min-h-0 flex-1 flex-col">
+      <Box sx={{ display: "flex", minHeight: 0, flex: 1, flexDirection: "column" }}>
         <MobileWorkspaceTabs
           contentMarkdown={lesson.contentMarkdown}
           hints={lesson.hints}
@@ -475,33 +640,71 @@ export default function WorkspaceShell({
           runner={runner}
           output={output}
           outputMode={outputMode}
-          outputStatus={pendingAction === "run" || pendingAction === "submit" ? pendingAction : "idle"}
+          outputStatus={
+            pendingAction === "run" || pendingAction === "submit"
+              ? pendingAction
+              : "idle"
+          }
           outcome={outcome}
           outputRequestCount={outputRequestCount}
         />
 
-        <div className="shrink-0 border-t border-border bg-surface p-3">
-          <div className="mb-2 flex items-center justify-between gap-3">
-            <p role="status" className="text-xs text-muted-foreground" aria-live="polite">
+        <Box
+          sx={{
+            flexShrink: 0,
+            borderTop: "1px solid",
+            borderColor: "divider",
+            bgcolor: "background.paper",
+            p: 1.5,
+          }}
+        >
+          <Box
+            sx={{
+              mb: 1,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 1.5,
+            }}
+          >
+            <Typography
+              component="p"
+              role="status"
+              sx={{
+                fontSize: "0.75rem",
+                lineHeight: "1rem",
+                color: "text.secondary",
+              }}
+              aria-live="polite"
+            >
               {previewMode
                 ? "Preview mode — Run and Submit are disabled."
-                : message || (completed ? "Lesson completed" : `Earn ${lesson.xpReward} XP`)}
-            </p>
+                : message ||
+                  (completed ? "Lesson completed" : `Earn ${lesson.xpReward} XP`)}
+            </Typography>
             {completed && !previewMode ? (
               <Badge variant="success">
-                <CheckCircle2 aria-hidden="true" />
+                <CheckCircle2 size={14} aria-hidden="true" />
                 Completed
               </Badge>
             ) : null}
-          </div>
+          </Box>
           {renderActionBar()}
-        </div>
-      </div>
+        </Box>
+      </Box>
     );
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-background">
+    <Box
+      sx={{
+        display: "flex",
+        height: "100%",
+        minHeight: 0,
+        flexDirection: "column",
+        bgcolor: "background.default",
+      }}
+    >
       <WorkspaceHeader
         learner={learner}
         stats={stats}
@@ -515,9 +718,26 @@ export default function WorkspaceShell({
       />
 
       {!mounted ? (
-        <div className="flex min-h-0 flex-1 items-center justify-center">
-          <Loader2 className="size-6 animate-spin text-brand" aria-label="Loading workspace" />
-        </div>
+        <Box
+          sx={{
+            display: "flex",
+            minHeight: 0,
+            flex: 1,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Box
+            component="span"
+            sx={{
+              display: "inline-flex",
+              color: "primary.main",
+              animation: "spin 1s linear infinite",
+            }}
+          >
+            <Loader2 size={24} aria-label="Loading workspace" />
+          </Box>
+        </Box>
       ) : isMobile ? (
         renderMobile()
       ) : (
@@ -545,26 +765,59 @@ export default function WorkspaceShell({
               Tests passed. Your progress and XP have been recorded.
             </DialogDescription>
           </DialogHeader>
-          <div className="rounded-lg bg-success-soft p-4 text-success">
-            <p className="flex items-center gap-2 font-semibold">
-              <CheckCircle2 aria-hidden="true" />
+          <Box
+            sx={{
+              borderRadius: "0.5rem",
+              bgcolor: "successSoft",
+              p: 2,
+              color: "success.main",
+            }}
+          >
+            <Typography
+              component="p"
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                fontWeight: 600,
+              }}
+            >
+              <CheckCircle2 size={16} aria-hidden="true" />
               +{xpEarned} XP earned
-            </p>
+            </Typography>
             {awardedBadges.length > 0 ? (
-              <ul className="mt-2 space-y-1 text-sm">
+              <Box
+                component="ul"
+                sx={{
+                  m: 0,
+                  mt: 1,
+                  pl: 2.5,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 0.5,
+                  fontSize: "0.875rem",
+                  lineHeight: "1.25rem",
+                }}
+              >
                 {awardedBadges.map((badge) => (
                   <li key={badge.slug}>Badge unlocked: {badge.title}</li>
                 ))}
-              </ul>
+              </Box>
             ) : null}
-          </div>
+          </Box>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setCompletionOpen(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setCompletionOpen(false)}
+            >
               Stay here
             </Button>
             {navigation.next ? (
               <Button asChild>
-                <Link href={`/workspace/${navigation.next.slug}`}>Next lesson →</Link>
+                <Link href={`/workspace/${navigation.next.slug}`}>
+                  Next lesson →
+                </Link>
               </Button>
             ) : (
               <Button asChild>
@@ -575,9 +828,9 @@ export default function WorkspaceShell({
         </DialogContent>
       </Dialog>
 
-      <div className="sr-only" aria-live="polite">
+      <Box sx={visuallyHidden} aria-live="polite">
         {message}
-      </div>
-    </div>
+      </Box>
+    </Box>
   );
 }

@@ -1,8 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState } from "react";
+import Box from "@mui/material/Box";
+import Link from "@mui/material/Link";
 
+import NextLink from "@/components/layout/mui-link";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
@@ -15,7 +17,11 @@ export function ForgotPasswordForm({ devHint = false }: { devHint?: boolean }) {
   );
 
   return (
-    <form action={action} className="space-y-4">
+    <Box
+      component="form"
+      action={action}
+      sx={{ display: "flex", flexDirection: "column", gap: 2 }}
+    >
       <FormField
         id="forgot-email"
         label="Email"
@@ -34,33 +40,72 @@ export function ForgotPasswordForm({ devHint = false }: { devHint?: boolean }) {
       </FormField>
 
       {devHint ? (
-        <p className="rounded-lg bg-surface-muted px-3 py-2 text-xs text-muted-foreground">
+        <Box
+          component="p"
+          sx={{
+            m: 0,
+            borderRadius: "0.5rem",
+            backgroundColor: "surfaceMuted",
+            px: 1.5,
+            py: 1,
+            fontSize: "0.75rem",
+            lineHeight: "1rem",
+            color: "text.secondary",
+          }}
+        >
           Development mode: without an email provider, the reset link is printed
           in the server console.
-        </p>
+        </Box>
       ) : null}
 
       {state?.message ? (
-        <p
+        <Box
+          component="p"
           role="status"
-          className={
-            state.success ? "text-sm text-success" : "text-sm text-danger"
-          }
+          sx={{
+            m: 0,
+            fontSize: "0.875rem",
+            lineHeight: "1.25rem",
+            color: state.success ? "success.main" : "error.main",
+          }}
         >
           {state.message}
-        </p>
+        </Box>
       ) : null}
 
-      <Button type="submit" className="w-full" disabled={pending} aria-busy={pending}>
+      <Button
+        type="submit"
+        sx={{ width: "100%" }}
+        disabled={pending}
+        aria-busy={pending}
+      >
         {pending ? "Sending…" : "Send reset link"}
       </Button>
 
-      <p className="text-center text-sm text-muted-foreground">
+      <Box
+        component="p"
+        sx={{
+          m: 0,
+          textAlign: "center",
+          fontSize: "0.875rem",
+          lineHeight: "1.25rem",
+          color: "text.secondary",
+        }}
+      >
         Remembered it?{" "}
-        <Link className="font-semibold text-brand underline-offset-4 hover:underline" href="/login">
+        <Link
+          component={NextLink}
+          href="/login"
+          underline="hover"
+          sx={{
+            fontWeight: 600,
+            color: "primary.main",
+            textUnderlineOffset: 4,
+          }}
+        >
           Sign in
         </Link>
-      </p>
-    </form>
+      </Box>
+    </Box>
   );
 }

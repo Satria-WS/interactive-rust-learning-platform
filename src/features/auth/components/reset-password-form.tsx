@@ -1,8 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState } from "react";
+import Box from "@mui/material/Box";
+import Link from "@mui/material/Link";
 
+import NextLink from "@/components/layout/mui-link";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
@@ -14,24 +16,46 @@ export function ResetPasswordForm({ token }: { token: string }) {
 
   if (!token) {
     return (
-      <div className="space-y-4">
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
         <Alert variant="danger" title="This reset link is incomplete">
           The link is missing its reset token. Request a new link to continue.
         </Alert>
-        <Button asChild className="w-full">
-          <Link href="/forgot-password">Request a new link</Link>
+        <Button asChild sx={{ width: "100%" }}>
+          <NextLink href="/forgot-password">Request a new link</NextLink>
         </Button>
-        <p className="text-center text-sm text-muted-foreground">
-          <Link className="font-semibold text-brand underline-offset-4 hover:underline" href="/login">
+        <Box
+          component="p"
+          sx={{
+            m: 0,
+            textAlign: "center",
+            fontSize: "0.875rem",
+            lineHeight: "1.25rem",
+            color: "text.secondary",
+          }}
+        >
+          <Link
+            component={NextLink}
+            href="/login"
+            underline="hover"
+            sx={{
+              fontWeight: 600,
+              color: "primary.main",
+              textUnderlineOffset: 4,
+            }}
+          >
             Back to sign in
           </Link>
-        </p>
-      </div>
+        </Box>
+      </Box>
     );
   }
 
   return (
-    <form action={action} className="space-y-4">
+    <Box
+      component="form"
+      action={action}
+      sx={{ display: "flex", flexDirection: "column", gap: 2 }}
+    >
       <input type="hidden" name="token" value={token} />
 
       <FormField
@@ -68,20 +92,52 @@ export function ResetPasswordForm({ token }: { token: string }) {
       </FormField>
 
       {state?.message && !state.success ? (
-        <p role="alert" className="text-sm text-danger">
+        <Box
+          component="p"
+          role="alert"
+          sx={{
+            m: 0,
+            fontSize: "0.875rem",
+            lineHeight: "1.25rem",
+            color: "error.main",
+          }}
+        >
           {state.message}
-        </p>
+        </Box>
       ) : null}
 
-      <Button type="submit" className="w-full" disabled={pending} aria-busy={pending}>
+      <Button
+        type="submit"
+        sx={{ width: "100%" }}
+        disabled={pending}
+        aria-busy={pending}
+      >
         {pending ? "Resetting…" : "Reset password"}
       </Button>
 
-      <p className="text-center text-sm text-muted-foreground">
-        <Link className="font-semibold text-brand underline-offset-4 hover:underline" href="/forgot-password">
+      <Box
+        component="p"
+        sx={{
+          m: 0,
+          textAlign: "center",
+          fontSize: "0.875rem",
+          lineHeight: "1.25rem",
+          color: "text.secondary",
+        }}
+      >
+        <Link
+          component={NextLink}
+          href="/forgot-password"
+          underline="hover"
+          sx={{
+            fontWeight: 600,
+            color: "primary.main",
+            textUnderlineOffset: 4,
+          }}
+        >
           Request a new link
         </Link>
-      </p>
-    </form>
+      </Box>
+    </Box>
   );
 }

@@ -3,6 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, X } from "lucide-react";
+import Box from "@mui/material/Box";
+import IconButton from "@mui/material/IconButton";
+import Typography from "@mui/material/Typography";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -69,72 +72,137 @@ export function RustCheatSheetCatalog({
   );
 
   return (
-    <div
+    <Box
       id="quick-reference"
-      className="grid gap-8 lg:grid-cols-[14rem_minmax(0,1fr)]"
+      sx={{
+        display: "grid",
+        gap: 4,
+        gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "14rem minmax(0, 1fr)" },
+      }}
     >
-      <aside className="hidden lg:block">
-        <nav
+      <Box component="aside" sx={{ display: { xs: "none", lg: "block" } }}>
+        <Box
+          component="nav"
           aria-label="Cheatsheet categories"
-          className="sticky top-24 space-y-1 border-l border-border pl-4"
+          sx={{
+            position: "sticky",
+            top: 96,
+            display: "flex",
+            flexDirection: "column",
+            gap: 0.5,
+            borderLeft: 1,
+            borderColor: "divider",
+            pl: 2,
+          }}
         >
-          <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
+          <Typography
+            component="p"
+            sx={{
+              mb: 1,
+              fontSize: "0.75rem",
+              fontWeight: 700,
+              textTransform: "uppercase",
+              letterSpacing: "0.2em",
+              color: "text.secondary",
+            }}
+          >
             Categories
-          </p>
-          <div className="flex flex-col items-start gap-2">
+          </Typography>
+          <Box sx={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 1 }}>
             {renderCategoryFilters()}
-          </div>
-        </nav>
-      </aside>
+          </Box>
+        </Box>
+      </Box>
 
-      <div className="min-w-0 space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="w-full max-w-md">
-            <label
+      <Box sx={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 3 }}>
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "flex-end",
+            justifyContent: "space-between",
+            gap: 1.5,
+          }}
+        >
+          <Box sx={{ width: "100%", maxWidth: 448 }}>
+            <Box
+              component="label"
               htmlFor="cheatsheet-search"
-              className="mb-1.5 block text-sm font-medium"
+              sx={{ mb: 0.75, display: "block", fontSize: "0.875rem", fontWeight: 500 }}
             >
               Search cheatsheets
-            </label>
-            <div className="relative">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            </Box>
+            <Box sx={{ position: "relative" }}>
+              <Box
                 aria-hidden="true"
-              />
+                sx={{
+                  pointerEvents: "none",
+                  position: "absolute",
+                  left: 12,
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  display: "flex",
+                  color: "text.secondary",
+                }}
+              >
+                <Search size={16} aria-hidden="true" />
+              </Box>
               <Input
                 id="cheatsheet-search"
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="ownership, HashMap, E0502…"
-                className="pl-9 pr-9"
+                sx={{ "& .MuiOutlinedInput-input": { pl: 4.5, pr: 4.5 } }}
               />
               {query ? (
-                <button
+                <IconButton
                   type="button"
                   onClick={() => setQuery("")}
                   aria-label="Clear cheatsheet search"
-                  className="absolute right-2 top-1/2 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  sx={{
+                    position: "absolute",
+                    right: 8,
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    width: 28,
+                    height: 28,
+                    borderRadius: 1.5,
+                    color: "text.secondary",
+                    "&:hover": {
+                      backgroundColor: "var(--surface-muted)",
+                      color: "text.primary",
+                    },
+                  }}
                 >
-                  <X className="size-4" aria-hidden="true" />
-                </button>
+                  <X size={16} aria-hidden="true" />
+                </IconButton>
               ) : null}
-            </div>
-          </div>
-          <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
+            </Box>
+          </Box>
+          <Box
+            component="p"
+            role="status"
+            aria-live="polite"
+            sx={{ m: 0, fontSize: "0.875rem", color: "text.secondary" }}
+          >
             {isFiltering
               ? `${filteredCards.length} of ${cards.length} cheatsheets`
               : `${cards.length} cheatsheets`}
-          </p>
-        </div>
+          </Box>
+        </Box>
 
-        <div
-          className="flex flex-wrap gap-2 lg:hidden"
+        <Box
           role="group"
           aria-label="Filter by category"
+          sx={{
+            display: { xs: "flex", lg: "none" },
+            flexWrap: "wrap",
+            gap: 1,
+          }}
         >
           {renderCategoryFilters()}
-        </div>
+        </Box>
 
         {filteredCards.length === 0 ? (
           <EmptyState
@@ -156,55 +224,100 @@ export function RustCheatSheetCatalog({
             }
           />
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <Box
+            sx={{
+              display: "grid",
+              gap: 2,
+              gridTemplateColumns: {
+                xs: "minmax(0, 1fr)",
+                sm: "repeat(2, minmax(0, 1fr))",
+                xl: "repeat(3, minmax(0, 1fr))",
+              },
+            }}
+          >
             {filteredCards.map((card) => (
-              <Link
+              <Box
                 key={card.slug}
+                component={Link}
                 href={`/cheatsheet/${card.slug}`}
                 id={
                   card.kind === "errors"
                     ? "common-errors"
                     : `reference-${card.slug}`
                 }
-                className="group block min-w-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                sx={{
+                  display: "block",
+                  minWidth: 0,
+                  borderRadius: 2,
+                  textDecoration: "none",
+                  "&:focus-visible": {
+                    outline: "2px solid",
+                    outlineColor: "primary.main",
+                    outlineOffset: 2,
+                  },
+                }}
               >
-                <Card className="h-full min-w-0 transition-colors group-hover:border-brand">
+                <Card
+                  sx={{
+                    height: "100%",
+                    minWidth: 0,
+                    transition: "border-color 150ms",
+                    "&:hover": { borderColor: "primary.main" },
+                  }}
+                >
                   <CardHeader>
-                    <p className="text-xs font-medium text-muted-foreground">
+                    <Typography
+                      component="p"
+                      sx={{ fontSize: "0.75rem", fontWeight: 500, color: "text.secondary" }}
+                    >
                       {card.kind === "errors"
                         ? "Compiler reference"
                         : "Rust cheatsheet"}
-                    </p>
-                    <CardTitle className="text-base">{card.title}</CardTitle>
+                    </Typography>
+                    <CardTitle sx={{ fontSize: "1rem", lineHeight: "1.5rem" }}>
+                      {card.title}
+                    </CardTitle>
                   </CardHeader>
-                  <CardContent className="space-y-4">
-                    <p className="text-sm text-muted-foreground">
+                  <CardContent sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 0 }}>
+                    <Typography component="p" sx={{ m: 0, fontSize: "0.875rem", color: "text.secondary" }}>
                       {card.description}
-                    </p>
-                    <p className="text-xs font-medium text-brand">
+                    </Typography>
+                    <Typography
+                      component="p"
+                      sx={{ m: 0, fontSize: "0.75rem", fontWeight: 500, color: "primary.main" }}
+                    >
                       {card.itemCount}{" "}
                       {card.kind === "errors" ? "error guides" : "quick references"}
-                    </p>
+                    </Typography>
                     {card.legacyAnchors?.length ? (
-                      <div className="flex flex-wrap gap-1.5">
+                      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75 }}>
                         {card.legacyAnchors.map((anchor) => (
-                          <span
+                          <Box
+                            component="span"
                             key={anchor.id}
                             id={anchor.id}
-                            className="rounded-full border border-border px-2 py-1 text-xs text-muted-foreground"
+                            sx={{
+                              borderRadius: 9999,
+                              border: 1,
+                              borderColor: "divider",
+                              px: 1,
+                              py: 0.5,
+                              fontSize: "0.75rem",
+                              color: "text.secondary",
+                            }}
                           >
                             {anchor.title}
-                          </span>
+                          </Box>
                         ))}
-                      </div>
+                      </Box>
                     ) : null}
                   </CardContent>
                 </Card>
-              </Link>
+              </Box>
             ))}
-          </div>
+          </Box>
         )}
-      </div>
-    </div>
+      </Box>
+    </Box>
   );
 }

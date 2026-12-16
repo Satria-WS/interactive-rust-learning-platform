@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Box from "@mui/material/Box";
 
 import { Button } from "@/components/ui/button";
 import LessonEditorForm from "@/features/admin-studio/components/lesson-editor-form";
@@ -15,7 +16,7 @@ export default function AddLessonForm({
   const [open, setOpen] = useState(false);
 
   return (
-    <div>
+    <Box>
       <Button
         type="button"
         size="sm"
@@ -25,7 +26,7 @@ export default function AddLessonForm({
         {open ? "Cancel new lesson" : "Add lesson"}
       </Button>
       {open && (
-        <div className="mt-4">
+        <Box sx={{ mt: 2 }}>
           <LessonEditorForm
             lesson={{
               moduleId,
@@ -45,8 +46,8 @@ export default function AddLessonForm({
             }}
             onSaved={() => setOpen(false)}
           />
-        </div>
+        </Box>
       )}
-    </div>
+    </Box>
   );
 }

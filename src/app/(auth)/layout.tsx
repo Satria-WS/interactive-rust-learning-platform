@@ -1,59 +1,203 @@
-import Link from "next/link";
 import { Code2, Flame, Sparkles } from "lucide-react";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+
+import AppLink from "@/components/layout/app-link";
+
+const featureItemIconSx = {
+  display: "inline-flex",
+  mt: "0.125rem",
+  flexShrink: 0,
+  color: "auth.accent",
+} as const;
 
 export default function AuthLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <main className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
-      <section className="relative hidden overflow-hidden bg-zinc-950 p-10 text-zinc-100 lg:flex lg:flex-col lg:justify-between">
-        <Link
+    <Box
+      component="main"
+      sx={{
+        display: "grid",
+        minHeight: "100dvh",
+        gridTemplateColumns: { xs: "1fr", lg: "1.1fr 1fr" },
+      }}
+    >
+      <Box
+        component="section"
+        sx={{
+          position: "relative",
+          display: { xs: "none", lg: "flex" },
+          flexDirection: "column",
+          justifyContent: "space-between",
+          overflow: "hidden",
+          backgroundColor: "auth.background",
+          p: 5,
+          color: "grey.100",
+        }}
+      >
+        <AppLink
           href="/"
-          className="inline-flex w-fit items-center gap-2 rounded-md font-black tracking-tight text-orange-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+          underline="none"
+          sx={{
+            display: "inline-flex",
+            width: "fit-content",
+            alignItems: "center",
+            gap: 1,
+            borderRadius: "0.375rem",
+            fontWeight: 900,
+            letterSpacing: "-0.025em",
+            color: "auth.accent",
+            "&:focus-visible": {
+              outline: "2px solid",
+              outlineColor: "primary.main",
+            },
+          }}
         >
-          <span className="flex size-9 items-center justify-center rounded-lg bg-orange-600 text-sm text-white">
+          <Box
+            component="span"
+            sx={{
+              display: "flex",
+              width: 36,
+              height: 36,
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: "0.5rem",
+              backgroundColor: "primary.main",
+              fontSize: "0.875rem",
+              lineHeight: "1.25rem",
+              color: "common.white",
+            }}
+          >
             KR
-          </span>
+          </Box>
           KaratRust
-        </Link>
+        </AppLink>
 
-        <div className="max-w-md">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-300">
+        <Box sx={{ maxWidth: "28rem" }}>
+          <Typography
+            component="p"
+            sx={{
+              m: 0,
+              fontSize: "0.75rem",
+              lineHeight: "1rem",
+              fontWeight: 700,
+              textTransform: "uppercase",
+              letterSpacing: "0.2em",
+              color: "auth.accent",
+            }}
+          >
             Interactive Rust learning
-          </p>
-          <h2 className="mt-4 text-4xl font-black leading-tight">
+          </Typography>
+          <Typography
+            component="h2"
+            sx={{
+              mt: 2,
+              fontSize: "2.25rem",
+              lineHeight: 1.25,
+              fontWeight: 900,
+            }}
+          >
             Write Rust, run it, and pass real tests.
-          </h2>
-          <ul className="mt-8 space-y-4 text-sm text-zinc-300">
-            <li className="flex items-start gap-3">
-              <Code2 className="mt-0.5 size-4 shrink-0 text-orange-300" aria-hidden="true" />
+          </Typography>
+          <Box
+            component="ul"
+            sx={{
+              m: 0,
+              mt: 4,
+              p: 0,
+              listStyle: "none",
+              display: "flex",
+              flexDirection: "column",
+              gap: 2,
+              fontSize: "0.875rem",
+              lineHeight: "1.25rem",
+              color: "grey.300",
+            }}
+          >
+            <Box component="li" sx={{ display: "flex", alignItems: "flex-start", gap: 1.5 }}>
+              <Box component="span" sx={featureItemIconSx}>
+                <Code2 size={16} aria-hidden="true" />
+              </Box>
               A real editor with the official Rust Playground compiler.
-            </li>
-            <li className="flex items-start gap-3">
-              <Sparkles className="mt-0.5 size-4 shrink-0 text-orange-300" aria-hidden="true" />
+            </Box>
+            <Box component="li" sx={{ display: "flex", alignItems: "flex-start", gap: 1.5 }}>
+              <Box component="span" sx={featureItemIconSx}>
+                <Sparkles size={16} aria-hidden="true" />
+              </Box>
               Earn XP for every lesson you complete.
-            </li>
-            <li className="flex items-start gap-3">
-              <Flame className="mt-0.5 size-4 shrink-0 text-orange-300" aria-hidden="true" />
+            </Box>
+            <Box component="li" sx={{ display: "flex", alignItems: "flex-start", gap: 1.5 }}>
+              <Box component="span" sx={featureItemIconSx}>
+                <Flame size={16} aria-hidden="true" />
+              </Box>
               Build a daily streak and keep your momentum going.
-            </li>
-          </ul>
-        </div>
+            </Box>
+          </Box>
+        </Box>
 
-        <pre className="max-w-md overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900 p-4 text-xs text-orange-200">
+        <Box
+          component="pre"
+          sx={{
+            m: 0,
+            maxWidth: "28rem",
+            overflow: "hidden",
+            borderRadius: "0.75rem",
+            border: 1,
+            borderColor: "auth.border",
+            backgroundColor: "auth.surface",
+            p: 2,
+            fontSize: "0.75rem",
+            lineHeight: "1rem",
+            color: "auth.accentSoft",
+            fontFamily: "var(--font-geist-mono)",
+          }}
+        >
           <code>{`fn main() {\n    let language = "Rust";\n    println!("Learn {language}!");\n}`}</code>
-        </pre>
-      </section>
+        </Box>
+      </Box>
 
-      <section className="flex items-center justify-center bg-background px-4 py-10 sm:px-6">
-        <div className="w-full max-w-md rounded-xl border border-border bg-surface p-6 shadow-sm sm:p-8">
-          <Link
+      <Box
+        component="section"
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: "background.default",
+          px: { xs: 2, sm: 3 },
+          py: 5,
+        }}
+      >
+        <Box
+          sx={{
+            width: "100%",
+            maxWidth: "28rem",
+            borderRadius: "0.75rem",
+            border: 1,
+            borderColor: "divider",
+            backgroundColor: "background.paper",
+            p: { xs: 3, sm: 4 },
+            boxShadow: 1,
+          }}
+        >
+          <AppLink
             href="/"
-            className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-brand underline-offset-4 hover:underline lg:hidden"
+            underline="hover"
+            sx={{
+              mb: 3,
+              display: { xs: "inline-flex", lg: "none" },
+              alignItems: "center",
+              gap: 1,
+              fontSize: "0.875rem",
+              lineHeight: "1.25rem",
+              fontWeight: 600,
+              color: "primary.main",
+              textUnderlineOffset: 4,
+            }}
           >
             ← KaratRust
-          </Link>
+          </AppLink>
           {children}
-        </div>
-      </section>
-    </main>
+        </Box>
+      </Box>
+    </Box>
   );
 }

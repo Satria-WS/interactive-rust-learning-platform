@@ -1,29 +1,49 @@
 "use client";
 
 import * as React from "react";
-
-import { cn } from "@/lib/utils";
+import NativeSelect from "@mui/material/NativeSelect";
+import type { SxProps, Theme } from "@mui/material/styles";
 
 export interface SelectProps
-  extends React.SelectHTMLAttributes<HTMLSelectElement> {
+  extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, "size"> {
   error?: string;
+  sx?: SxProps<Theme>;
 }
 
 const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
-  ({ className, error, "aria-invalid": ariaInvalid, children, ...props }, ref) => {
+  (
+    {
+      className,
+      error,
+      sx,
+      "aria-invalid": ariaInvalid,
+      "aria-describedby": ariaDescribedBy,
+      children,
+      ...props
+    },
+    ref,
+  ) => {
+    const { name, id, required, disabled, ...inputProps } = props;
+
     return (
-      <select
-        ref={ref}
-        aria-invalid={error ? true : ariaInvalid}
-        className={cn(
-          "h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
-          error && "border-danger focus-visible:ring-danger",
-          className,
-        )}
-        {...props}
+      <NativeSelect
+        inputRef={ref as React.Ref<HTMLSelectElement>}
+        variant="outlined"
+        error={Boolean(error)}
+        className={className}
+        sx={[{ width: "100%" }, ...(Array.isArray(sx) ? sx : [sx])]}
+        inputProps={{
+          ...inputProps,
+          name,
+          id,
+          required,
+          disabled,
+          "aria-invalid": error ? true : ariaInvalid,
+          "aria-describedby": ariaDescribedBy,
+        }}
       >
         {children}
-      </select>
+      </NativeSelect>
     );
   },
 );

@@ -1,9 +1,17 @@
 import Link from "next/link";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 import { ArrowLeft } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import LessonNavigation from "@/features/workspace/components/lesson-navigation";
 import type { LessonNavigation as LessonNavigationData } from "@/types/lesson-navigation";
+
+const truncate = {
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  whiteSpace: "nowrap",
+} as const;
 
 export default function LessonPageHeader({
   courseTitle,
@@ -19,23 +27,61 @@ export default function LessonPageHeader({
   backHref?: string;
 }) {
   return (
-    <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border bg-surface px-4 py-3 sm:px-6">
-      <div className="flex min-w-0 flex-wrap items-center gap-3">
+    <Box
+      component="header"
+      sx={{
+        display: "flex",
+        flexShrink: 0,
+        flexWrap: "wrap",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 1.5,
+        borderBottom: "1px solid",
+        borderColor: "divider",
+        bgcolor: "background.paper",
+        px: { xs: 2, sm: 3 },
+        py: 1.5,
+      }}
+    >
+      <Box
+        sx={{
+          display: "flex",
+          minWidth: 0,
+          flexWrap: "wrap",
+          alignItems: "center",
+          gap: 1.5,
+        }}
+      >
         {backHref ? (
-          <Button asChild variant="outline" size="sm">
-            <Link href={backHref} className="gap-1.5">
-              <ArrowLeft aria-hidden="true" />
+          <Button asChild variant="outline" size="sm" sx={{ gap: 0.75 }}>
+            <Link href={backHref}>
+              <ArrowLeft size={16} aria-hidden="true" />
               Back to course
             </Link>
           </Button>
         ) : null}
-        <div className="min-w-0">
-          <nav aria-label="Lesson context" className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-            <span className="truncate">{courseTitle}</span>
+        <Box sx={{ minWidth: 0 }}>
+          <Box
+            component="nav"
+            aria-label="Lesson context"
+            sx={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: 0.75,
+              fontSize: "0.75rem",
+              color: "text.secondary",
+            }}
+          >
+            <Box component="span" sx={truncate}>
+              {courseTitle}
+            </Box>
             {moduleTitle ? (
               <>
                 <span aria-hidden="true">/</span>
-                <span className="truncate">{moduleTitle}</span>
+                <Box component="span" sx={truncate}>
+                  {moduleTitle}
+                </Box>
               </>
             ) : null}
             {navigation.total > 0 ? (
@@ -46,18 +92,35 @@ export default function LessonPageHeader({
                 </span>
               </>
             ) : null}
-          </nav>
-          <h1 className="truncate text-lg font-bold tracking-tight text-foreground">
+          </Box>
+          <Typography
+            component="h1"
+            sx={{
+              ...truncate,
+              fontSize: "1.125rem",
+              lineHeight: "1.75rem",
+              fontWeight: 700,
+              letterSpacing: "-0.025em",
+              color: "text.primary",
+            }}
+          >
             {title}
-          </h1>
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
+          </Typography>
+        </Box>
+      </Box>
+      <Box
+        sx={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          gap: 1,
+        }}
+      >
         <LessonNavigation navigation={navigation} />
         <Button asChild variant="outline" size="sm">
           <Link href="/learn">Exit</Link>
         </Button>
-      </div>
-    </header>
+      </Box>
+    </Box>
   );
 }

@@ -1,6 +1,6 @@
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { renderWithThemeProvider } from "@/lib/test-utils";
 import { RustCheatSheetBrowser } from "./rust-cheatsheet-browser";
 import {
   rustCheatSheetCategories,
@@ -23,7 +23,7 @@ const entries = rustCheatSheetEntries.filter(
 
 function renderBrowser() {
   return decodeEntities(
-    renderToStaticMarkup(
+    renderWithThemeProvider(
       <RustCheatSheetBrowser category={category} entries={entries} />,
     ),
   );

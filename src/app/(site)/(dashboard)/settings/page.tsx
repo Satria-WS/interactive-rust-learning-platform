@@ -1,4 +1,5 @@
-import Link from "next/link";
+﻿import Box from "@mui/material/Box";
+import AppLink from "@/components/layout/app-link";
 
 import { Alert } from "@/components/ui/alert";
 import { PageHeader } from "@/components/ui/page-header";
@@ -21,7 +22,18 @@ export default async function SettingsPage({
   const verified = params.verified === "1";
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8 sm:px-6">
+    <Box
+      sx={{
+        mx: "auto",
+        width: "100%",
+        maxWidth: "48rem",
+        display: "flex",
+        flexDirection: "column",
+        gap: 3,
+        px: { xs: 2, sm: 3 },
+        py: 4,
+      }}
+    >
       <PageHeader
         title="Settings"
         description="Manage your profile, password, sessions, and account."
@@ -32,9 +44,15 @@ export default async function SettingsPage({
           password reset if you ever need it.
         </Alert>
       ) : null}
-      <nav
+      <Box
+        component="nav"
         aria-label="Settings sections"
-        className="flex flex-wrap gap-2 text-sm"
+        sx={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: 1,
+          fontSize: "0.875rem",
+        }}
       >
         {[
           { href: "#profile", label: "Profile" },
@@ -42,20 +60,36 @@ export default async function SettingsPage({
           { href: "#sessions", label: "Sessions" },
           { href: "#danger", label: "Account" },
         ].map((item) => (
-          <Link
+          <AppLink
             key={item.href}
             href={item.href}
-            className="rounded-lg border border-border bg-surface px-3 py-1.5 font-medium text-foreground hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            underline="none"
+            sx={{
+              borderRadius: "8px",
+              border: "1px solid var(--mui-palette-divider)",
+              backgroundColor: "var(--mui-palette-background-paper)",
+              px: 1.5,
+              py: 0.75,
+              fontWeight: 500,
+              color: "text.primary",
+              "&:hover": {
+                backgroundColor: "var(--mui-palette-surfaceMuted)",
+              },
+              "&:focus-visible": {
+                outline: "2px solid var(--mui-palette-primary-main)",
+                outlineOffset: 2,
+              },
+            }}
           >
             {item.label}
-          </Link>
+          </AppLink>
         ))}
-      </nav>
+      </Box>
       <SettingsForms
         name={session.user.name}
         email={session.user.email}
         emailVerified={session.user.emailVerified}
       />
-    </div>
+    </Box>
   );
 }

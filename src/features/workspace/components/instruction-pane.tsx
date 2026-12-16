@@ -1,12 +1,26 @@
 "use client";
 
-import Link from "next/link";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import { alpha } from "@mui/material/styles";
 
-import { ScrollArea } from "@/components/ui/scroll-area";
+import NextLink from "@/components/layout/mui-link";
 import MarkdownContent from "@/components/markdown-content";
 import HintDrawer from "@/features/workspace/components/hint-drawer";
 import LessonGuideSteps from "@/features/workspace/components/lesson-guide-steps";
 import { parseLessonGuide } from "@/features/workspace/lib/parse-lesson-guide";
+
+const referenceLinkSx = {
+  fontWeight: 500,
+  color: "primary.main",
+  textUnderlineOffset: 4,
+  "&:hover": { textDecoration: "underline" },
+  "&:focus-visible": {
+    outline: "2px solid",
+    outlineColor: "primary.main",
+    outlineOffset: 2,
+  },
+} as const;
 
 export default function InstructionPane({
   contentMarkdown,
@@ -22,79 +36,193 @@ export default function InstructionPane({
   const guide = parseLessonGuide(contentMarkdown);
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3 p-3">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-bold">Lesson instructions</h2>
+    <Box
+      sx={{
+        display: "flex",
+        height: "100%",
+        minHeight: 0,
+        flexDirection: "column",
+        gap: 1.5,
+        p: 1.5,
+      }}
+    >
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 1.5,
+        }}
+      >
+        <Typography
+          component="h2"
+          sx={{ fontSize: "0.875rem", lineHeight: "1.25rem", fontWeight: 700 }}
+        >
+          Lesson instructions
+        </Typography>
         {hints.length > 0 ? (
           <HintDrawer hints={hints} lessonSlug={lessonSlug} />
         ) : null}
-      </div>
+      </Box>
       <LessonGuideSteps checkCompleted={hasRunResult === true} />
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-surface">
-        <div className="border-b border-border px-4 py-3">
-          <h3 className="text-sm font-semibold text-foreground">
+      <Box
+        sx={{
+          display: "flex",
+          minHeight: 0,
+          flex: 1,
+          flexDirection: "column",
+          overflow: "hidden",
+          borderRadius: "0.75rem",
+          border: "1px solid",
+          borderColor: "divider",
+          bgcolor: "background.paper",
+        }}
+      >
+        <Box
+          sx={{
+            borderBottom: "1px solid",
+            borderColor: "divider",
+            px: 2,
+            py: 1.5,
+          }}
+        >
+          <Typography
+            component="h3"
+            sx={{
+              fontSize: "0.875rem",
+              lineHeight: "1.25rem",
+              fontWeight: 600,
+              color: "text.primary",
+            }}
+          >
             {guide.recognized ? guide.title : "Read and complete"}
-          </h3>
-        </div>
-        <ScrollArea className="min-h-0 flex-1">
-          <div className="p-4">
+          </Typography>
+        </Box>
+        <Box
+          sx={{
+            position: "relative",
+            minHeight: 0,
+            flex: 1,
+            width: "100%",
+            overflow: "auto",
+          }}
+        >
+          <Box sx={{ p: 2 }}>
             {guide.recognized ? (
-              <div className="flex flex-col gap-4">
-                <section
+              <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                <Box
+                  component="section"
                   aria-label="Your task"
-                  className="rounded-lg border border-brand/30 bg-brand-soft px-3 py-3"
+                  sx={(theme) => ({
+                    borderRadius: "0.5rem",
+                    border: "1px solid",
+                    borderColor: alpha(theme.palette.primary.main, 0.3),
+                    bgcolor: "brandSoft",
+                    px: 1.5,
+                    py: 1.5,
+                  })}
                 >
-                  <h4 className="text-xs font-bold uppercase tracking-wide text-brand">
+                  <Typography
+                    component="h4"
+                    sx={{
+                      fontSize: "0.75rem",
+                      lineHeight: "1rem",
+                      fontWeight: 700,
+                      textTransform: "uppercase",
+                      letterSpacing: "0.025em",
+                      color: "primary.main",
+                    }}
+                  >
                     Your task
-                  </h4>
-                  <MarkdownContent
-                    content={guide.task}
-                    className="mt-2 [&>p]:font-medium [&>p]:text-foreground"
-                  />
-                </section>
-                <section
+                  </Typography>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      "& .markdown-content p": {
+                        fontWeight: 500,
+                        color: "text.primary",
+                      },
+                    }}
+                  >
+                    <MarkdownContent content={guide.task} />
+                  </Box>
+                </Box>
+                <Box
+                  component="section"
                   aria-label="Starter code"
-                  className="rounded-lg border border-border bg-surface-muted px-3 py-3"
+                  sx={{
+                    borderRadius: "0.5rem",
+                    border: "1px solid",
+                    borderColor: "divider",
+                    bgcolor: "surfaceMuted",
+                    px: 1.5,
+                    py: 1.5,
+                  }}
                 >
-                  <h4 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                  <Typography
+                    component="h4"
+                    sx={{
+                      fontSize: "0.75rem",
+                      lineHeight: "1rem",
+                      fontWeight: 700,
+                      textTransform: "uppercase",
+                      letterSpacing: "0.025em",
+                      color: "text.secondary",
+                    }}
+                  >
                     Starter code
-                  </h4>
-                  <MarkdownContent
-                    content={`\`\`\`rust\n${guide.starterCode}\n\`\`\``}
-                    className="mt-2"
-                  />
-                  <p className="mt-2 text-xs text-muted-foreground">
+                  </Typography>
+                  <Box sx={{ mt: 1 }}>
+                    <MarkdownContent
+                      content={`\`\`\`rust\n${guide.starterCode}\n\`\`\``}
+                    />
+                  </Box>
+                  <Typography
+                    component="p"
+                    sx={{
+                      mt: 1,
+                      fontSize: "0.75rem",
+                      lineHeight: "1rem",
+                      color: "text.secondary",
+                    }}
+                  >
                     Write or edit your solution in the workspace editor.
-                  </p>
-                </section>
-              </div>
+                  </Typography>
+                </Box>
+              </Box>
             ) : (
               <MarkdownContent content={guide.contentMarkdown} />
             )}
-          </div>
-        </ScrollArea>
-      </div>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-        <span className="font-semibold text-muted-foreground">Rust reference</span>
-        <Link
-          href="/cheatsheet"
-          className="font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
+          </Box>
+        </Box>
+      </Box>
+      <Box
+        sx={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          columnGap: 1.5,
+          rowGap: 0.5,
+          fontSize: "0.75rem",
+        }}
+      >
+        <Box component="span" sx={{ fontWeight: 600, color: "text.secondary" }}>
+          Rust reference
+        </Box>
+        <Box component={NextLink} href="/cheatsheet" sx={referenceLinkSx}>
           Cheatsheet
-        </Link>
-        <Link
-          href="/glossary"
-          className="font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
+        </Box>
+        <Box component={NextLink} href="/glossary" sx={referenceLinkSx}>
           Glossary
-        </Link>
-        <Link
+        </Box>
+        <Box
+          component={NextLink}
           href="/cheatsheet/common-errors"
-          className="font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          sx={referenceLinkSx}
         >
           Common errors
-        </Link>
-      </div>
-    </div>
+        </Box>
+      </Box>
+    </Box>
   );
 }

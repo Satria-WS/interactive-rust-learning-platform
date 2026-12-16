@@ -1,29 +1,34 @@
 "use client";
 
 import * as React from "react";
-import * as ProgressPrimitive from "@radix-ui/react-progress";
+import LinearProgress from "@mui/material/LinearProgress";
 
-import { cn } from "@/lib/utils";
+export interface ProgressProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "color"> {
+  value?: number;
+  maxValue?: number;
+}
 
-const Progress = React.forwardRef<
-  React.ElementRef<typeof ProgressPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>
->(({ className, value, ...props }, ref) => (
-  <ProgressPrimitive.Root
-    ref={ref}
-    value={value}
-    className={cn(
-      "relative h-2 w-full overflow-hidden rounded-full bg-surface-muted",
-      className,
-    )}
-    {...props}
-  >
-    <ProgressPrimitive.Indicator
-      className="h-full w-full flex-1 bg-brand transition-all"
-      style={{ transform: `translateX(-${100 - (value ?? 0)}%)` }}
-    />
-  </ProgressPrimitive.Root>
-));
+/**
+ * Determinate progress bar on MUI `LinearProgress` (transform-based bar
+ * motion, themed track/bar from `src/lib/mui-theme.ts`). Keeps the previous
+ * `value` prop and progressbar ARIA semantics.
+ */
+const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
+  ({ className, value = 0, maxValue = 100, ...props }, ref) => {
+    const percentage =
+      maxValue > 0 ? Math.min(100, Math.max(0, (value / maxValue) * 100)) : 0;
+    return (
+      <LinearProgress
+        ref={ref}
+        variant="determinate"
+        value={percentage}
+        className={className}
+        {...props}
+      />
+    );
+  },
+);
 Progress.displayName = "Progress";
 
 export { Progress };

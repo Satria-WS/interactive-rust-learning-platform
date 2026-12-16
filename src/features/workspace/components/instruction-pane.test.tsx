@@ -1,6 +1,6 @@
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { renderWithThemeProvider } from "@/lib/test-utils";
 import InstructionPane from "./instruction-pane";
 
 const practiceExercise = [
@@ -29,32 +29,32 @@ const legacyArticle = [
   "Tampilkan tulisan menggunakan `println!`.",
 ].join("\n");
 
+function renderPane(overrides: Partial<Parameters<typeof InstructionPane>[0]> = {}) {
+  return renderWithThemeProvider(
+    <InstructionPane
+      contentMarkdown={practiceExercise}
+      hints={[]}
+      lessonSlug="rust-ex-06"
+      {...overrides}
+    />,
+  );
+}
+
 describe("InstructionPane", () => {
   it("shows the prominent Your task section for a recognized lesson", () => {
-    const html = renderToStaticMarkup(
-      <InstructionPane
-        contentMarkdown={practiceExercise}
-        hints={[]}
-        lessonSlug="rust-ex-06"
-      />,
-    );
+    const html = renderPane();
 
     expect(html).toContain("Immutable Variable Binding");
+    expect(html).toContain('aria-label="Your task"');
     expect(html).toContain("Your task");
-    expect(html).toContain("bg-brand-soft");
     expect(html).toContain("Store");
     expect(html).toContain("print it");
   });
 
   it("labels the starter code and points to the workspace editor", () => {
-    const html = renderToStaticMarkup(
-      <InstructionPane
-        contentMarkdown={practiceExercise}
-        hints={[]}
-        lessonSlug="rust-ex-06"
-      />,
-    );
+    const html = renderPane();
 
+    expect(html).toContain('aria-label="Starter code"');
     expect(html).toContain("Starter code");
     expect(html).toContain("Write or edit your solution in the workspace editor.");
     expect(html).toContain("hljs language-rust");
@@ -62,37 +62,24 @@ describe("InstructionPane", () => {
   });
 
   it("keeps the authored hint out of the guide body", () => {
-    const html = renderToStaticMarkup(
-      <InstructionPane
-        contentMarkdown={practiceExercise}
-        hints={[]}
-        lessonSlug="rust-ex-06"
-      />,
-    );
+    const html = renderPane();
 
     expect(html).not.toContain("Use `let language");
   });
 
   it("preserves the Show hints action when hints exist", () => {
-    const html = renderToStaticMarkup(
-      <InstructionPane
-        contentMarkdown={practiceExercise}
-        hints={["Remember that bindings are immutable by default."]}
-        lessonSlug="rust-ex-06"
-      />,
-    );
+    const html = renderPane({
+      hints: ["Remember that bindings are immutable by default."],
+    });
 
     expect(html).toContain("Show hints");
   });
 
   it("renders the complete Markdown fallback for unrecognized lessons", () => {
-    const html = renderToStaticMarkup(
-      <InstructionPane
-        contentMarkdown={legacyArticle}
-        hints={[]}
-        lessonSlug="legacy-lesson"
-      />,
-    );
+    const html = renderPane({
+      contentMarkdown: legacyArticle,
+      lessonSlug: "legacy-lesson",
+    });
 
     expect(html).toContain("Read and complete");
     expect(html).not.toContain("Your task");
@@ -102,13 +89,7 @@ describe("InstructionPane", () => {
   });
 
   it("shows a neutral Understand → Code → Check sequence by default", () => {
-    const html = renderToStaticMarkup(
-      <InstructionPane
-        contentMarkdown={practiceExercise}
-        hints={[]}
-        lessonSlug="rust-ex-06"
-      />,
-    );
+    const html = renderPane();
 
     expect(html).toContain("Understand");
     expect(html).toContain("Code");
@@ -117,29 +98,17 @@ describe("InstructionPane", () => {
   });
 
   it("marks the Check step complete only when a run result exists", () => {
-    const html = renderToStaticMarkup(
-      <InstructionPane
-        contentMarkdown={practiceExercise}
-        hints={[]}
-        lessonSlug="rust-ex-06"
-        hasRunResult={true}
-      />,
-    );
+    const html = renderPane({ hasRunResult: true });
 
-    expect(html).toContain("bg-success-soft");
+    expect(html.match(/>completed</g)).toHaveLength(1);
     expect(html).toContain("completed");
-    // Opening tabs is not a signal; only the wired run result marks progress.
-    expect(html.match(/bg-success-soft/g)).toHaveLength(1);
   });
 
   it("keeps the Rust reference links", () => {
-    const html = renderToStaticMarkup(
-      <InstructionPane
-        contentMarkdown={legacyArticle}
-        hints={[]}
-        lessonSlug="legacy-lesson"
-      />,
-    );
+    const html = renderPane({
+      contentMarkdown: legacyArticle,
+      lessonSlug: "legacy-lesson",
+    });
 
     expect(html).toContain("Rust reference");
     expect(html).toContain("/cheatsheet");

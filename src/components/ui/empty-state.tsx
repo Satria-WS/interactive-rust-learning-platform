@@ -1,6 +1,8 @@
-import * as React from "react";
+﻿"use client";
 
-import { cn } from "@/lib/utils";
+import * as React from "react";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 
 export interface EmptyStateProps {
   title: string;
@@ -18,22 +20,54 @@ export function EmptyState({
   className,
 }: EmptyStateProps) {
   return (
-    <div
-      className={cn(
-        "flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-surface px-6 py-10 text-center",
-        className,
-      )}
+    <Box
+      className={className}
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        textAlign: "center",
+        borderRadius: "var(--mui-shape-borderRadius)",
+        border: "1px dashed var(--mui-palette-divider)",
+        backgroundColor: "var(--mui-palette-background-paper)",
+        px: 3,
+        py: 5,
+      }}
     >
       {icon ? (
-        <div className="mb-3 text-muted-foreground [&_svg]:size-6" aria-hidden="true">
+        <Box
+          aria-hidden="true"
+          sx={{
+            mb: 1.5,
+            color: "text.secondary",
+            "& svg": { width: 24, height: 24 },
+          }}
+        >
           {icon}
-        </div>
+        </Box>
       ) : null}
-      <p className="text-sm font-semibold text-foreground">{title}</p>
+      <Typography
+        component="p"
+        sx={{ fontSize: "0.875rem", fontWeight: 600, color: "text.primary" }}
+      >
+        {title}
+      </Typography>
       {description ? (
-        <p className="mt-1 max-w-md text-sm text-muted-foreground">{description}</p>
+        <Typography
+          component="p"
+          sx={{
+            mt: 0.5,
+            maxWidth: "28rem",
+            fontSize: "0.875rem",
+            lineHeight: "1.25rem",
+            color: "text.secondary",
+          }}
+        >
+          {description}
+        </Typography>
       ) : null}
-      {action ? <div className="mt-4">{action}</div> : null}
-    </div>
+      {action ? <Box sx={{ mt: 2 }}>{action}</Box> : null}
+    </Box>
   );
 }

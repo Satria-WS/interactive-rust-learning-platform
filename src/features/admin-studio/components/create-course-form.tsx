@@ -2,12 +2,14 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import Box from "@mui/material/Box";
+import { toast } from "@/components/ui/toast";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { createCourse } from "@/features/admin-studio/actions/create-course";
 
 export default function CreateCourseForm({
@@ -50,68 +52,119 @@ export default function CreateCourseForm({
         <CardTitle>Create course</CardTitle>
       </CardHeader>
       <CardContent>
-        <form
+        <Box
+          component="form"
           ref={formRef}
           action={handleSubmit}
-          className="grid gap-4 sm:grid-cols-2"
+          sx={{
+            display: "grid",
+            gap: 2,
+            gridTemplateColumns: {
+              xs: "minmax(0, 1fr)",
+              sm: "repeat(2, minmax(0, 1fr))",
+            },
+          }}
         >
-          <div>
+          <Box>
             <Label htmlFor="course-slug">Slug</Label>
             <Input id="course-slug" name="slug" required />
-          </div>
-          <div>
+          </Box>
+          <Box>
             <Label htmlFor="course-title">Title</Label>
             <Input id="course-title" name="title" required />
-          </div>
-          <div>
+          </Box>
+          <Box>
             <Label htmlFor="course-description">Description</Label>
             <Input id="course-description" name="description" required />
-          </div>
-          <div>
+          </Box>
+          <Box>
             <Label htmlFor="course-difficulty">Difficulty</Label>
-            <select
+            <Select
               id="course-difficulty"
               name="difficulty"
               defaultValue="BEGINNER"
-              className="h-9 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950"
             >
               <option value="BEGINNER">Beginner</option>
               <option value="INTERMEDIATE">Intermediate</option>
               <option value="ADVANCED">Advanced</option>
-            </select>
-          </div>
-          <div>
+            </Select>
+          </Box>
+          <Box>
             <Label htmlFor="course-published">Visibility</Label>
-            <select
+            <Select
               id="course-published"
               name="isPublished"
               defaultValue="false"
-              className="h-9 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950"
             >
               <option value="false">Draft</option>
               <option value="true">Published</option>
-            </select>
-            <p className="mt-1 text-xs text-zinc-500">
+            </Select>
+            <Box
+              component="p"
+              sx={{
+                m: 0,
+                mt: 0.5,
+                fontSize: "0.75rem",
+                lineHeight: "1rem",
+                color: "text.secondary",
+              }}
+            >
               New courses start as drafts. Publish when the outline is ready.
-            </p>
-          </div>
+            </Box>
+          </Box>
           <input type="hidden" name="orderIndex" value={orderIndex} />
           {errors.length > 0 ? (
-            <ul className="list-disc space-y-1 rounded-lg bg-danger-soft p-3 pl-7 text-sm text-danger sm:col-span-2" role="alert">
+            <Box
+              component="ul"
+              role="alert"
+              sx={{
+                m: 0,
+                gridColumn: "1 / -1",
+                listStyle: "disc",
+                pl: "28px",
+                pr: 1.5,
+                py: 1.5,
+                borderRadius: "8px",
+                backgroundColor: (theme) => theme.palette.dangerSoft,
+                color: "error.main",
+                fontSize: "0.875rem",
+                lineHeight: "1.25rem",
+                display: "flex",
+                flexDirection: "column",
+                gap: 0.5,
+              }}
+            >
               {errors.map((error) => (
                 <li key={error}>{error}</li>
               ))}
-            </ul>
+            </Box>
           ) : null}
-          <div className="flex items-center gap-3 sm:col-span-2">
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1.5,
+              gridColumn: "1 / -1",
+            }}
+          >
             <Button type="submit" disabled={pending}>
               {pending ? "Creating…" : "Create course"}
             </Button>
-            <p role="status" className="text-sm text-zinc-600" aria-live="polite">
+            <Box
+              component="p"
+              role="status"
+              aria-live="polite"
+              sx={{
+                m: 0,
+                fontSize: "0.875rem",
+                lineHeight: "1.25rem",
+                color: "text.secondary",
+              }}
+            >
               {message}
-            </p>
-          </div>
-        </form>
+            </Box>
+          </Box>
+        </Box>
       </CardContent>
     </Card>
   );

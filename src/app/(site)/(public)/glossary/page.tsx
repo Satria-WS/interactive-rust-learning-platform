@@ -1,5 +1,6 @@
-import Link from "next/link";
+import Typography from "@mui/material/Typography";
 
+import AppLink from "@/components/layout/app-link";
 import { GlossaryBrowser } from "@/components/glossary-browser";
 import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
@@ -19,27 +20,39 @@ export default function GlossaryPage() {
         title="Glossary"
         description="Short, practical definitions of the Rust concepts you meet while working through the lessons."
         actions={
-          <Link
+          <AppLink
             href="/cheatsheet"
-            className="text-sm font-semibold text-brand underline-offset-4 hover:underline"
+            underline="hover"
+            sx={{
+              fontSize: "0.875rem",
+              fontWeight: 600,
+              color: "primary.main",
+              textUnderlineOffset: 4,
+            }}
           >
             Open the cheatsheet
-          </Link>
+          </AppLink>
         }
       />
 
       <GlossaryBrowser entries={rustGlossary} />
 
-      <p className="mt-10 text-sm text-muted-foreground">
+      <Typography component="p" sx={{ mt: 5, fontSize: "0.875rem", color: "text.secondary" }}>
         Ready to practice?{" "}
-        <Link
+        <AppLink
           href="/learn"
-          className="font-medium text-brand underline underline-offset-2 hover:text-brand-hover"
+          underline="always"
+          sx={{
+            fontWeight: 500,
+            color: "primary.main",
+            textUnderlineOffset: 2,
+            "&:hover": { color: "primary.dark" },
+          }}
         >
           Open the learning roadmap
-        </Link>
+        </AppLink>
         .
-      </p>
+      </Typography>
     </PageContainer>
   );
 }

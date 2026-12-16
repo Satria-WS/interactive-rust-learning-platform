@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import Box from "@mui/material/Box";
+import { toast } from "@/components/ui/toast";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { updateCourse } from "@/features/admin-studio/actions/update-course";
 
 export default function CourseEditorForm({
@@ -50,12 +52,23 @@ export default function CourseEditorForm({
   }
 
   return (
-    <form
+    <Box
+      component="form"
       action={handleSubmit}
-      className="grid gap-3 rounded-lg bg-zinc-50 p-4 sm:grid-cols-2"
+      sx={{
+        display: "grid",
+        gap: 1.5,
+        borderRadius: "8px",
+        backgroundColor: "background.default",
+        p: 2,
+        gridTemplateColumns: {
+          xs: "minmax(0, 1fr)",
+          sm: "repeat(2, minmax(0, 1fr))",
+        },
+      }}
     >
       <input type="hidden" name="id" value={course.id} />
-      <div>
+      <Box>
         <Label htmlFor={`course-edit-slug-${course.id}`}>Course slug</Label>
         <Input
           id={`course-edit-slug-${course.id}`}
@@ -63,8 +76,8 @@ export default function CourseEditorForm({
           required
           defaultValue={course.slug}
         />
-      </div>
-      <div>
+      </Box>
+      <Box>
         <Label htmlFor={`course-edit-title-${course.id}`}>Course title</Label>
         <Input
           id={`course-edit-title-${course.id}`}
@@ -72,8 +85,8 @@ export default function CourseEditorForm({
           required
           defaultValue={course.title}
         />
-      </div>
-      <div>
+      </Box>
+      <Box>
         <Label htmlFor={`course-edit-description-${course.id}`}>Description</Label>
         <Input
           id={`course-edit-description-${course.id}`}
@@ -81,22 +94,27 @@ export default function CourseEditorForm({
           required
           defaultValue={course.description}
         />
-      </div>
-      <div className="grid grid-cols-3 gap-3">
-        <div className="col-span-2">
+      </Box>
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+          gap: 1.5,
+        }}
+      >
+        <Box sx={{ gridColumn: "span 2 / span 2" }}>
           <Label htmlFor={`course-edit-difficulty-${course.id}`}>Difficulty</Label>
-          <select
+          <Select
             id={`course-edit-difficulty-${course.id}`}
             name="difficulty"
             defaultValue={course.difficulty}
-            className="h-9 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950"
           >
             <option value="BEGINNER">Beginner</option>
             <option value="INTERMEDIATE">Intermediate</option>
             <option value="ADVANCED">Advanced</option>
-          </select>
-        </div>
-        <div>
+          </Select>
+        </Box>
+        <Box>
           <Label htmlFor={`course-edit-order-${course.id}`}>Order</Label>
           <Input
             id={`course-edit-order-${course.id}`}
@@ -106,35 +124,69 @@ export default function CourseEditorForm({
             required
             defaultValue={course.orderIndex}
           />
-        </div>
-      </div>
-      <div className="sm:col-span-2">
+        </Box>
+      </Box>
+      <Box sx={{ gridColumn: { sm: "1 / -1" } }}>
         <Label htmlFor={`course-edit-published-${course.id}`}>Visibility</Label>
-        <select
+        <Select
           id={`course-edit-published-${course.id}`}
           name="isPublished"
           defaultValue={String(course.isPublished)}
-          className="h-9 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950"
         >
           <option value="true">Published</option>
           <option value="false">Draft</option>
-        </select>
-      </div>
-      <div className="flex items-center gap-3 sm:col-span-2">
+        </Select>
+      </Box>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: 1.5,
+          gridColumn: { sm: "1 / -1" },
+        }}
+      >
         {errors.length > 0 ? (
-          <ul className="list-disc space-y-1 rounded-lg bg-danger-soft p-3 pl-7 text-sm text-danger" role="alert">
+          <Box
+            component="ul"
+            role="alert"
+            sx={{
+              m: 0,
+              listStyle: "disc",
+              pl: "28px",
+              pr: 1.5,
+              py: 1.5,
+              borderRadius: "8px",
+              backgroundColor: (theme) => theme.palette.dangerSoft,
+              color: "error.main",
+              fontSize: "0.875rem",
+              lineHeight: "1.25rem",
+              display: "flex",
+              flexDirection: "column",
+              gap: 0.5,
+            }}
+          >
             {errors.map((error) => (
               <li key={error}>{error}</li>
             ))}
-          </ul>
+          </Box>
         ) : null}
         <Button type="submit" size="sm" variant="outline" disabled={pending}>
           {pending ? "Saving…" : "Update course"}
         </Button>
-        <p role="status" className="text-sm text-zinc-600" aria-live="polite">
+        <Box
+          component="p"
+          role="status"
+          aria-live="polite"
+          sx={{
+            m: 0,
+            fontSize: "0.875rem",
+            lineHeight: "1.25rem",
+            color: "text.secondary",
+          }}
+        >
           {message}
-        </p>
-      </div>
-    </form>
+        </Box>
+      </Box>
+    </Box>
   );
 }

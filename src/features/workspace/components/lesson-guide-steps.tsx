@@ -1,9 +1,32 @@
 "use client";
 
+import Box from "@mui/material/Box";
+import { alpha } from "@mui/material/styles";
 import { CheckCircle2 } from "lucide-react";
 
-const chipClassName =
-  "rounded border border-border bg-surface-muted px-1.5 py-0.5 text-xs text-muted-foreground";
+const chipSx = {
+  borderRadius: "0.25rem",
+  border: "1px solid",
+  borderColor: "divider",
+  bgcolor: "surfaceMuted",
+  px: 0.75,
+  py: 0.25,
+  fontSize: "0.75rem",
+  lineHeight: "1rem",
+  color: "text.secondary",
+} as const;
+
+const visuallyHidden = {
+  border: 0,
+  clip: "rect(0 0 0 0)",
+  height: "1px",
+  margin: "-1px",
+  overflow: "hidden",
+  padding: 0,
+  position: "absolute",
+  whiteSpace: "nowrap",
+  width: "1px",
+} as const;
 
 /**
  * Compact Understand → Code → Check sequence for the lesson guide.
@@ -19,27 +42,65 @@ export default function LessonGuideSteps({
   checkCompleted: boolean;
 }) {
   return (
-    <div
-      className="flex flex-wrap items-center gap-1.5"
+    <Box
+      sx={{
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        gap: 0.75,
+      }}
       aria-label="Lesson guide sequence: understand, code, check"
     >
-      <span className={chipClassName}>Understand</span>
-      <span aria-hidden="true" className="text-xs text-muted-foreground/60">
+      <Box component="span" sx={chipSx}>
+        Understand
+      </Box>
+      <Box
+        component="span"
+        aria-hidden="true"
+        sx={{ fontSize: "0.75rem", color: "text.disabled" }}
+      >
         →
-      </span>
-      <span className={chipClassName}>Code</span>
-      <span aria-hidden="true" className="text-xs text-muted-foreground/60">
+      </Box>
+      <Box component="span" sx={chipSx}>
+        Code
+      </Box>
+      <Box
+        component="span"
+        aria-hidden="true"
+        sx={{ fontSize: "0.75rem", color: "text.disabled" }}
+      >
         →
-      </span>
+      </Box>
       {checkCompleted ? (
-        <span className="inline-flex items-center gap-1 rounded border border-success/30 bg-success-soft px-1.5 py-0.5 text-xs font-semibold text-success">
-          <CheckCircle2 className="size-3.5" aria-hidden="true" />
+        <Box
+          component="span"
+          sx={(theme) => ({
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 0.5,
+            borderRadius: "0.25rem",
+            border: "1px solid",
+            borderColor: alpha(theme.palette.success.main, 0.3),
+            bgcolor: "successSoft",
+            px: 0.75,
+            py: 0.25,
+            fontSize: "0.75rem",
+            lineHeight: "1rem",
+            fontWeight: 600,
+            color: "success.main",
+          })}
+        >
+          <CheckCircle2 size={14} aria-hidden="true" />
           Check
-          <span className="sr-only">completed</span>
-        </span>
+          <Box component="span" sx={visuallyHidden}>
+            completed
+          </Box>
+        </Box>
       ) : (
-        <span className={chipClassName}>Check</span>
+        <Box component="span" sx={chipSx}>
+          Check
+        </Box>
       )}
-    </div>
+    </Box>
   );
 }

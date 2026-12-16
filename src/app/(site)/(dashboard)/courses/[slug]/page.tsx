@@ -1,5 +1,8 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { notFound } from "next/navigation";
+import Box from "@mui/material/Box";
+import AppLink from "@/components/layout/app-link";
+import Typography from "@mui/material/Typography";
 import { ArrowLeft, ArrowRight, CheckCircle2, Circle } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -75,182 +78,376 @@ export default async function CourseDetailPage({
     .filter((module) => module.lessons.length > 0);
 
   return (
-    <PageContainer className="space-y-8 py-10">
-      <PageHeader
-        breadcrumbs={[
-          { label: "Courses", href: "/courses" },
-          { label: course.title },
-        ]}
-        title={course.title}
-        description={course.description}
-        actions={
-          <>
-            <Button asChild variant="outline">
-              <Link href="/courses">
-                <ArrowLeft aria-hidden="true" />
-                All courses
-              </Link>
-            </Button>
-            {nextLesson ? (
-              <Button asChild>
-                <Link href={`/workspace/${nextLesson.lesson.slug}`}>
-                  {completed === 0 ? "Start course" : "Continue course"}
-                  <ArrowRight aria-hidden="true" />
+    <PageContainer>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 4, py: 1 }}>
+        <PageHeader
+          breadcrumbs={[
+            { label: "Courses", href: "/courses" },
+            { label: course.title },
+          ]}
+          title={course.title}
+          description={course.description}
+          actions={
+            <>
+              <Button asChild variant="outline">
+                <Link href="/courses">
+                  <ArrowLeft aria-hidden="true" />
+                  All courses
                 </Link>
               </Button>
-            ) : null}
-          </>
-        }
-      />
+              {nextLesson ? (
+                <Button asChild>
+                  <Link href={`/workspace/${nextLesson.lesson.slug}`}>
+                    {completed === 0 ? "Start course" : "Continue course"}
+                    <ArrowRight aria-hidden="true" />
+                  </Link>
+                </Button>
+              ) : null}
+            </>
+          }
+        />
 
-      <div className="flex flex-wrap items-center gap-3">
-        <DifficultyBadge difficulty={course.difficulty} />
-        <Badge variant="outline">{lessons.length} lessons</Badge>
-        <Badge variant="outline">{totalMinutes} min</Badge>
-        <Badge variant="secondary">{course.modules.length} modules</Badge>
-      </div>
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: 1.5,
+          }}
+        >
+          <DifficultyBadge difficulty={course.difficulty} />
+          <Badge variant="outline">{lessons.length} lessons</Badge>
+          <Badge variant="outline">{totalMinutes} min</Badge>
+          <Badge variant="secondary">{course.modules.length} modules</Badge>
+        </Box>
 
-      <Card>
-        <CardContent className="space-y-3 pt-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm font-semibold text-foreground">
-              {completed} of {lessons.length} lessons complete
-            </p>
-            <span className="text-sm text-muted-foreground">{percentage}%</span>
-          </div>
-          <Progress value={percentage} aria-label={`${course.title} progress`} />
-          {nextLesson ? (
-            <p className="text-sm text-muted-foreground">
-              Next: <span className="font-medium text-foreground">{nextLesson.lesson.title}</span>
-            </p>
+        <Card>
+          <CardContent
+            sx={{ display: "flex", flexDirection: "column", gap: 1.5, pt: 3 }}
+          >
+            <Box
+              sx={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 1.5,
+              }}
+            >
+              <Typography
+                component="p"
+                sx={{
+                  fontSize: "0.875rem",
+                  fontWeight: 600,
+                  color: "text.primary",
+                }}
+              >
+                {completed} of {lessons.length} lessons complete
+              </Typography>
+              <Box
+                component="span"
+                sx={{ fontSize: "0.875rem", color: "text.secondary" }}
+              >
+                {percentage}%
+              </Box>
+            </Box>
+            <Progress
+              value={percentage}
+              aria-label={`${course.title} progress`}
+            />
+            {nextLesson ? (
+              <Typography
+                component="p"
+                sx={{ fontSize: "0.875rem", color: "text.secondary" }}
+              >
+                Next:{" "}
+                <Box
+                  component="span"
+                  sx={{ fontWeight: 500, color: "text.primary" }}
+                >
+                  {nextLesson.lesson.title}
+                </Box>
+              </Typography>
+            ) : (
+              <Typography
+                component="p"
+                sx={{
+                  fontSize: "0.875rem",
+                  fontWeight: 500,
+                  color: "success.main",
+                }}
+              >
+                Course complete
+              </Typography>
+            )}
+          </CardContent>
+        </Card>
+
+        <Box
+          component="form"
+          method="get"
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "flex-end",
+            gap: 1.5,
+            borderRadius: "12px",
+            border: "1px solid var(--mui-palette-divider)",
+            backgroundColor: "var(--mui-palette-background-paper)",
+            p: 2,
+          }}
+        >
+          <Box>
+            <Typography
+              component="label"
+              htmlFor="challenge-difficulty"
+              sx={{
+                mb: 0.75,
+                display: "block",
+                fontSize: "0.875rem",
+                fontWeight: 500,
+              }}
+            >
+              Challenge difficulty
+            </Typography>
+            <Box sx={{ width: 192 }}>
+              <Select
+                id="challenge-difficulty"
+                name="difficulty"
+                defaultValue={difficultyFilter}
+              >
+                <option value="">All levels</option>
+                <option value="BEGINNER">Easy</option>
+                <option value="INTERMEDIATE">Medium</option>
+                <option value="ADVANCED">Hard</option>
+              </Select>
+            </Box>
+          </Box>
+          <Box>
+            <Typography
+              component="label"
+              htmlFor="challenge-status"
+              sx={{
+                mb: 0.75,
+                display: "block",
+                fontSize: "0.875rem",
+                fontWeight: 500,
+              }}
+            >
+              Challenge status
+            </Typography>
+            <Box sx={{ width: 192 }}>
+              <Select
+                id="challenge-status"
+                name="status"
+                defaultValue={statusFilter}
+              >
+                <option value="">All statuses</option>
+                <option value="NOT_STARTED">Not started</option>
+                <option value="IN_PROGRESS">In progress</option>
+                <option value="COMPLETED">Completed</option>
+              </Select>
+            </Box>
+          </Box>
+          <Button type="submit">Apply filters</Button>
+          {difficultyFilter || statusFilter ? (
+            <Button asChild variant="outline">
+              <Link href={`/courses/${course.slug}`}>Clear</Link>
+            </Button>
+          ) : null}
+        </Box>
+
+        <Box
+          component="section"
+          aria-labelledby="course-modules"
+          sx={{ display: "flex", flexDirection: "column", gap: 2 }}
+        >
+          <Typography
+            id="course-modules"
+            component="h2"
+            sx={{
+              fontSize: "1.25rem",
+              lineHeight: "1.75rem",
+              fontWeight: 700,
+              color: "text.primary",
+            }}
+          >
+            Course outline
+          </Typography>
+          {course.modules.length === 0 ? (
+            <EmptyState
+              title="No modules yet"
+              description="This course is still being prepared."
+            />
+          ) : filteredModules.length === 0 ? (
+            <EmptyState
+              title="No challenges match these filters"
+              description="Clear the filters or choose a different difficulty or status."
+            />
           ) : (
-            <p className="text-sm font-medium text-success">Course complete</p>
+            filteredModules.map((module) => (
+              <Card key={module.id}>
+                <CardHeader>
+                  <CardTitle sx={{ fontSize: "1rem", lineHeight: "1.5rem" }}>
+                    {module.title}
+                  </CardTitle>
+                  {module.description ? (
+                    <Typography
+                      component="p"
+                      sx={{ fontSize: "0.875rem", color: "text.secondary" }}
+                    >
+                      {module.description}
+                    </Typography>
+                  ) : null}
+                </CardHeader>
+                <CardContent>
+                  {module.lessons.length === 0 ? (
+                    <Typography
+                      component="p"
+                      sx={{ fontSize: "0.875rem", color: "text.secondary" }}
+                    >
+                      No lessons yet.
+                    </Typography>
+                  ) : (
+                    <Box
+                      component="ul"
+                      sx={{
+                        listStyle: "none",
+                        margin: 0,
+                        padding: 0,
+                        overflow: "hidden",
+                        borderRadius: "8px",
+                        border: "1px solid var(--mui-palette-divider)",
+                        "& > li + li": {
+                          borderTop: "1px solid var(--mui-palette-divider)",
+                        },
+                      }}
+                    >
+                      {module.lessons.map((lesson) => {
+                        const lessonCompleted =
+                          lesson.lessonProgress[0]?.status === "COMPLETED";
+                        return (
+                          <Box component="li" key={lesson.id}>
+                            <AppLink
+                              href={`/workspace/${lesson.slug}`}
+                              underline="none"
+                              sx={{
+                                display: "flex",
+                                flexWrap: "wrap",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                gap: 1.5,
+                                p: 1.5,
+                                fontSize: "0.875rem",
+                                color: "inherit",
+                                transition: "background-color 150ms",
+                                "&:hover": {
+                                  backgroundColor: "var(--mui-palette-surfaceMuted)",
+                                },
+                                "&:focus-visible": {
+                                  outline: "2px solid var(--mui-palette-primary-main)",
+                                  outlineOffset: 2,
+                                },
+                              }}
+                            >
+                              <Box
+                                component="span"
+                                sx={{
+                                  display: "flex",
+                                  minWidth: 0,
+                                  alignItems: "center",
+                                  gap: 1,
+                                }}
+                              >
+                                {lessonCompleted ? (
+                                  <Box
+                                    component="span"
+                                    sx={{
+                                      display: "inline-flex",
+                                      flexShrink: 0,
+                                      color: "success.main",
+                                    }}
+                                  >
+                                    <CheckCircle2
+                                      size={16}
+                                      aria-label="Completed"
+                                    />
+                                  </Box>
+                                ) : (
+                                  <Box
+                                    component="span"
+                                    sx={{
+                                      display: "inline-flex",
+                                      flexShrink: 0,
+                                      color: "text.secondary",
+                                    }}
+                                  >
+                                    <Circle size={16} aria-hidden="true" />
+                                  </Box>
+                                )}
+                                <Box
+                                  component="span"
+                                  sx={{
+                                    width: 28,
+                                    flexShrink: 0,
+                                    fontSize: "0.75rem",
+                                    fontVariantNumeric: "tabular-nums",
+                                    color: "text.secondary",
+                                  }}
+                                >
+                                  {String(
+                                    challengeIndexBySlug.get(lesson.slug) ?? 0,
+                                  ).padStart(2, "0")}
+                                </Box>
+                                <Box
+                                  component="span"
+                                  sx={{
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                    whiteSpace: "nowrap",
+                                    fontWeight: 500,
+                                    color: "text.primary",
+                                  }}
+                                >
+                                  {lesson.title}
+                                </Box>
+                              </Box>
+                              <Box
+                                component="span"
+                                sx={{
+                                  display: "flex",
+                                  flexShrink: 0,
+                                  alignItems: "center",
+                                  gap: 1,
+                                }}
+                              >
+                                <LessonTypeBadge type={lesson.lessonType} />
+                                <DifficultyBadge
+                                  difficulty={lesson.challengeDifficulty}
+                                />
+                                <Box
+                                  component="span"
+                                  sx={{
+                                    fontSize: "0.75rem",
+                                    color: "text.secondary",
+                                  }}
+                                >
+                                  {lesson.estimatedMinutes} min ·{" "}
+                                  {lesson.xpReward} XP
+                                </Box>
+                              </Box>
+                            </AppLink>
+                          </Box>
+                        );
+                      })}
+                    </Box>
+                  )}
+                </CardContent>
+              </Card>
+            ))
           )}
-        </CardContent>
-      </Card>
-
-      <form
-        method="get"
-        className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-surface p-4"
-      >
-        <div>
-          <label htmlFor="challenge-difficulty" className="mb-1.5 block text-sm font-medium">
-            Challenge difficulty
-          </label>
-          <Select
-            id="challenge-difficulty"
-            name="difficulty"
-            defaultValue={difficultyFilter}
-            className="w-48"
-          >
-            <option value="">All levels</option>
-            <option value="BEGINNER">Easy</option>
-            <option value="INTERMEDIATE">Medium</option>
-            <option value="ADVANCED">Hard</option>
-          </Select>
-        </div>
-        <div>
-          <label htmlFor="challenge-status" className="mb-1.5 block text-sm font-medium">
-            Challenge status
-          </label>
-          <Select
-            id="challenge-status"
-            name="status"
-            defaultValue={statusFilter}
-            className="w-48"
-          >
-            <option value="">All statuses</option>
-            <option value="NOT_STARTED">Not started</option>
-            <option value="IN_PROGRESS">In progress</option>
-            <option value="COMPLETED">Completed</option>
-          </Select>
-        </div>
-        <Button type="submit">Apply filters</Button>
-        {difficultyFilter || statusFilter ? (
-          <Button asChild variant="outline">
-            <Link href={`/courses/${course.slug}`}>Clear</Link>
-          </Button>
-        ) : null}
-      </form>
-
-      <section className="space-y-4" aria-labelledby="course-modules">
-        <h2 id="course-modules" className="text-xl font-bold text-foreground">
-          Course outline
-        </h2>
-        {course.modules.length === 0 ? (
-          <EmptyState
-            title="No modules yet"
-            description="This course is still being prepared."
-          />
-        ) : filteredModules.length === 0 ? (
-          <EmptyState
-            title="No challenges match these filters"
-            description="Clear the filters or choose a different difficulty or status."
-          />
-        ) : (
-          filteredModules.map((module) => (
-            <Card key={module.id}>
-              <CardHeader>
-                <CardTitle className="text-base">{module.title}</CardTitle>
-                {module.description ? (
-                  <p className="text-sm text-muted-foreground">
-                    {module.description}
-                  </p>
-                ) : null}
-              </CardHeader>
-              <CardContent>
-                {module.lessons.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No lessons yet.</p>
-                ) : (
-                  <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border">
-                    {module.lessons.map((lesson) => {
-                      const lessonCompleted =
-                        lesson.lessonProgress[0]?.status === "COMPLETED";
-                      return (
-                        <li key={lesson.id}>
-                          <Link
-                            href={`/workspace/${lesson.slug}`}
-                            className="flex flex-wrap items-center justify-between gap-3 p-3 text-sm transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                          >
-                            <span className="flex min-w-0 items-center gap-2">
-                              {lessonCompleted ? (
-                                <CheckCircle2
-                                  className="size-4 shrink-0 text-success"
-                                  aria-label="Completed"
-                                />
-                              ) : (
-                                <Circle
-                                  className="size-4 shrink-0 text-muted-foreground"
-                                  aria-hidden="true"
-                                />
-                              )}
-                              <span className="w-7 shrink-0 text-xs tabular-nums text-muted-foreground">
-                                {String(challengeIndexBySlug.get(lesson.slug) ?? 0).padStart(2, "0")}
-                              </span>
-                              <span className="truncate font-medium text-foreground">
-                                {lesson.title}
-                              </span>
-                            </span>
-                            <span className="flex shrink-0 items-center gap-2">
-                              <LessonTypeBadge type={lesson.lessonType} />
-                              <DifficultyBadge
-                                difficulty={lesson.challengeDifficulty}
-                              />
-                              <span className="text-xs text-muted-foreground">
-                                {lesson.estimatedMinutes} min · {lesson.xpReward} XP
-                              </span>
-                            </span>
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </CardContent>
-            </Card>
-          ))
-        )}
-      </section>
+        </Box>
+      </Box>
     </PageContainer>
   );
 }

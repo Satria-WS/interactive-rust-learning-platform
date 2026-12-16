@@ -2,6 +2,8 @@ import { Suspense } from "react";
 
 import { io } from "next/cache";
 
+import Box from "@mui/material/Box";
+
 import { SiteHeader } from "@/components/layout/site-header";
 import { SkipLink } from "@/components/layout/skip-link";
 import { logout } from "@/features/auth/actions/logout";
@@ -32,16 +34,31 @@ export default function SiteLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
+    <Box
+      sx={{
+        display: "flex",
+        minHeight: "100dvh",
+        flexDirection: "column",
+        backgroundColor: "background.default",
+      }}
+    >
       <SkipLink />
       <Suspense
         fallback={
-          <div className="h-16 border-b border-border bg-background" aria-hidden="true" />
+          <Box
+            aria-hidden="true"
+            sx={{
+              height: 64,
+              borderBottom: 1,
+              borderColor: "divider",
+              backgroundColor: "background.default",
+            }}
+          />
         }
       >
         <SessionSiteHeader />
       </Suspense>
       {children}
-    </div>
+    </Box>
   );
 }

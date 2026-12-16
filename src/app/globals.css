@@ -1,6 +1,164 @@
-@layer theme, base, mui, components, utilities;
-@import "tailwindcss";
+/* ==========================================================================
+   KaratRust — global styles
 
+   Section map (kept in this order):
+     1. Base reset
+     2. Design tokens
+     3. Keyframes & animation classes
+     4. Markdown & highlight.js
+     5. Accessibility & scroll behavior
+
+   Custom CSS is limited to: animation keyframes, markdown rendering, base
+   reset, design-token variables, scrollbar/gutter behavior, and
+   accessibility rules. Layout/visual styling lives in the MUI theme
+   (src/lib/mui-theme.ts) and component `sx`.
+
+   Layer order: reset rules sit in `base`; MUI/Emotion styles sit in `mui`
+   (AppRouterCacheProvider enableCssLayer); unlayered custom CSS below wins
+   where needed (markdown, animation hooks, accessibility rules).
+   ========================================================================== */
+
+@layer base, mui;
+
+/* --------------------------------------------------------------------------
+   1. Base reset
+   -------------------------------------------------------------------------- */
+@layer base {
+  *,
+  ::before,
+  ::after,
+  ::backdrop,
+  ::file-selector-button {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+
+  html,
+  :host {
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    -moz-tab-size: 4;
+    tab-size: 4;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    line-height: inherit;
+  }
+
+  /* Headings inherit size/weight so theme classes control typography. */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: inherit;
+  }
+
+  b,
+  strong {
+    font-weight: bolder;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 1em;
+  }
+
+  small {
+    font-size: 80%;
+  }
+
+  sub,
+  sup {
+    font-size: 75%;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+  }
+
+  sub {
+    bottom: -0.25em;
+  }
+
+  sup {
+    top: -0.5em;
+  }
+
+  table {
+    text-indent: 0;
+    border-color: inherit;
+    border-collapse: collapse;
+  }
+
+  /* Form controls inherit typography; components restyle explicitly. */
+  button,
+  input,
+  optgroup,
+  select,
+  textarea {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border-radius: 0;
+    background-color: transparent;
+    opacity: 1;
+  }
+
+  button,
+  select {
+    text-transform: none;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    opacity: 1;
+    color: color-mix(in oklab, currentColor 50%, transparent);
+  }
+
+  img,
+  svg,
+  video,
+  canvas,
+  audio,
+  iframe,
+  embed,
+  object {
+    display: block;
+    vertical-align: middle;
+  }
+
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  [hidden]:where(:not([hidden="until-found"])) {
+    display: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Design tokens
+
+   Single source of truth for colors/radii shared with the MUI theme.
+   src/lib/mui-theme.test.ts pins theme <-> token parity.
+   -------------------------------------------------------------------------- */
 :root {
   color-scheme: light;
 
@@ -30,128 +188,37 @@
   --radius: 0.75rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-surface: var(--surface);
-  --color-surface-muted: var(--surface-muted);
-  --color-border: var(--border);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-brand: var(--brand);
-  --color-brand-hover: var(--brand-hover);
-  --color-brand-foreground: var(--brand-foreground);
-  --color-brand-soft: var(--brand-soft);
-  --color-success: var(--success);
-  --color-success-soft: var(--success-soft);
-  --color-warning: var(--warning);
-  --color-warning-soft: var(--warning-soft);
-  --color-danger: var(--danger);
-  --color-danger-soft: var(--danger-soft);
-  --color-info: var(--info);
-  --color-info-soft: var(--info-soft);
-  --color-ring: var(--ring);
-
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 0.25rem);
-
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Page layout */
+html {
+  height: 100%;
 }
 
-@keyframes dialog-overlay-in {
-  from {
-    opacity: 0;
-  }
+body {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* --------------------------------------------------------------------------
+   3. Keyframes & animation classes
+
+   Transform/opacity-only motion contracts. Referenced through MUI
+   `styled`/`sx`/state classes, not utility classes.
+   -------------------------------------------------------------------------- */
+@keyframes spin {
   to {
-    opacity: 1;
+    transform: rotate(360deg);
   }
 }
 
-@keyframes dialog-content-in {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -48%) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
-}
-
-@keyframes dialog-overlay-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes dialog-content-out {
-  from {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: translate(-50%, -48%) scale(0.98);
-  }
-}
-
-/* Sheet drawer slide: transform-only (GPU-composited, no layout).
-   The drawer is a fixed-position portal, so sliding it off-screen
-   never adds page overflow. */
-@keyframes sheet-slide-in {
-  from {
-    transform: translateX(100%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-@keyframes sheet-slide-out {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(100%);
-  }
-}
-
-@keyframes sheet-slide-in-left {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-@keyframes sheet-slide-out-left {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-100%);
-  }
-}
-
-@keyframes sheet-slide-in-right {
-  from {
-    transform: translateX(100%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-@keyframes sheet-slide-out-right {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(100%);
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
   }
 }
 
@@ -210,27 +277,11 @@
   animation: test-bar-fill 750ms ease-out both;
 }
 
-html {
-  /* Reserve the scrollbar gutter so page content does not shift
-     horizontally when vertical overflow appears or disappears. */
-  scrollbar-gutter: stable;
-}
+/* --------------------------------------------------------------------------
+   4. Markdown & highlight.js
 
-/* While Radix (dialogs/sheets) locks body scroll it sets
-   `data-scroll-locked` on <body>. Drop the reserved gutter then, so
-   fixed right-edge panels (position: fixed; right: 0) stay flush with
-   the physical viewport edge instead of stopping at the gutter. */
-html:has(body[data-scroll-locked]) {
-  scrollbar-gutter: auto;
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
-}
-
-/* Markdown lesson content */
+   Lesson/article content rendering. Colors come from design tokens.
+   -------------------------------------------------------------------------- */
 .markdown-content {
   font-size: 0.875rem;
   line-height: 1.7;
@@ -388,6 +439,25 @@ body {
   vertical-align: middle;
 }
 
+/* --------------------------------------------------------------------------
+   5. Accessibility & scroll behavior
+   -------------------------------------------------------------------------- */
+
+html {
+  /* Reserve the scrollbar gutter so page content does not shift
+     horizontally when vertical overflow appears or disappears. */
+  scrollbar-gutter: stable;
+}
+
+/* Themed scrollbars: native scrolling inside MUI `Box` scroll areas,
+   tinted with design tokens instead of OS defaults. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* Reduced motion: collapse all animation/transition durations. Pairs with
+   the theme's `motion.reducedMotion: "always"` contract. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

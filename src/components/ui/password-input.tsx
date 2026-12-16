@@ -2,33 +2,48 @@
 
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import Box from "@mui/material/Box";
+import IconButton from "@mui/material/IconButton";
 
 import { Input, type InputProps } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
 
 export function PasswordInput({ className, ...props }: InputProps) {
   const [visible, setVisible] = useState(false);
 
   return (
-    <div className="relative">
+    <Box sx={{ position: "relative", width: "100%" }}>
       <Input
         {...props}
         type={visible ? "text" : "password"}
-        className={cn("pr-10", className)}
+        className={className}
+        sx={{ pr: 5 }}
       />
-      <button
+      <IconButton
         type="button"
         onClick={() => setVisible((current) => !current)}
         aria-label={visible ? "Hide password" : "Show password"}
         aria-pressed={visible}
-        className="absolute right-1 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        sx={{
+          position: "absolute",
+          right: 4,
+          top: "50%",
+          transform: "translateY(-50%)",
+          width: 32,
+          height: 32,
+          borderRadius: 1.5,
+          color: "text.secondary",
+          "&:hover": {
+            backgroundColor: "var(--surface-muted)",
+            color: "text.primary",
+          },
+        }}
       >
         {visible ? (
-          <EyeOff className="size-4" aria-hidden="true" />
+          <EyeOff size={16} aria-hidden="true" />
         ) : (
-          <Eye className="size-4" aria-hidden="true" />
+          <Eye size={16} aria-hidden="true" />
         )}
-      </button>
-    </div>
+      </IconButton>
+    </Box>
   );
 }

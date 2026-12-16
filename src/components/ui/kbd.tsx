@@ -1,4 +1,21 @@
-import { cn } from "@/lib/utils";
+﻿"use client";
+
+import Box from "@mui/material/Box";
+import type { SxProps, Theme } from "@mui/material/styles";
+
+const kbdSx: SxProps<Theme> = {
+  display: "inline-flex",
+  alignItems: "center",
+  height: 20,
+  borderRadius: 4,
+  border: (theme) => `1px solid ${theme.palette.divider}`,
+  backgroundColor: (theme) => theme.palette.surfaceMuted,
+  px: "6px",
+  fontFamily: (theme) => theme.fontFamilyMono,
+  fontSize: "10px",
+  fontWeight: 600,
+  color: (theme) => theme.palette.text.secondary,
+};
 
 export function Kbd({
   children,
@@ -8,13 +25,8 @@ export function Kbd({
   className?: string;
 }) {
   return (
-    <kbd
-      className={cn(
-        "inline-flex h-5 items-center rounded border border-border bg-surface-muted px-1.5 font-mono text-[10px] font-semibold text-muted-foreground",
-        className,
-      )}
-    >
+    <Box component="kbd" className={className} sx={kbdSx}>
       {children}
-    </kbd>
+    </Box>
   );
 }

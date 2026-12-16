@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import Box from "@mui/material/Box";
+import { toast } from "@/components/ui/toast";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,12 +48,23 @@ export default function ModuleEditorForm({
   }
 
   return (
-    <form
+    <Box
+      component="form"
       action={handleSubmit}
-      className="grid gap-3 rounded-lg bg-zinc-50 p-3 sm:grid-cols-2"
+      sx={{
+        display: "grid",
+        gap: 1.5,
+        borderRadius: "8px",
+        backgroundColor: "background.default",
+        p: 1.5,
+        gridTemplateColumns: {
+          xs: "minmax(0, 1fr)",
+          sm: "repeat(2, minmax(0, 1fr))",
+        },
+      }}
     >
       <input type="hidden" name="id" value={module.id} />
-      <div>
+      <Box>
         <Label htmlFor={`module-edit-title-${module.id}`}>Module title</Label>
         <Input
           id={`module-edit-title-${module.id}`}
@@ -60,8 +72,8 @@ export default function ModuleEditorForm({
           required
           defaultValue={module.title}
         />
-      </div>
-      <div>
+      </Box>
+      <Box>
         <Label htmlFor={`module-edit-description-${module.id}`}>Description</Label>
         <Input
           id={`module-edit-description-${module.id}`}
@@ -69,16 +81,42 @@ export default function ModuleEditorForm({
           required
           defaultValue={module.description}
         />
-      </div>
+      </Box>
       {errors.length > 0 ? (
-        <ul className="list-disc space-y-1 rounded-lg bg-danger-soft p-3 pl-7 text-sm text-danger sm:col-span-2" role="alert">
+        <Box
+          component="ul"
+          role="alert"
+          sx={{
+            m: 0,
+            gridColumn: { sm: "1 / -1" },
+            listStyle: "disc",
+            pl: "28px",
+            pr: 1.5,
+            py: 1.5,
+            borderRadius: "8px",
+            backgroundColor: (theme) => theme.palette.dangerSoft,
+            color: "error.main",
+            fontSize: "0.875rem",
+            lineHeight: "1.25rem",
+            display: "flex",
+            flexDirection: "column",
+            gap: 0.5,
+          }}
+        >
           {errors.map((error) => (
             <li key={error}>{error}</li>
           ))}
-        </ul>
+        </Box>
       ) : null}
-      <div className="flex flex-wrap items-end gap-3">
-        <div>
+      <Box
+        sx={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "flex-end",
+          gap: 1.5,
+        }}
+      >
+        <Box>
           <Label htmlFor={`module-edit-order-${module.id}`}>Order</Label>
           <Input
             id={`module-edit-order-${module.id}`}
@@ -88,14 +126,24 @@ export default function ModuleEditorForm({
             required
             defaultValue={module.orderIndex}
           />
-        </div>
+        </Box>
         <Button type="submit" size="sm" variant="outline" disabled={pending}>
           {pending ? "Saving…" : "Update module"}
         </Button>
-        <p role="status" className="text-sm text-muted-foreground" aria-live="polite">
+        <Box
+          component="p"
+          role="status"
+          aria-live="polite"
+          sx={{
+            m: 0,
+            fontSize: "0.875rem",
+            lineHeight: "1.25rem",
+            color: "text.secondary",
+          }}
+        >
           {message}
-        </p>
-      </div>
-    </form>
+        </Box>
+      </Box>
+    </Box>
   );
 }

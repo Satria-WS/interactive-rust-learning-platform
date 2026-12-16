@@ -1,14 +1,33 @@
-import { Loader2 } from "lucide-react";
+import Box from "@mui/material/Box";
+import CircularProgress from "@mui/material/CircularProgress";
 
 export default function Loading() {
   return (
-    <div
-      className="flex min-h-dvh items-center justify-center bg-background"
+    <Box
       role="status"
       aria-live="polite"
+      sx={{
+        display: "flex",
+        minHeight: "100dvh",
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: "background.default",
+      }}
     >
-      <Loader2 className="size-8 animate-spin text-brand" aria-hidden="true" />
-      <span className="sr-only">Loading KaratRust…</span>
-    </div>
+      <CircularProgress size={32} thickness={5} sx={{ color: "primary.main" }} aria-hidden="true" />
+      <Box
+        component="span"
+        sx={{
+          position: "absolute",
+          width: 1,
+          height: 1,
+          overflow: "hidden",
+          clip: "rect(0 0 0 0)",
+          whiteSpace: "nowrap",
+        }}
+      >
+        Loading KaratRust…
+      </Box>
+    </Box>
   );
 }

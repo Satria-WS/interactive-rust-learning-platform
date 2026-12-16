@@ -1,5 +1,7 @@
-import Link from "next/link";
+import Box from "@mui/material/Box";
 
+import AppLink from "@/components/layout/app-link";
+import NextLink from "@/components/layout/mui-link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,63 +23,108 @@ function statusBadge(course: PathCourseProgress) {
 export function PathCourseCard({ course }: { course: PathCourseProgress }) {
   return (
     <Card>
-      <CardHeader className="gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex items-start gap-4">
-          <span
+      <CardHeader
+        sx={{
+          gap: 2,
+          flexDirection: { xs: "column", sm: "row" },
+          alignItems: { sm: "flex-start" },
+          justifyContent: { sm: "space-between" },
+        }}
+      >
+        <Box sx={{ display: "flex", alignItems: "flex-start", gap: 2 }}>
+          <Box
+            component="span"
             aria-hidden="true"
-            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-bold text-brand"
+            sx={{
+              display: "flex",
+              width: 36,
+              height: 36,
+              flexShrink: 0,
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: "50%",
+              backgroundColor: "brandSoft",
+              fontSize: "0.875rem",
+              fontWeight: 700,
+              color: "primary.main",
+            }}
           >
             {course.position}
-          </span>
-          <div>
-            <CardTitle className="text-lg">
-              <Link
+          </Box>
+          <Box>
+            <CardTitle>
+              <AppLink
                 href={`/courses/${course.slug}`}
-                className="underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                underline="hover"
+                sx={{ color: "inherit", textUnderlineOffset: 4 }}
               >
                 {course.title}
-              </Link>
+              </AppLink>
             </CardTitle>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <Box
+              component="p"
+              sx={{ m: 0, mt: 0.5, fontSize: "0.875rem", color: "text.secondary" }}
+            >
               {course.description}
-            </p>
-            <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <span>
+            </Box>
+            <Box
+              component="p"
+              sx={{
+                m: 0,
+                mt: 1,
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                gap: 1,
+                fontSize: "0.75rem",
+                color: "text.secondary",
+              }}
+            >
+              <Box component="span">
                 {course.lessonCount}{" "}
                 {course.lessonCount === 1 ? "lesson" : "lessons"} ·{" "}
                 {course.totalMinutes} min
-              </span>
+              </Box>
               <DifficultyBadge difficulty={course.difficulty} />
-            </p>
-          </div>
-        </div>
+            </Box>
+          </Box>
+        </Box>
         {statusBadge(course)}
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent sx={{ display: "flex", flexDirection: "column", gap: 1.5, pt: 0 }}>
         <Progress
           value={course.percentage}
           aria-label={`${course.title} progress`}
         />
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-sm text-muted-foreground">
-            {course.completedLessons} of {course.lessonCount} lessons complete
-            {" · "}
-            {course.percentage}%
-          </span>
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 1.5,
+          }}
+        >
+          <Box component="span" sx={{ fontSize: "0.875rem", color: "text.secondary" }}>
+            {course.completedLessons} of {course.lessonCount} lessons complete{" "}
+            · {course.percentage}%
+          </Box>
           {course.nextLesson ? (
             <Button asChild variant="outline" size="sm">
-              <Link href={`/workspace/${course.nextLesson.slug}`}>
+              <NextLink href={`/workspace/${course.nextLesson.slug}`}>
                 {course.completedLessons > 0 ? "Continue course" : "Start course"}
-              </Link>
+              </NextLink>
             </Button>
           ) : course.isComplete ? (
-            <span className="text-sm font-medium text-success">
+            <Box component="span" sx={{ fontSize: "0.875rem", fontWeight: 500, color: "success.main" }}>
               All lessons complete
-            </span>
+            </Box>
           ) : (
-            <span className="text-sm text-muted-foreground">No lessons yet</span>
+            <Box component="span" sx={{ fontSize: "0.875rem", color: "text.secondary" }}>
+              No lessons yet
+            </Box>
           )}
-        </div>
+        </Box>
       </CardContent>
     </Card>
   );

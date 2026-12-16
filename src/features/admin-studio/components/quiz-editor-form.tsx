@@ -2,8 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Box from "@mui/material/Box";
+import Checkbox from "@mui/material/Checkbox";
+import Radio from "@mui/material/Radio";
 import { ArrowDown, ArrowUp, Loader2, Plus, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -195,46 +198,121 @@ export default function QuizEditorForm({
   }
 
   return (
-    <form
+    <Box
+      component="form"
       onSubmit={handleSubmit}
-      className="space-y-4 rounded-lg border border-dashed border-border p-4"
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 2,
+        borderRadius: "8px",
+        border: "1px dashed",
+        borderColor: "divider",
+        p: 2,
+      }}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
+      <Box
+        sx={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 1,
+        }}
+      >
+        <Box>
           <Label>Quiz questions</Label>
-          <p className="text-xs text-muted-foreground">
+          <Box
+            component="p"
+            sx={{
+              m: 0,
+              fontSize: "0.75rem",
+              lineHeight: "1rem",
+              color: "text.secondary",
+            }}
+          >
             {draft.length} question{draft.length === 1 ? "" : "s"} · saved as soon
             as you submit
-          </p>
-        </div>
+          </Box>
+        </Box>
         <Button
           type="button"
           size="sm"
           variant="outline"
           onClick={() => setDraft((current) => [...current, emptyQuestion()])}
         >
-          <Plus aria-hidden="true" />
+          <Plus size={16} aria-hidden="true" />
           Add question
         </Button>
-      </div>
+      </Box>
 
       {draft.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
+        <Box
+          component="p"
+          sx={{
+            m: 0,
+            borderRadius: "8px",
+            border: "1px dashed",
+            borderColor: "divider",
+            p: 2,
+            fontSize: "0.875rem",
+            lineHeight: "1.25rem",
+            color: "text.secondary",
+          }}
+        >
           This quiz has no questions yet. Add the first one above.
-        </p>
+        </Box>
       ) : null}
 
-      <ol className="space-y-4">
+      <Box
+        component="ol"
+        sx={{
+          m: 0,
+          p: 0,
+          listStyle: "none",
+          display: "flex",
+          flexDirection: "column",
+          gap: 2,
+        }}
+      >
         {draft.map((question, questionIndex) => (
-          <li
+          <Box
+            component="li"
             key={questionIndex}
-            className="space-y-3 rounded-lg border border-border bg-surface p-4"
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 1.5,
+              borderRadius: "8px",
+              border: "1px solid",
+              borderColor: "divider",
+              backgroundColor: "background.paper",
+              p: 2,
+            }}
           >
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+            <Box
+              sx={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "flex-start",
+                justifyContent: "space-between",
+                gap: 1,
+              }}
+            >
+              <Box
+                component="span"
+                sx={{
+                  fontSize: "0.75rem",
+                  lineHeight: "1rem",
+                  fontWeight: 700,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.025em",
+                  color: "text.secondary",
+                }}
+              >
                 Question {questionIndex + 1}
-              </span>
-              <div className="flex items-center gap-1">
+              </Box>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
                 <Button
                   type="button"
                   size="icon"
@@ -243,7 +321,7 @@ export default function QuizEditorForm({
                   disabled={questionIndex === 0}
                   onClick={() => moveQuestion(questionIndex, -1)}
                 >
-                  <ArrowUp aria-hidden="true" />
+                  <ArrowUp size={16} aria-hidden="true" />
                 </Button>
                 <Button
                   type="button"
@@ -253,13 +331,18 @@ export default function QuizEditorForm({
                   disabled={questionIndex === draft.length - 1}
                   onClick={() => moveQuestion(questionIndex, 1)}
                 >
-                  <ArrowDown aria-hidden="true" />
+                  <ArrowDown size={16} aria-hidden="true" />
                 </Button>
                 <Button
                   type="button"
                   size="icon"
                   variant="ghost"
-                  className="text-danger hover:bg-danger-soft"
+                  sx={{
+                    color: "error.main",
+                    "&:hover": {
+                      backgroundColor: (theme) => theme.palette.dangerSoft,
+                    },
+                  }}
                   aria-label="Delete question"
                   onClick={() =>
                     setDraft((current) =>
@@ -267,13 +350,22 @@ export default function QuizEditorForm({
                     )
                   }
                 >
-                  <Trash2 aria-hidden="true" />
+                  <Trash2 size={16} aria-hidden="true" />
                 </Button>
-              </div>
-            </div>
+              </Box>
+            </Box>
 
-            <div className="grid gap-3 sm:grid-cols-[1fr_10rem]">
-              <div>
+            <Box
+              sx={{
+                display: "grid",
+                gap: 1.5,
+                gridTemplateColumns: {
+                  xs: "minmax(0, 1fr)",
+                  sm: "minmax(0, 1fr) 10rem",
+                },
+              }}
+            >
+              <Box>
                 <Label htmlFor={`quiz-prompt-${questionIndex}`}>Prompt</Label>
                 <Input
                   id={`quiz-prompt-${questionIndex}`}
@@ -287,8 +379,8 @@ export default function QuizEditorForm({
                   placeholder="What does ownership prevent?"
                   required
                 />
-              </div>
-              <div>
+              </Box>
+              <Box>
                 <Label htmlFor={`quiz-type-${questionIndex}`}>Type</Label>
                 <Select
                   id={`quiz-type-${questionIndex}`}
@@ -310,23 +402,62 @@ export default function QuizEditorForm({
                   <option value="SINGLE">Single choice</option>
                   <option value="MULTIPLE">Multiple choice</option>
                 </Select>
-              </div>
-            </div>
+              </Box>
+            </Box>
 
-            <fieldset className="space-y-2">
-              <legend className="text-sm font-medium">
+            <Box
+              component="fieldset"
+              sx={{
+                m: 0,
+                p: 0,
+                border: 0,
+                display: "flex",
+                flexDirection: "column",
+                gap: 1,
+              }}
+            >
+              <Box
+                component="legend"
+                sx={{
+                  p: 0,
+                  fontSize: "0.875rem",
+                  lineHeight: "1.25rem",
+                  fontWeight: 500,
+                  color: "text.primary",
+                }}
+              >
                 Options and correct answer
-              </legend>
+              </Box>
               {question.options.map((option, optionIndex) => (
-                <div key={optionIndex} className="flex items-center gap-2">
-                  <input
-                    type={question.type === "MULTIPLE" ? "checkbox" : "radio"}
-                    name={`quiz-correct-${questionIndex}`}
-                    checked={question.correct.includes(optionIndex)}
-                    onChange={() => toggleCorrect(questionIndex, optionIndex)}
-                    aria-label={`Mark option ${optionIndex + 1} correct`}
-                    className="size-4 accent-brand"
-                  />
+                <Box
+                  key={optionIndex}
+                  sx={{ display: "flex", alignItems: "center", gap: 1 }}
+                >
+                  {question.type === "MULTIPLE" ? (
+                    <Checkbox
+                      size="small"
+                      name={`quiz-correct-${questionIndex}`}
+                      checked={question.correct.includes(optionIndex)}
+                      onChange={() => toggleCorrect(questionIndex, optionIndex)}
+                      slotProps={{
+                        input: {
+                          "aria-label": `Mark option ${optionIndex + 1} correct`,
+                        },
+                      }}
+                    />
+                  ) : (
+                    <Radio
+                      size="small"
+                      name={`quiz-correct-${questionIndex}`}
+                      checked={question.correct.includes(optionIndex)}
+                      onChange={() => toggleCorrect(questionIndex, optionIndex)}
+                      slotProps={{
+                        input: {
+                          "aria-label": `Mark option ${optionIndex + 1} correct`,
+                        },
+                      }}
+                    />
+                  )}
                   <Input
                     value={option}
                     onChange={(event) =>
@@ -348,28 +479,30 @@ export default function QuizEditorForm({
                     disabled={question.options.length <= 2}
                     onClick={() => removeOption(questionIndex, optionIndex)}
                   >
-                    <Trash2 aria-hidden="true" />
+                    <Trash2 size={16} aria-hidden="true" />
                   </Button>
-                </div>
+                </Box>
               ))}
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                disabled={question.options.length >= 8}
-                onClick={() =>
-                  updateQuestion(questionIndex, (current) => ({
-                    ...current,
-                    options: [...current.options, ""],
-                  }))
-                }
-              >
-                <Plus aria-hidden="true" />
-                Add option
-              </Button>
-            </fieldset>
+              <Box>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  disabled={question.options.length >= 8}
+                  onClick={() =>
+                    updateQuestion(questionIndex, (current) => ({
+                      ...current,
+                      options: [...current.options, ""],
+                    }))
+                  }
+                >
+                  <Plus size={16} aria-hidden="true" />
+                  Add option
+                </Button>
+              </Box>
+            </Box>
 
-            <div>
+            <Box>
               <Label htmlFor={`quiz-explanation-${questionIndex}`}>
                 Explanation (optional)
               </Label>
@@ -384,28 +517,67 @@ export default function QuizEditorForm({
                   }))
                 }
               />
-            </div>
-          </li>
+            </Box>
+          </Box>
         ))}
-      </ol>
+      </Box>
 
       {errors.length > 0 ? (
-        <ul className="list-disc space-y-1 rounded-lg bg-danger-soft p-3 pl-7 text-sm text-danger" role="alert">
+        <Box
+          component="ul"
+          role="alert"
+          sx={{
+            m: 0,
+            listStyle: "disc",
+            pl: "28px",
+            pr: 1.5,
+            py: 1.5,
+            borderRadius: "8px",
+            backgroundColor: (theme) => theme.palette.dangerSoft,
+            color: "error.main",
+            fontSize: "0.875rem",
+            lineHeight: "1.25rem",
+            display: "flex",
+            flexDirection: "column",
+            gap: 0.5,
+          }}
+        >
           {errors.map((error) => (
             <li key={error}>{error}</li>
           ))}
-        </ul>
+        </Box>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-3">
+      <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1.5 }}>
         <Button type="submit" size="sm" variant="outline" disabled={pending} aria-busy={pending}>
-          {pending ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+          {pending ? (
+            <Box
+              component="span"
+              aria-hidden="true"
+              sx={{
+                display: "inline-flex",
+                animation: "spin 1s linear infinite",
+              }}
+            >
+              <Loader2 size={16} aria-hidden="true" />
+            </Box>
+          ) : null}
           {pending ? "Saving…" : "Save quiz questions"}
         </Button>
-        <p role="status" className="text-sm text-muted-foreground" aria-live="polite">
+        <Box
+          component="p"
+          role="status"
+          aria-live="polite"
+          sx={{
+            m: 0,
+            fontSize: "0.875rem",
+            lineHeight: "1.25rem",
+            color: "text.secondary",
+          }}
+        >
           {message}
-        </p>
-      </div>
-    </form>
+        </Box>
+      </Box>
+    </Box>
   );
 }

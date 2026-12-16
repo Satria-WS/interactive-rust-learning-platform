@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import Box from "@mui/material/Box";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -11,7 +12,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { recordHintView } from "@/features/workspace/actions/record-hint-view";
 import type { HintsJson } from "@/features/workspace/types/workspace.types";
 
@@ -53,15 +53,44 @@ export default function HintDrawer({
             Read one hint at a time. Opening hints is recorded with your progress.
           </DialogDescription>
         </DialogHeader>
-        <ScrollArea className="max-h-64">
-          <ul className="space-y-2 pr-2 text-sm text-muted-foreground">
+        <Box
+          sx={{
+            position: "relative",
+            maxHeight: "16rem",
+            width: "100%",
+            overflow: "auto",
+          }}
+        >
+          <Box
+            component="ul"
+            sx={{
+              m: 0,
+              p: 0,
+              listStyle: "none",
+              display: "flex",
+              flexDirection: "column",
+              gap: 1,
+              pr: 1,
+              fontSize: "0.875rem",
+              lineHeight: "1.25rem",
+              color: "text.secondary",
+            }}
+          >
             {hints.map((hint, index) => (
-              <li key={index} className="rounded-lg bg-surface-muted p-3">
+              <Box
+                component="li"
+                key={index}
+                sx={{
+                  borderRadius: "0.5rem",
+                  bgcolor: "surfaceMuted",
+                  p: 1.5,
+                }}
+              >
                 {hint}
-              </li>
+              </Box>
             ))}
-          </ul>
-        </ScrollArea>
+          </Box>
+        </Box>
       </DialogContent>
     </Dialog>
   );
