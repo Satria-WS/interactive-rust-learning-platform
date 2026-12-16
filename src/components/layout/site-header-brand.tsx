@@ -1,23 +1,56 @@
 "use client";
 
-import Link from "next/link";
+import Box from "@mui/material/Box";
 import { usePathname } from "next/navigation";
 
+import MuiLink from "@/components/layout/mui-link";
 import { isPublicSiteRoute } from "@/components/layout/primary-nav-items";
-import { cn } from "@/lib/utils";
 
 export function SiteHeaderBrand() {
   const isPublicRoute = isPublicSiteRoute(usePathname());
 
   return (
-    <Link
+    <Box
+      component={MuiLink}
       href={isPublicRoute ? "/" : "/learn"}
-      className="flex items-center gap-2 rounded-md font-black tracking-tight text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        gap: 1,
+        fontWeight: 900,
+        letterSpacing: "-0.025em",
+        color: "primary.main",
+        textDecoration: "none",
+        borderRadius: 1,
+        "&:focus-visible": {
+          outline: "2px solid",
+          outlineColor: "primary.main",
+          outlineOffset: 2,
+        },
+      }}
     >
-      <span className="flex size-8 items-center justify-center rounded-lg bg-brand text-sm text-brand-foreground">
+      <Box
+        component="span"
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          width: 32,
+          height: 32,
+          borderRadius: 2,
+          bgcolor: "primary.main",
+          color: "primary.contrastText",
+          fontSize: 14,
+        }}
+      >
         KR
-      </span>
-      <span className={cn(!isPublicRoute && "hidden sm:inline")}>KaratRust</span>
-    </Link>
+      </Box>
+      <Box
+        component="span"
+        sx={{ display: isPublicRoute ? "inline" : { xs: "none", sm: "inline" } }}
+      >
+        KaratRust
+      </Box>
+    </Box>
   );
 }

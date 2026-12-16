@@ -1,3 +1,7 @@
+import { Suspense } from "react";
+
+import { io } from "next/cache";
+
 import { SiteHeader } from "@/components/layout/site-header";
 import { SkipLink } from "@/components/layout/skip-link";
 import { logout } from "@/features/auth/actions/logout";
@@ -6,9 +10,12 @@ import { getCurrentSession } from "@/lib/get-current-session";
 
 export const instant = false;
 
-export default async function SiteLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+// The session read runs at request time (Better Auth reads the clock while
+// validating), so it stays behind `io()` + Suspense to keep the shell
+// prerendered and only stream the header.
+async function SessionSiteHeader() {
+  await io();
+
   const session = await getCurrentSession();
   const user = session
     ? {
@@ -18,10 +25,22 @@ export default async function SiteLayout({
     : null;
   const stats = session ? await getUserHeaderStats(session.user.id) : null;
 
+  return <SiteHeader user={user} stats={stats} logoutAction={logout} />;
+}
+
+export default function SiteLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <SkipLink />
-      <SiteHeader user={user} stats={stats} logoutAction={logout} />
+      <Suspense
+        fallback={
+          <div className="h-16 border-b border-border bg-background" aria-hidden="true" />
+        }
+      >
+        <SessionSiteHeader />
+      </Suspense>
       {children}
     </div>
   );

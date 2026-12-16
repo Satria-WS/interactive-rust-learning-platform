@@ -1,3 +1,7 @@
+import AppBar from "@mui/material/AppBar";
+import Box from "@mui/material/Box";
+import Toolbar from "@mui/material/Toolbar";
+
 import { PrimaryDesktopNavigation } from "@/components/layout/primary-desktop-navigation";
 import { SiteHeaderActions } from "@/components/layout/site-header-actions";
 import { SiteHeaderBrand } from "@/components/layout/site-header-brand";
@@ -19,19 +23,46 @@ export function SiteHeader({
   logoutAction: LogoutAction;
 }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/80">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <div className="flex items-center gap-6">
+    <AppBar
+      position="sticky"
+      color="transparent"
+      elevation={0}
+      sx={{
+        zIndex: 40,
+        borderBottom: 1,
+        borderColor: "divider",
+        bgcolor: "rgba(255, 255, 255, 0.95)",
+        backdropFilter: "blur(8px)",
+        supports: {
+          backdropFilter: "blur(8px)",
+        },
+      }}
+    >
+      <Toolbar
+        disableGutters
+        sx={{
+          width: "100%",
+          maxWidth: 1152, // max-w-6xl
+          mx: "auto",
+          minHeight: 64,
+          px: { xs: 2, sm: 3 },
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 1.5,
+        }}
+      >
+        <Box sx={{ display: "flex", alignItems: "center", gap: 3 }}>
           <SiteHeaderBrand />
           <PrimaryDesktopNavigation ariaLabel="Main navigation" />
-        </div>
+        </Box>
 
         <SiteHeaderActions
           user={user}
           stats={stats}
           logoutAction={logoutAction}
         />
-      </div>
-    </header>
+      </Toolbar>
+    </AppBar>
   );
 }

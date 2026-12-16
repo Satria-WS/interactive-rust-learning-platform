@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
+import { ThemeProvider } from "@mui/material/styles";
 import { describe, expect, it, vi } from "vitest";
 
 // `usePathname` reads router context; stub it so the client island can be
@@ -8,12 +9,25 @@ vi.mock("next/navigation", () => ({
   usePathname: () => currentPath,
 }));
 
+import theme from "@/lib/mui-theme";
 import { PRIMARY_NAV_ITEMS } from "./primary-nav-items";
 import { PrimaryDesktopNavigation } from "./primary-desktop-navigation";
 
+function renderWithTheme(ui: React.ReactElement) {
+  return renderToStaticMarkup(
+    <ThemeProvider theme={theme}>{ui}</ThemeProvider>,
+  );
+}
+
 function renderNav(pathname: string, ariaLabel = "Main navigation") {
   currentPath = pathname;
-  return renderToStaticMarkup(<PrimaryDesktopNavigation ariaLabel={ariaLabel} />);
+  return renderWithTheme(<PrimaryDesktopNavigation ariaLabel={ariaLabel} />);
+}
+
+/** Extract the rendered anchor tag for a given href (attribute order varies). */
+function anchorWithHref(html: string, href: string): string {
+  const anchors = html.match(/<a\b[^>]*>/g) ?? [];
+  return anchors.find((anchor) => anchor.includes(`href="${href}"`)) ?? "";
 }
 
 describe("PrimaryDesktopNavigation", () => {
@@ -34,11 +48,10 @@ describe("PrimaryDesktopNavigation", () => {
     expect(html).not.toContain('aria-label="Main navigation"');
   });
 
-  it("marks the active route with aria-current and the active classes", () => {
+  it("marks exactly the active route with aria-current", () => {
     const html = renderNav("/courses");
 
-    expect(html).toMatch(/aria-current="page"[^>]*href="\/courses"/);
-    expect(html).toContain("bg-brand-soft text-brand");
+    expect(anchorWithHref(html, "/courses")).toContain('aria-current="page"');
     const activeCount = html.match(/aria-current="page"/g)?.length ?? 0;
     expect(activeCount).toBe(1);
   });
@@ -46,13 +59,12 @@ describe("PrimaryDesktopNavigation", () => {
   it("activates a parent route on its subpages", () => {
     const html = renderNav("/courses/rust-fundamentals");
 
-    expect(html).toMatch(/aria-current="page"[^>]*href="\/courses"/);
+    expect(anchorWithHref(html, "/courses")).toContain('aria-current="page"');
   });
 
   it("leaves every link inactive on routes outside the primary navigation", () => {
     const html = renderNav("/profile");
 
     expect(html).not.toContain("aria-current");
-    expect(html).toContain("text-muted-foreground");
   });
 });

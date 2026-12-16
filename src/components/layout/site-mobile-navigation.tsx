@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, LogOut, Menu, Settings, Shield, UserRound } from "lucide-react";
+import IconButton from "@mui/material/IconButton";
 
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
@@ -39,17 +40,15 @@ export function SiteMobileNavigation({
 
   return (
     <>
-      <Button
+      <IconButton
         type="button"
-        variant="ghost"
-        size="icon"
-        className="lg:hidden"
         aria-label={isPublicRoute && !user ? "Open menu" : "Open main menu"}
         aria-expanded={menuOpen}
         onClick={() => setMenuOpen(true)}
+        sx={{ display: { xs: "inline-flex", lg: "none" } }}
       >
         <Menu aria-hidden="true" />
-      </Button>
+      </IconButton>
 
       <Sheet
         open={menuOpen}

@@ -1,11 +1,22 @@
 "use client";
 
-import Link from "next/link";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import IconButton from "@mui/material/IconButton";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
 import { usePathname } from "next/navigation";
-import { Flame, LogIn, LogOut, Shield, Sparkles, UserRound } from "lucide-react";
+import {
+  Flame,
+  LogIn,
+  LogOut,
+  Shield,
+  Sparkles,
+  UserRound,
+} from "lucide-react";
 
+import MuiLink from "@/components/layout/mui-link";
 import { SiteMobileNavigation } from "@/components/layout/site-mobile-navigation";
-import { Button } from "@/components/ui/button";
 import type { LogoutAction } from "@/types/auth";
 import type { UserHeaderStats } from "@/types/user-header-stats";
 
@@ -28,70 +39,168 @@ export function SiteHeaderActions({
   const isAdmin = user?.role === "ADMIN";
 
   return (
-    <div className="flex items-center gap-1.5">
+    <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
       {user && stats && !isLandingRoute ? (
         <>
-          <Link
+          <Box
+            component={MuiLink}
             href="/profile"
-            className="hidden items-center gap-3 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex"
             aria-label={`${stats.totalXp} XP, ${stats.currentStreak} day streak, open profile`}
+            sx={{
+              display: { xs: "none", sm: "flex" },
+              alignItems: "center",
+              gap: 1.5,
+              borderRadius: 999,
+              border: 1,
+              borderColor: "divider",
+              bgcolor: "background.paper",
+              px: 1.5,
+              py: 0.75,
+              fontSize: 12,
+              fontWeight: 600,
+              color: "text.primary",
+              textDecoration: "none",
+              "&:focus-visible": {
+                outline: "2px solid",
+                outlineColor: "primary.main",
+                outlineOffset: 2,
+              },
+            }}
           >
-            <span className="inline-flex items-center gap-1 text-brand">
-              <Sparkles className="size-3.5" aria-hidden="true" />
+            <Box
+              component="span"
+              sx={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 0.5,
+                color: "primary.main",
+              }}
+            >
+              <Sparkles size={14} aria-hidden="true" />
               {stats.totalXp} XP
-            </span>
-            <span className="inline-flex items-center gap-1 text-warning">
-              <Flame className="size-3.5" aria-hidden="true" />
+            </Box>
+            <Box
+              component="span"
+              sx={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 0.5,
+                color: "warning.main",
+              }}
+            >
+              <Flame size={14} aria-hidden="true" />
               {stats.currentStreak}
-            </span>
-          </Link>
+            </Box>
+          </Box>
 
-          <Link
+          <Button
+            component={MuiLink}
             href="/profile"
-            className="hidden items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-foreground hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex"
+            disableElevation
+            startIcon={<UserRound size={16} aria-hidden="true" />}
+            sx={{
+              display: { xs: "none", md: "inline-flex" },
+              px: 1,
+              py: 0.75,
+              minWidth: 0,
+              borderRadius: 2,
+              textTransform: "none",
+              fontSize: 14,
+              fontWeight: 500,
+              color: "text.primary",
+              "&:hover": { bgcolor: "var(--surface-muted)" },
+              "&:focus-visible": {
+                outline: "2px solid",
+                outlineColor: "primary.main",
+                outlineOffset: 2,
+              },
+            }}
           >
-            <UserRound className="size-4" aria-hidden="true" />
-            <span className="max-w-32 truncate">{user.name}</span>
-          </Link>
+            <Box
+              component="span"
+              sx={{
+                maxWidth: 128,
+                textOverflow: "ellipsis",
+                overflow: "hidden",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {user.name}
+            </Box>
+          </Button>
 
           {isAdmin ? (
-            <Button asChild variant="ghost" size="icon" className="hidden md:inline-flex">
-              <Link href="/admin/courses" aria-label="Admin studio" title="Admin studio">
-                <Shield aria-hidden="true" />
-              </Link>
-            </Button>
+            <IconButton
+              component={MuiLink}
+              href="/admin/courses"
+              aria-label="Admin studio"
+              title="Admin studio"
+              sx={{ display: { xs: "none", md: "inline-flex" } }}
+            >
+              <Shield size={20} aria-hidden="true" />
+            </IconButton>
           ) : null}
 
-          <form action={logoutAction} className="hidden md:block">
-            <Button type="submit" variant="ghost" size="icon" aria-label="Sign out" title="Sign out">
-              <LogOut aria-hidden="true" />
-            </Button>
-          </form>
+          <Box
+            component="form"
+            action={logoutAction}
+            sx={{ display: { xs: "none", md: "block" } }}
+          >
+            <IconButton type="submit" aria-label="Sign out" title="Sign out">
+              <LogOut size={20} aria-hidden="true" />
+            </IconButton>
+          </Box>
         </>
       ) : user ? (
         <>
-          <span className="hidden text-sm text-muted-foreground sm:inline">
+          <Typography
+            variant="body2"
+            sx={{
+              display: { xs: "none", sm: "inline" },
+              color: "text.secondary",
+            }}
+          >
             {user.name}
-          </span>
-          <Button asChild size="sm">
-            <Link href="/learn">Continue learning</Link>
+          </Typography>
+          <Button
+            component={MuiLink}
+            href="/learn"
+            size="small"
+            disableElevation
+            sx={{ textTransform: "none" }}
+          >
+            Continue learning
           </Button>
         </>
       ) : (
         <>
-          <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
-            <Link href="/login">
-              <LogIn aria-hidden="true" />
-              Sign in
-            </Link>
+          <Button
+            component={MuiLink}
+            href="/login"
+            size="small"
+            variant="text"
+            disableElevation
+            startIcon={<LogIn size={16} aria-hidden="true" />}
+            sx={{
+              display: { xs: "none", sm: "inline-flex" },
+              textTransform: "none",
+            }}
+          >
+            Sign in
           </Button>
-          <Button asChild size="sm">
-            <Link href="/register">Start learning</Link>
+          <Button
+            component={MuiLink}
+            href="/register"
+            size="small"
+            disableElevation
+            sx={{ textTransform: "none" }}
+          >
+            Start learning
           </Button>
         </>
       )}
 
       <SiteMobileNavigation user={user} logoutAction={logoutAction} />
-    </div>
+    </Stack>
   );
 }

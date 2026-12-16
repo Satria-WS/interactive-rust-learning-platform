@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import "highlight.js/styles/github-dark.css";
 
+import { MuiProvider } from "@/components/providers/mui-provider";
+
 import "./globals.css";
 
 const geistSans = Geist({
@@ -38,7 +40,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">
-        {children}
+        <MuiProvider>{children}</MuiProvider>
         <Toaster richColors theme="light" position="top-right" />
       </body>
     </html>
