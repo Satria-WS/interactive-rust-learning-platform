@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Box from "@mui/material/Box";
 import { ChevronRight } from "lucide-react";
 
@@ -25,11 +28,14 @@ export function AdminDisclosure({
   className?: string;
   children: React.ReactNode;
 }) {
+  const [hasOpened, setHasOpened] = useState(defaultOpen);
+
   return (
     <Box
       component="details"
       id={id}
-      open={defaultOpen}
+      open={defaultOpen ? true : undefined}
+      onToggle={() => setHasOpened(true)}
       className={className}
       sx={{
         borderRadius: "12px",
@@ -112,18 +118,20 @@ export function AdminDisclosure({
           </Box>
         ) : null}
       </Box>
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: "column",
-          gap: 2,
-          borderTop: "1px solid",
-          borderColor: "divider",
-          p: 2,
-        }}
-      >
-        {children}
-      </Box>
+      {hasOpened ? (
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 2,
+            borderTop: "1px solid",
+            borderColor: "divider",
+            p: 2,
+          }}
+        >
+          {children}
+        </Box>
+      ) : null}
     </Box>
   );
 }
