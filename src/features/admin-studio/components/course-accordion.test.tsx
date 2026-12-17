@@ -20,14 +20,14 @@ describe("CourseAccordion", () => {
         <input name="lessonType" />
       </CourseAccordion>,
     );
-    const detailsEnd = html.indexOf("</details>");
+    const triggerEnd = html.indexOf("</button>");
 
     expect(html).toContain("Rust fundamentals");
     expect(html).toContain("8 lessons");
-    expect(html).not.toContain("open=");
     expect(html).not.toContain('name="lessonType"');
-    expect(html.indexOf("Beginner")).toBeGreaterThan(detailsEnd);
-    expect(html.indexOf("Published")).toBeGreaterThan(detailsEnd);
-    expect(html.indexOf("Delete course")).toBeGreaterThan(detailsEnd);
+    expect(html).toContain('aria-expanded="false"');
+    expect(html.indexOf("Beginner")).toBeGreaterThan(triggerEnd);
+    expect(html.indexOf("Published")).toBeGreaterThan(triggerEnd);
+    expect(html.indexOf("Delete course")).toBeGreaterThan(triggerEnd);
   });
 });

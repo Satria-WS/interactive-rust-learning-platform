@@ -168,13 +168,14 @@ export function CourseAccordion({
       <Box
         sx={{
           position: "absolute",
-          top: { xs: 1.25, md: 2 },
+          top: { xs: "3rem", md: "3.5rem" },
           left: { xs: 1.25, md: "auto" },
           right: { xs: 1.25, md: 2 },
+          transform: "translateY(-50%)",
           display: "flex",
           flexWrap: { xs: "nowrap", md: "wrap" },
           alignItems: "center",
-          justifyContent: { xs: "flex-start", md: "flex-end" },
+          justifyContent: { xs: "center", md: "flex-end" },
           gap: 1,
         }}
       >
