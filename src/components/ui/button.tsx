@@ -20,7 +20,14 @@ export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
-  asChild?: boolean;
+  sx?: SxProps<Theme>;
+}
+
+export interface ButtonLinkProps
+  extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
+  href: string;
+  variant?: ButtonVariant;
+  size?: ButtonSize;
   sx?: SxProps<Theme>;
 }
 
@@ -72,55 +79,43 @@ function variantSx(variant: ButtonVariant, size: ButtonSize) {
   };
 }
 
+function resolveMuiButtonProps(
+  variant: ButtonVariant,
+  size: ButtonSize,
+  sxProp?: SxProps<Theme>,
+) {
+  const muiVariant = VARIANT_MAP[variant];
+  const muiSize = SIZE_MAP[size];
+
+  return {
+    variant: muiVariant.variant,
+    color: muiVariant.color,
+    size: muiSize,
+    sx: [
+      variantSx(variant, size),
+      ...(Array.isArray(sxProp) ? sxProp : [sxProp]),
+    ] as SxProps<Theme>,
+  };
+}
+
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   (
     {
       className,
       variant = "default",
       size = "default",
-      asChild = false,
       children,
       sx: sxProp,
       ...props
     },
     ref,
   ) => {
-    const muiVariant = VARIANT_MAP[variant];
-    const muiSize = SIZE_MAP[size];
-    const sx = [variantSx(variant, size), ...(Array.isArray(sxProp) ? sxProp : [sxProp])];
-
-    if (asChild && React.isValidElement(children)) {
-      const child = children as React.ReactElement<Record<string, unknown>>;
-      const { children: childChildren, ...childProps } = child.props;
-      const isStringComponent = typeof child.type === "string";
-      const LinkButton = MuiButton as unknown as React.ElementType;
-
-      return (
-        <LinkButton
-          {...props}
-          {...childProps}
-          type={undefined}
-          variant={muiVariant.variant}
-          color={muiVariant.color}
-          size={muiSize}
-          component={isStringComponent ? (child.type as "a") : MuiLink}
-          className={className}
-          sx={sx}
-        >
-          {childChildren as React.ReactNode}
-        </LinkButton>
-      );
-    }
-
     return (
       <MuiButton
         {...props}
         ref={ref}
-        variant={muiVariant.variant}
-        color={muiVariant.color}
-        size={muiSize}
+        {...resolveMuiButtonProps(variant, size, sxProp)}
         className={className}
-        sx={sx}
       >
         {children}
       </MuiButton>
@@ -129,4 +124,28 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 );
 Button.displayName = "Button";
 
-export { Button };
+const ButtonLink = React.forwardRef<HTMLAnchorElement, ButtonLinkProps>(
+  (
+    {
+      href,
+      variant = "default",
+      size = "default",
+      sx: sxProp,
+      ...props
+    },
+    ref,
+  ) => {
+    return (
+      <MuiButton
+        {...props}
+        ref={ref}
+        href={href}
+        component={MuiLink}
+        {...resolveMuiButtonProps(variant, size, sxProp)}
+      />
+    );
+  },
+);
+ButtonLink.displayName = "ButtonLink";
+
+export { Button, ButtonLink };

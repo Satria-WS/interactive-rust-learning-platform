@@ -1,5 +1,4 @@
-﻿import Link from "next/link";
-import Box from "@mui/material/Box";
+﻿import Box from "@mui/material/Box";
 import AppLink from "@/components/layout/app-link";
 import Typography from "@mui/material/Typography";
 import {
@@ -14,7 +13,7 @@ import {
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DifficultyBadge } from "@/components/ui/difficulty-badge";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -89,12 +88,10 @@ export default async function LearnPage() {
           description="Pick up where you left off, or review a course you have already started."
           actions={
             nextLesson ? (
-              <Button asChild>
-                <Link href={`/workspace/${nextLesson.lesson.slug}`}>
-                  Continue learning
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
+              <ButtonLink href={`/workspace/${nextLesson.lesson.slug}`}>
+                Continue learning
+                <ArrowRight aria-hidden="true" />
+              </ButtonLink>
             ) : null
           }
         />
@@ -201,12 +198,10 @@ export default async function LearnPage() {
                   </Badge>
                 </Box>
               </Box>
-              <Button asChild size="lg">
-                <Link href={`/workspace/${nextLesson.lesson.slug}`}>
-                  Start lesson
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
+              <ButtonLink size="lg" href={`/workspace/${nextLesson.lesson.slug}`}>
+                Start lesson
+                <ArrowRight aria-hidden="true" />
+              </ButtonLink>
             </CardContent>
           </Card>
         ) : (
@@ -238,11 +233,12 @@ export default async function LearnPage() {
                 </Typography>
               </Box>
               {firstLesson ? (
-                <Button asChild variant="outline">
-                  <Link href={`/workspace/${firstLesson.lesson.slug}`}>
-                    Review first lesson
-                  </Link>
-                </Button>
+                <ButtonLink
+                  variant="outline"
+                  href={`/workspace/${firstLesson.lesson.slug}`}
+                >
+                  Review first lesson
+                </ButtonLink>
               ) : null}
             </CardContent>
           </Card>
@@ -373,19 +369,24 @@ export default async function LearnPage() {
                         gap: 1,
                       }}
                     >
-                      <Button asChild size="sm" variant="outline">
-                        <Link href={`/courses/${course.slug}`}>View course</Link>
-                      </Button>
+                      <ButtonLink
+                        size="sm"
+                        variant="outline"
+                        href={`/courses/${course.slug}`}
+                      >
+                        View course
+                      </ButtonLink>
                       {courseNextLesson ? (
-                        <Button asChild size="sm">
-                          <Link href={`/workspace/${courseNextLesson.slug}`}>
-                            {completed === 0
-                              ? "Start course"
-                              : completed === lessons.length
-                                ? "Review course"
-                                : "Continue course"}
-                          </Link>
-                        </Button>
+                        <ButtonLink
+                          size="sm"
+                          href={`/workspace/${courseNextLesson.slug}`}
+                        >
+                          {completed === 0
+                            ? "Start course"
+                            : completed === lessons.length
+                              ? "Review course"
+                              : "Continue course"}
+                        </ButtonLink>
                       ) : null}
                     </Box>
                   </CardContent>
@@ -595,21 +596,23 @@ export default async function LearnPage() {
                         </Typography>
                       </Box>
                     </Box>
-                    <Button asChild size="sm" variant="outline">
-                      <Link href={`/workspace/${submission.lesson.slug}`}>
-                        {passedOrCompleted ? (
-                          <>
-                            Review
-                            <ArrowRight aria-hidden="true" />
-                          </>
-                        ) : (
-                          <>
-                            <RotateCcw aria-hidden="true" />
-                            Retry
-                          </>
-                        )}
-                      </Link>
-                    </Button>
+                    <ButtonLink
+                      size="sm"
+                      variant="outline"
+                      href={`/workspace/${submission.lesson.slug}`}
+                    >
+                      {passedOrCompleted ? (
+                        <>
+                          Review
+                          <ArrowRight aria-hidden="true" />
+                        </>
+                      ) : (
+                        <>
+                          <RotateCcw aria-hidden="true" />
+                          Retry
+                        </>
+                      )}
+                    </ButtonLink>
                   </Box>
                 );
               })}

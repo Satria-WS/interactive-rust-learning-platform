@@ -1,9 +1,8 @@
-import Link from "next/link";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { ArrowLeft } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import LessonNavigation from "@/features/workspace/components/lesson-navigation";
 import type { LessonNavigation as LessonNavigationData } from "@/types/lesson-navigation";
 
@@ -53,12 +52,15 @@ export default function LessonPageHeader({
         }}
       >
         {backHref ? (
-          <Button asChild variant="outline" size="sm" sx={{ gap: 0.75 }}>
-            <Link href={backHref}>
-              <ArrowLeft size={16} aria-hidden="true" />
-              Back to course
-            </Link>
-          </Button>
+          <ButtonLink
+            href={backHref}
+            variant="outline"
+            size="sm"
+            sx={{ gap: 0.75 }}
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+            Back to course
+          </ButtonLink>
         ) : null}
         <Box sx={{ minWidth: 0 }}>
           <Box
@@ -117,9 +119,9 @@ export default function LessonPageHeader({
         }}
       >
         <LessonNavigation navigation={navigation} />
-        <Button asChild variant="outline" size="sm">
-          <Link href="/learn">Exit</Link>
-        </Button>
+        <ButtonLink href="/learn" variant="outline" size="sm">
+          Exit
+        </ButtonLink>
       </Box>
     </Box>
   );

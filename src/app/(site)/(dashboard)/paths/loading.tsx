@@ -15,17 +15,17 @@ export default function PathsLoading() {
         py: 5,
       }}
     >
-      <Skeleton variant="rounded" sx={{ height: 32, width: 224 }} />
+      <Skeleton animation="pulse" variant="rounded" sx={{ height: 32, width: 224 }} />
       <Skeleton
-        variant="rounded"
+        animation="pulse" variant="rounded"
         sx={{ height: 16, width: "100%", maxWidth: 512 }}
       />
       <Skeleton
-        variant="rounded"
+        animation="pulse" variant="rounded"
         sx={{ height: 192, borderRadius: "16px" }}
       />
       <Skeleton
-        variant="rounded"
+        animation="pulse" variant="rounded"
         sx={{ height: 192, borderRadius: "16px" }}
       />
     </Box>

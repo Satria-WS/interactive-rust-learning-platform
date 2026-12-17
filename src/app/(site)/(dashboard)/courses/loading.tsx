@@ -15,13 +15,13 @@ export default function CoursesLoading() {
         py: 5,
       }}
     >
-      <Skeleton variant="rounded" sx={{ height: 32, width: 256 }} />
+      <Skeleton animation="pulse" variant="rounded" sx={{ height: 32, width: 256 }} />
       <Skeleton
-        variant="rounded"
+        animation="pulse" variant="rounded"
         sx={{ height: 16, width: "100%", maxWidth: 448 }}
       />
       <Skeleton
-        variant="rounded"
+        animation="pulse" variant="rounded"
         sx={{ height: 96, width: "100%", borderRadius: "16px" }}
       />
       <Box
@@ -35,11 +35,11 @@ export default function CoursesLoading() {
         }}
       >
         <Skeleton
-          variant="rounded"
+          animation="pulse" variant="rounded"
           sx={{ height: 208, borderRadius: "16px" }}
         />
         <Skeleton
-          variant="rounded"
+          animation="pulse" variant="rounded"
           sx={{ height: 208, borderRadius: "16px" }}
         />
       </Box>

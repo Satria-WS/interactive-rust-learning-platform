@@ -1,11 +1,10 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { DifficultyBadge } from "@/components/ui/difficulty-badge";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -49,19 +48,15 @@ export default async function LearningPathPage({
           description={path.description}
           actions={
             <>
-              <Button asChild variant="outline">
-                <Link href="/paths">
-                  <ArrowLeft aria-hidden="true" />
-                  All paths
-                </Link>
-              </Button>
+              <ButtonLink href="/paths" variant="outline">
+                <ArrowLeft aria-hidden="true" />
+                All paths
+              </ButtonLink>
               {path.nextLesson ? (
-                <Button asChild>
-                  <Link href={`/workspace/${path.nextLesson.lessonSlug}`}>
-                    Continue path
-                    <ArrowRight aria-hidden="true" />
-                  </Link>
-                </Button>
+                <ButtonLink href={`/workspace/${path.nextLesson.lessonSlug}`}>
+                  Continue path
+                  <ArrowRight aria-hidden="true" />
+                </ButtonLink>
               ) : null}
             </>
           }
@@ -252,9 +247,9 @@ export default async function LearningPathPage({
               title="This path has no published courses"
               description="Check back soon, or browse the course catalog."
               action={
-                <Button asChild variant="outline">
-                  <Link href="/courses">Browse courses</Link>
-                </Button>
+                <ButtonLink href="/courses" variant="outline">
+                  Browse courses
+                </ButtonLink>
               }
             />
           )}

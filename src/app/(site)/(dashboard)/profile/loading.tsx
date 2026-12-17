@@ -15,8 +15,8 @@ export default function ProfileLoading() {
         py: 5,
       }}
     >
-      <Skeleton variant="rounded" sx={{ height: 32, width: 192 }} />
-      <Skeleton variant="rounded" sx={{ height: 16, width: 256 }} />
+      <Skeleton animation="pulse" variant="rounded" sx={{ height: 32, width: 192 }} />
+      <Skeleton animation="pulse" variant="rounded" sx={{ height: 16, width: 256 }} />
       <Box
         sx={{
           display: "grid",
@@ -31,17 +31,17 @@ export default function ProfileLoading() {
         {Array.from({ length: 4 }).map((_, index) => (
           <Skeleton
             key={index}
-            variant="rounded"
+            animation="pulse" variant="rounded"
             sx={{ height: 112, borderRadius: "16px" }}
           />
         ))}
       </Box>
       <Skeleton
-        variant="rounded"
+        animation="pulse" variant="rounded"
         sx={{ height: 192, borderRadius: "16px" }}
       />
       <Skeleton
-        variant="rounded"
+        animation="pulse" variant="rounded"
         sx={{ height: 256, borderRadius: "16px" }}
       />
     </Box>

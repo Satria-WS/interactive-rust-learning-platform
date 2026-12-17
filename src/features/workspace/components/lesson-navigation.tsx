@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import Box from "@mui/material/Box";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import type { LessonNavigation as LessonNavigationData } from "@/types/lesson-navigation";
 
 const hiddenOnMobile = { display: { xs: "none", sm: "inline" } } as const;
@@ -33,18 +32,19 @@ export default function LessonNavigation({
       }}
     >
       {previous ? (
-        <Button asChild variant="outline" size="sm" sx={{ gap: 0.75 }}>
-          <Link
-            href={`/workspace/${previous.slug}`}
-            title={previous.title}
-            aria-label={`Previous lesson: ${previous.title}`}
-          >
-            <ArrowLeft size={16} aria-hidden="true" />
-            <Box component="span" sx={hiddenOnMobile}>
-              Previous
-            </Box>
-          </Link>
-        </Button>
+        <ButtonLink
+          href={`/workspace/${previous.slug}`}
+          title={previous.title}
+          aria-label={`Previous lesson: ${previous.title}`}
+          variant="outline"
+          size="sm"
+          sx={{ gap: 0.75 }}
+        >
+          <ArrowLeft size={16} aria-hidden="true" />
+          <Box component="span" sx={hiddenOnMobile}>
+            Previous
+          </Box>
+        </ButtonLink>
       ) : (
         <Button variant="outline" size="sm" disabled aria-label="No previous lesson">
           <ArrowLeft size={16} aria-hidden="true" />
@@ -54,18 +54,19 @@ export default function LessonNavigation({
         </Button>
       )}
       {next ? (
-        <Button asChild variant="outline" size="sm" sx={{ gap: 0.75 }}>
-          <Link
-            href={`/workspace/${next.slug}`}
-            title={next.title}
-            aria-label={`Next lesson: ${next.title}`}
-          >
-            <Box component="span" sx={hiddenOnMobile}>
-              Next
-            </Box>
-            <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        </Button>
+        <ButtonLink
+          href={`/workspace/${next.slug}`}
+          title={next.title}
+          aria-label={`Next lesson: ${next.title}`}
+          variant="outline"
+          size="sm"
+          sx={{ gap: 0.75 }}
+        >
+          <Box component="span" sx={hiddenOnMobile}>
+            Next
+          </Box>
+          <ArrowRight size={16} aria-hidden="true" />
+        </ButtonLink>
       ) : (
         <Button variant="outline" size="sm" disabled aria-label="No next lesson">
           <Box component="span" sx={hiddenOnMobile}>

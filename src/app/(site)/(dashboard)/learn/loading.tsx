@@ -16,10 +16,10 @@ export default function LearnLoading() {
       }}
     >
       <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
-        <Skeleton variant="rounded" sx={{ height: 12, width: 192 }} />
-        <Skeleton variant="rounded" sx={{ height: 32, width: 320 }} />
+        <Skeleton animation="pulse" variant="rounded" sx={{ height: 12, width: 192 }} />
+        <Skeleton animation="pulse" variant="rounded" sx={{ height: 32, width: 320 }} />
         <Skeleton
-          variant="rounded"
+          animation="pulse" variant="rounded"
           sx={{ height: 16, width: "100%", maxWidth: 576 }}
         />
       </Box>
@@ -44,19 +44,19 @@ export default function LearnLoading() {
               p: 3,
             }}
           >
-            <Skeleton variant="rounded" sx={{ height: 12, width: 80 }} />
+            <Skeleton animation="pulse" variant="rounded" sx={{ height: 12, width: 80 }} />
             <Skeleton
-              variant="rounded"
+              animation="pulse" variant="rounded"
               sx={{ mt: 1.5, height: 32, width: 64 }}
             />
             <Skeleton
-              variant="rounded"
+              animation="pulse" variant="rounded"
               sx={{ mt: 1, height: 12, width: 128 }}
             />
           </Box>
         ))}
       </Box>
-      <Skeleton variant="rounded" sx={{ height: 160, width: "100%", borderRadius: "16px" }} />
+      <Skeleton animation="pulse" variant="rounded" sx={{ height: 160, width: "100%", borderRadius: "16px" }} />
       <Box
         sx={{
           display: "grid",
@@ -67,8 +67,8 @@ export default function LearnLoading() {
           },
         }}
       >
-        <Skeleton variant="rounded" sx={{ height: 224, width: "100%", borderRadius: "16px" }} />
-        <Skeleton variant="rounded" sx={{ height: 224, width: "100%", borderRadius: "16px" }} />
+        <Skeleton animation="pulse" variant="rounded" sx={{ height: 224, width: "100%", borderRadius: "16px" }} />
+        <Skeleton animation="pulse" variant="rounded" sx={{ height: 224, width: "100%", borderRadius: "16px" }} />
       </Box>
     </Box>
   );

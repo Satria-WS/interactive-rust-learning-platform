@@ -1,5 +1,5 @@
 import Box from "@mui/material/Box";
-import CircularProgress from "@mui/material/CircularProgress";
+import Skeleton from "@mui/material/Skeleton";
 
 export default function Loading() {
   return (
@@ -8,13 +8,28 @@ export default function Loading() {
       aria-live="polite"
       sx={{
         display: "flex",
+        flexDirection: "column",
         minHeight: "100dvh",
-        alignItems: "center",
-        justifyContent: "center",
         backgroundColor: "background.default",
       }}
     >
-      <CircularProgress size={32} thickness={5} sx={{ color: "primary.main" }} aria-hidden="true" />
+      <Box
+        sx={{
+          mx: "auto",
+          width: "100%",
+          maxWidth: "56rem",
+          display: "flex",
+          flexDirection: "column",
+          gap: 3,
+          px: { xs: 2, sm: 3 },
+          py: 5,
+        }}
+      >
+        <Skeleton animation="pulse" variant="rounded" sx={{ height: 32, width: 256 }} />
+        <Skeleton animation="pulse" variant="rounded" sx={{ height: 16, width: "100%", maxWidth: 448 }} />
+        <Skeleton animation="pulse" variant="rounded" sx={{ height: 192, width: "100%", borderRadius: "16px" }} />
+        <Skeleton animation="pulse" variant="rounded" sx={{ height: 256, width: "100%", borderRadius: "16px" }} />
+      </Box>
       <Box
         component="span"
         sx={{

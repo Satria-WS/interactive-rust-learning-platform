@@ -6,7 +6,7 @@ import Link from "@mui/material/Link";
 
 import NextLink from "@/components/layout/mui-link";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { PasswordInput } from "@/components/ui/password-input";
 import { resetPasswordAction } from "@/features/auth/actions/reset-password";
@@ -20,9 +20,9 @@ export function ResetPasswordForm({ token }: { token: string }) {
         <Alert variant="danger" title="This reset link is incomplete">
           The link is missing its reset token. Request a new link to continue.
         </Alert>
-        <Button asChild sx={{ width: "100%" }}>
-          <NextLink href="/forgot-password">Request a new link</NextLink>
-        </Button>
+        <ButtonLink href="/forgot-password" sx={{ width: "100%" }}>
+          Request a new link
+        </ButtonLink>
         <Box
           component="p"
           sx={{

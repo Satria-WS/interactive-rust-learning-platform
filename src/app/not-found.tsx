@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { Compass } from "lucide-react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
@@ -76,12 +75,10 @@ export default function NotFound() {
           gap: 1.5,
         }}
       >
-        <Button asChild>
-          <Link href="/">Go home</Link>
-        </Button>
-        <Button asChild variant="outline">
-          <Link href="/learn">Back to Learn</Link>
-        </Button>
+        <ButtonLink href="/">Go home</ButtonLink>
+        <ButtonLink href="/learn" variant="outline">
+          Back to Learn
+        </ButtonLink>
       </Box>
     </Box>
   );

@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Box from "@mui/material/Box";
+import Skeleton from "@mui/material/Skeleton";
 import Typography from "@mui/material/Typography";
 import { styled } from "@mui/material/styles";
 import {
@@ -22,7 +22,7 @@ import {
 } from "react-resizable-panels";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -567,11 +567,9 @@ export default function WorkspaceShell({
               </Badge>
             ) : null}
             {completed && navigation.next ? (
-              <Button asChild size="sm">
-                <Link href={`/workspace/${navigation.next.slug}`}>
-                  Next lesson →
-                </Link>
-              </Button>
+              <ButtonLink size="sm" href={`/workspace/${navigation.next.slug}`}>
+                Next lesson →
+              </ButtonLink>
             ) : null}
           </Box>
         </Box>
@@ -718,24 +716,48 @@ export default function WorkspaceShell({
       />
 
       {!mounted ? (
-        <Box
-          sx={{
-            display: "flex",
-            minHeight: 0,
-            flex: 1,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
+        <Box sx={{ display: "flex", minHeight: 0, flex: 1, gap: 1 }}>
           <Box
-            component="span"
             sx={{
-              display: "inline-flex",
-              color: "primary.main",
-              animation: "spin 1s linear infinite",
+              flex: 26,
+              minWidth: 0,
+              p: 2,
+              display: "flex",
+              flexDirection: "column",
+              gap: 1.5,
             }}
           >
-            <Loader2 size={24} aria-label="Loading workspace" />
+            <Skeleton animation="pulse" variant="rounded" sx={{ height: 12, width: 96 }} />
+            <Skeleton animation="pulse" variant="rounded" sx={{ height: 32, width: "80%" }} />
+            <Skeleton animation="pulse" variant="rounded" sx={{ height: 16, width: "100%" }} />
+            <Skeleton animation="pulse" variant="rounded" sx={{ height: 16, width: "100%" }} />
+            <Skeleton animation="pulse" variant="rounded" sx={{ height: 128, width: "100%", borderRadius: "16px" }} />
+          </Box>
+          <Box
+            sx={{
+              flex: 48,
+              minWidth: 0,
+              p: 2,
+              display: "flex",
+              flexDirection: "column",
+              gap: 1.5,
+            }}
+          >
+            <Skeleton animation="pulse" variant="rounded" sx={{ height: 12, width: 96 }} />
+            <Skeleton animation="pulse" variant="rounded" sx={{ height: "100%", width: "100%", borderRadius: "16px" }} />
+          </Box>
+          <Box
+            sx={{
+              flex: 26,
+              minWidth: 0,
+              p: 2,
+              display: "flex",
+              flexDirection: "column",
+              gap: 1.5,
+            }}
+          >
+            <Skeleton animation="pulse" variant="rounded" sx={{ height: 12, width: 96 }} />
+            <Skeleton animation="pulse" variant="rounded" sx={{ height: 96, width: "100%", borderRadius: "16px" }} />
           </Box>
         </Box>
       ) : isMobile ? (
@@ -814,15 +836,11 @@ export default function WorkspaceShell({
               Stay here
             </Button>
             {navigation.next ? (
-              <Button asChild>
-                <Link href={`/workspace/${navigation.next.slug}`}>
-                  Next lesson →
-                </Link>
-              </Button>
+              <ButtonLink href={`/workspace/${navigation.next.slug}`}>
+                Next lesson →
+              </ButtonLink>
             ) : (
-              <Button asChild>
-                <Link href="/learn">Back to Learn</Link>
-              </Button>
+              <ButtonLink href="/learn">Back to Learn</ButtonLink>
             )}
           </DialogFooter>
         </DialogContent>

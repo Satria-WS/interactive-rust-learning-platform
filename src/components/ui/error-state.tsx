@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { AlertTriangle, ArrowLeft, RotateCcw } from "lucide-react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 
 export function ErrorState({
   title = "Something went wrong",
@@ -82,12 +81,10 @@ export function ErrorState({
             Try again
           </Button>
         ) : null}
-        <Button asChild variant="outline">
-          <Link href={backHref}>
-            <ArrowLeft aria-hidden="true" />
-            {backLabel}
-          </Link>
-        </Button>
+        <ButtonLink href={backHref} variant="outline">
+          <ArrowLeft aria-hidden="true" />
+          {backLabel}
+        </ButtonLink>
       </Box>
     </Box>
   );

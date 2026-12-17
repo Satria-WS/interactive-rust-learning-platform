@@ -1,9 +1,8 @@
-import Link from "next/link";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { DifficultyBadge } from "@/components/ui/difficulty-badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LessonTypeBadge } from "@/components/ui/lesson-type-badge";
@@ -49,9 +48,9 @@ export default async function AdminCoursesPage() {
         title="Admin studio"
         description="Create courses and modules, then author lessons and their private test harnesses. New courses start as drafts."
         actions={
-          <Button asChild variant="outline">
-            <Link href="/courses">View learner catalog</Link>
-          </Button>
+          <ButtonLink href="/courses" variant="outline">
+            View learner catalog
+          </ButtonLink>
         }
       />
 
@@ -305,11 +304,13 @@ export default async function AdminCoursesPage() {
                               />
                             ) : null}
                             {lesson.slug ? (
-                              <Button asChild size="sm" variant="ghost">
-                                <Link href={`/workspace/${lesson.slug}?preview=1`}>
-                                  Preview as learner
-                                </Link>
-                              </Button>
+                              <ButtonLink
+                                size="sm"
+                                variant="ghost"
+                                href={`/workspace/${lesson.slug}?preview=1`}
+                              >
+                                Preview as learner
+                              </ButtonLink>
                             ) : null}
                           </Box>
                           {lesson.lessonType === "QUIZ" ? (

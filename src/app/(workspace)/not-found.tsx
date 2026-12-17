@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { Compass } from "lucide-react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 
 export default function WorkspaceNotFound() {
   return (
@@ -64,12 +63,10 @@ export default function WorkspaceNotFound() {
           gap: 1.5,
         }}
       >
-        <Button asChild>
-          <Link href="/learn">Back to Learn</Link>
-        </Button>
-        <Button asChild variant="outline">
-          <Link href="/courses">Browse courses</Link>
-        </Button>
+        <ButtonLink href="/learn">Back to Learn</ButtonLink>
+        <ButtonLink href="/courses" variant="outline">
+          Browse courses
+        </ButtonLink>
       </Box>
     </Box>
   );

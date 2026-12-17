@@ -1,12 +1,11 @@
-﻿import Link from "next/link";
-import { notFound } from "next/navigation";
+﻿import { notFound } from "next/navigation";
 import Box from "@mui/material/Box";
 import AppLink from "@/components/layout/app-link";
 import Typography from "@mui/material/Typography";
 import { ArrowLeft, ArrowRight, CheckCircle2, Circle } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DifficultyBadge } from "@/components/ui/difficulty-badge";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -89,19 +88,15 @@ export default async function CourseDetailPage({
           description={course.description}
           actions={
             <>
-              <Button asChild variant="outline">
-                <Link href="/courses">
-                  <ArrowLeft aria-hidden="true" />
-                  All courses
-                </Link>
-              </Button>
+              <ButtonLink href="/courses" variant="outline">
+                <ArrowLeft aria-hidden="true" />
+                All courses
+              </ButtonLink>
               {nextLesson ? (
-                <Button asChild>
-                  <Link href={`/workspace/${nextLesson.lesson.slug}`}>
-                    {completed === 0 ? "Start course" : "Continue course"}
-                    <ArrowRight aria-hidden="true" />
-                  </Link>
-                </Button>
+                <ButtonLink href={`/workspace/${nextLesson.lesson.slug}`}>
+                  {completed === 0 ? "Start course" : "Continue course"}
+                  <ArrowRight aria-hidden="true" />
+                </ButtonLink>
               ) : null}
             </>
           }
@@ -251,9 +246,9 @@ export default async function CourseDetailPage({
           </Box>
           <Button type="submit">Apply filters</Button>
           {difficultyFilter || statusFilter ? (
-            <Button asChild variant="outline">
-              <Link href={`/courses/${course.slug}`}>Clear</Link>
-            </Button>
+            <ButtonLink href={`/courses/${course.slug}`} variant="outline">
+              Clear
+            </ButtonLink>
           ) : null}
         </Box>
 

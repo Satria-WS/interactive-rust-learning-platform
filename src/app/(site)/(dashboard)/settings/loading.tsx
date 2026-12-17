@@ -15,14 +15,14 @@ export default function SettingsLoading() {
         py: 5,
       }}
     >
-      <Skeleton variant="rounded" sx={{ height: 32, width: 160 }} />
-      <Skeleton variant="rounded" sx={{ height: 16, width: 288 }} />
+      <Skeleton animation="pulse" variant="rounded" sx={{ height: 32, width: 160 }} />
+      <Skeleton animation="pulse" variant="rounded" sx={{ height: 16, width: 288 }} />
       <Skeleton
-        variant="rounded"
+        animation="pulse" variant="rounded"
         sx={{ height: 224, borderRadius: "16px" }}
       />
       <Skeleton
-        variant="rounded"
+        animation="pulse" variant="rounded"
         sx={{ height: 160, borderRadius: "16px" }}
       />
     </Box>

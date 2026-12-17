@@ -1,9 +1,8 @@
 import Box from "@mui/material/Box";
 
 import AppLink from "@/components/layout/app-link";
-import NextLink from "@/components/layout/mui-link";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DifficultyBadge } from "@/components/ui/difficulty-badge";
 import { Progress } from "@/components/ui/progress";
@@ -68,11 +67,12 @@ export function LearningPathCard({ path }: { path: LearningPathProgress }) {
         <Progress value={path.percentage} aria-label={`${path.title} progress`} />
         <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1.5 }}>
           {path.nextLesson ? (
-            <Button asChild size="sm">
-              <NextLink href={`/workspace/${path.nextLesson.lessonSlug}`}>
-                {path.completedLessons > 0 ? "Continue path" : "Start path"}
-              </NextLink>
-            </Button>
+            <ButtonLink
+              href={`/workspace/${path.nextLesson.lessonSlug}`}
+              size="sm"
+            >
+              {path.completedLessons > 0 ? "Continue path" : "Start path"}
+            </ButtonLink>
           ) : path.isComplete ? (
             <Badge variant="success">Path complete</Badge>
           ) : (

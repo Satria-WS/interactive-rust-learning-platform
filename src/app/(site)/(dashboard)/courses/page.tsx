@@ -1,10 +1,9 @@
-﻿import Link from "next/link";
-import Box from "@mui/material/Box";
+﻿import Box from "@mui/material/Box";
 import AppLink from "@/components/layout/app-link";
 import Typography from "@mui/material/Typography";
 import { Search } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DifficultyBadge } from "@/components/ui/difficulty-badge";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -60,9 +59,9 @@ export default async function CoursesPage({
           title="Course catalog"
           description="Search published Rust courses and filter by difficulty. Open a course to see its full lesson outline."
           actions={
-            <Button asChild variant="outline">
-              <Link href="/paths">Browse learning paths</Link>
-            </Button>
+            <ButtonLink href="/paths" variant="outline">
+              Browse learning paths
+            </ButtonLink>
           }
         />
 
@@ -145,9 +144,9 @@ export default async function CoursesPage({
           </Box>
           <Button type="submit">Search</Button>
           {query || difficulty ? (
-            <Button asChild variant="outline">
-              <Link href="/courses">Clear</Link>
-            </Button>
+            <ButtonLink href="/courses" variant="outline">
+              Clear
+            </ButtonLink>
           ) : null}
         </Box>
 
@@ -231,17 +230,22 @@ export default async function CoursesPage({
                       gap: 1,
                     }}
                   >
-                    <Button asChild size="sm" variant="outline">
-                      <Link href={`/courses/${course.slug}`}>View course</Link>
-                    </Button>
+                    <ButtonLink
+                      size="sm"
+                      variant="outline"
+                      href={`/courses/${course.slug}`}
+                    >
+                      View course
+                    </ButtonLink>
                     {course.nextLesson ? (
-                      <Button asChild size="sm">
-                        <Link href={`/workspace/${course.nextLesson.slug}`}>
-                          {course.percentage === 100
-                            ? "Review course"
-                            : "Continue learning"}
-                        </Link>
-                      </Button>
+                      <ButtonLink
+                        size="sm"
+                        href={`/workspace/${course.nextLesson.slug}`}
+                      >
+                        {course.percentage === 100
+                          ? "Review course"
+                          : "Continue learning"}
+                      </ButtonLink>
                     ) : null}
                   </Box>
                 </Box>
@@ -260,9 +264,9 @@ export default async function CoursesPage({
             }
             action={
               query || difficulty ? (
-                <Button asChild variant="outline">
-                  <Link href="/courses">Clear filters</Link>
-                </Button>
+                <ButtonLink href="/courses" variant="outline">
+                  Clear filters
+                </ButtonLink>
               ) : undefined
             }
           />

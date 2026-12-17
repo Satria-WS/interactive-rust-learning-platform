@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { io } from "next/cache";
 
 import Box from "@mui/material/Box";
+import Skeleton from "@mui/material/Skeleton";
 
 import { SiteHeader } from "@/components/layout/site-header";
 import { SkipLink } from "@/components/layout/skip-link";
@@ -52,8 +53,19 @@ export default function SiteLayout({
               borderBottom: 1,
               borderColor: "divider",
               backgroundColor: "background.default",
+              display: "flex",
+              alignItems: "center",
+              width: "100%",
+              maxWidth: 1152,
+              mx: "auto",
+              px: { xs: 2, sm: 3 },
+              gap: 1.5,
             }}
-          />
+          >
+            <Skeleton animation="pulse" variant="rounded" sx={{ height: 20, width: 96 }} />
+            <Skeleton animation="pulse" variant="rounded" sx={{ height: 12, width: 160 }} />
+            <Skeleton animation="pulse" variant="rounded" sx={{ height: 24, width: 64, ml: "auto" }} />
+          </Box>
         }
       >
         <SessionSiteHeader />

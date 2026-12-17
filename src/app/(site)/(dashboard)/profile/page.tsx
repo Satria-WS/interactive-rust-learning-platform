@@ -1,9 +1,8 @@
-import Link from "next/link";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { Progress } from "@/components/ui/progress";
@@ -78,9 +77,9 @@ export default async function ProfilePage() {
         title={session.user.name}
         description={session.user.email}
         actions={
-          <Button asChild variant="outline">
-            <Link href="/settings">Settings</Link>
-          </Button>
+          <ButtonLink href="/settings" variant="outline">
+            Settings
+          </ButtonLink>
         }
       />
 

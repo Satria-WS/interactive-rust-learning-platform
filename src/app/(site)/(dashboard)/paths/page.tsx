@@ -1,7 +1,6 @@
-import Link from "next/link";
 import Box from "@mui/material/Box";
 
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
@@ -27,9 +26,9 @@ export default async function PathsPage() {
           title="Learning paths"
           description="Follow a curated sequence of courses. Path progress is calculated from the lessons you complete inside every course."
           actions={
-            <Button asChild variant="outline">
-              <Link href="/courses">Browse courses</Link>
-            </Button>
+            <ButtonLink href="/courses" variant="outline">
+              Browse courses
+            </ButtonLink>
           }
         />
 
@@ -46,9 +45,9 @@ export default async function PathsPage() {
               title="No learning paths available"
               description="Paths are still being prepared. Browse the course catalog in the meantime."
               action={
-                <Button asChild variant="outline">
-                  <Link href="/courses">Browse courses</Link>
-                </Button>
+                <ButtonLink href="/courses" variant="outline">
+                  Browse courses
+                </ButtonLink>
               }
             />
           ) : null}

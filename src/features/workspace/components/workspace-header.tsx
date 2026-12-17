@@ -5,7 +5,7 @@ import Box from "@mui/material/Box";
 import { Flame, Menu, Settings, Sparkles, UserRound } from "lucide-react";
 
 import NextLink from "@/components/layout/mui-link";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Sheet } from "@/components/ui/sheet";
 import { calculateLevel } from "@/lib/gamification";
@@ -277,14 +277,14 @@ export default function WorkspaceHeader({
           </Box>
         </Box>
 
-        <Button
-          asChild
+        <ButtonLink
+          href="/learn"
           variant="outline"
           size="sm"
           sx={{ display: { xs: "none", md: "inline-flex" } }}
         >
-          <NextLink href="/learn">Exit</NextLink>
-        </Button>
+          Exit
+        </ButtonLink>
 
         <Button
           type="button"

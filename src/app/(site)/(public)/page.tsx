@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   BookOpen,
   CheckCircle2,
@@ -13,7 +12,7 @@ import Typography from "@mui/material/Typography";
 
 import AppLink from "@/components/layout/app-link";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
 const FEATURES = [
@@ -100,12 +99,12 @@ export default function Home() {
               actually pass.
             </Typography>
             <Box sx={{ mt: 4, display: "flex", flexWrap: "wrap", gap: 1.5 }}>
-              <Button asChild size="lg">
-                <Link href="/register">Start learning</Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link href="/syllabus">View syllabus</Link>
-              </Button>
+              <ButtonLink href="/register" size="lg">
+                Start learning
+              </ButtonLink>
+              <ButtonLink href="/syllabus" size="lg" variant="outline">
+                View syllabus
+              </ButtonLink>
             </Box>
             <Typography component="p" sx={{ mt: 2, fontSize: "0.875rem", color: "text.secondary" }}>
               Already learning?{" "}
@@ -348,9 +347,9 @@ export default function Home() {
               you create an account.
             </Typography>
           </Box>
-          <Button asChild variant="outline" size="lg">
-            <Link href="/syllabus">Browse the syllabus</Link>
-          </Button>
+          <ButtonLink href="/syllabus" variant="outline" size="lg">
+            Browse the syllabus
+          </ButtonLink>
         </Box>
       </Box>
     </>
