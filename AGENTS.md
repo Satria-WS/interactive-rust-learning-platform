@@ -1,42 +1,3 @@
-<!-- BEGIN:nextjs-agent-rules -->
-
-## This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
-
-<!-- BEGIN:nextjs-agent-upgrade -->
-
-## Next.js upgrade reminders
-
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
-
-<!-- END:nextjs-agent-upgrade -->
-
-<!-- BEGIN:nextjs-agent-feedback -->
-
-## Report Next.js feedback
-
-The project owner enabled `experimental.agentFeedback`, authorizing this feedback pass. When enabled, `next dev` writes this block and restores it if removed. Commit `AGENTS.md` with your work to keep the tree clean.
-
-During the current user request, retain anonymized facts as feedback candidates for meaningful or recurring Next.js issues:
-
-- Crashes, hangs, OOMs, or unexpected slowness
-- Incorrect behavior, output, errors, or diagnostics
-- Missing, unclear, or conflicting documentation
-- Unexpected CLI, codemod, Skill, or upgrade behavior and non-obvious workarounds
-
-Continue the current user request without reporting immediately. Routine debugging is not feedback. Verify changes before retaining them as feedback candidates. Never retain code, logs, paths, URLs, secrets, personal information, or project-specific data.
-
-Retain qualifying friction even if it is later fixed or worked around; record the final outcome during the reporting pass.
-
-Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
-
-<!-- END:nextjs-agent-feedback -->
-
 # KaratRust — interactive Rust learning platform
 
 Single-repo Next.js 16.5.1 (App Router) full-stack app: structured lessons, in-browser Monaco Rust editor, XP/streak/level/achievement gamification, learning paths, and an admin curriculum studio. Auth is Better Auth over Prisma (SQLite locally; PostgreSQL for production). Student code runs remotely through the Rust Playground API — `src/lib/rust-runner.ts` is the only execution boundary.
@@ -46,16 +7,16 @@ Single-repo Next.js 16.5.1 (App Router) full-stack app: structured lessons, in-b
 - `npm run check` — typecheck → lint → unit tests, in that order. Run before declaring work done.
 - Single test file: `npx vitest run src/lib/streak.test.ts`; single test: `npx vitest run -t "<name>"`. Full unit suite: `npm run test:run` (watch: `npm test`).
 - E2E: `npm run test:e2e` — Playwright, chromium only; auto-starts or reuses `npm run dev` at `http://127.0.0.1:3000`. If the browser is missing: `npx playwright install chromium`.
-- Setup: `npm install` (Node.js 20+; CI pins 20; `postinstall` runs `prisma generate`), copy `.env.example` to `.env` and fill in `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `RUST_RUNNER_URL`, `RUST_RUNNER_WS_URL`, then `npm run db:deploy`, `npm run db:seed`, `npm run db:seed:badges`.
+- Setup: `npm install` (Node.js 20+; CI pins 20), copy `.env.example` to `.env` and fill in `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `RUST_RUNNER_URL`, `RUST_RUNNER_WS_URL`, then `npm run db:deploy`, `npm run db:seed`, `npm run db:seed:badges`.
 - Schema changes: `npm run db:migrate` creates a migration; `npm run db:deploy` applies. Migrations are the source of truth — never `prisma db push`.
 - Seed verification (`npx tsx prisma/verify-rust-fundamentals.ts`, `verify-practice-exercises.ts`, `verify-practice-catalog-seed.ts`) runs every solution through the live Playground — takes several minutes; an occasional `This operation was aborted` is the 12s network timeout, not a failure — rerun to confirm.
-- CI (`.github/workflows/ci.yml`, Node 20, `file:./ci.db`): quality job (typecheck, lint, unit tests, migrate deploy, both seeds, production build) → e2e job.
+- CI (`.github/workflows/ci.yml`, Node 20, `file:./ci.db`): quality job (typecheck, lint, unit tests, migrate deploy, both seeds, production build) → e2e job. Jobs run on separate runners, so the e2e job must seed its own `ci.db` (migrate deploy + both seeds) before `npm run test:e2e` — workspace E2E tests need seeded lessons.
 
 ## Version guardrails
 
 - Zod v4 (`^4.6.7`) — v4 APIs only, no v3 deprecated methods.
 - MUI v9 + Emotion via subpath imports (`@mui/material/Button`); root `@mui/material` imports are forbidden by `architecture.test.ts`. Theme/tokens: `src/lib/mui-theme.ts` + `src/app/globals.css`; Geist Sans/Mono; no arbitrary hex in feature components.
-- Tailwind/Radix/Sonner/CVA/clsx are intentionally removed — reintroducing any of them (imports, utilities, or package.json entries) fails `architecture.test.ts`. Style with MUI `sx`/theme tokens; animations transform/opacity-only.
+- Tailwind/Radix/Sonner/CVA/clsx are intentionally removed — reintroducing any of them fails `architecture.test.ts`. Style with MUI `sx`/theme tokens; animations transform/opacity-only.
 - Vitest stays on 3.x — Vitest 5 requires `@types/node` ≥ 22 but this repo uses ^20 (npm peer conflict).
 
 ## Next.js 16.5 quirks
@@ -92,6 +53,7 @@ Single-repo Next.js 16.5.1 (App Router) full-stack app: structured lessons, in-b
 ## Testing quirks
 
 - No jsdom/testing-library: test client components with `renderToStaticMarkup`, stubbing `next/navigation` hooks via `vi.mock`. Interactive behavior (menus, navigation) is verified in the browser/E2E, not unit tests.
+- Disclosure/collapsible components (e.g. `CourseAccordion`) use native `<details>`/`<summary>` — assert collapsed state via the absence of the `open` attribute, never `aria-expanded`; anchor ordering assertions to `</summary>`, not `</button>`.
 - `prisma/challenge-specs.test.ts` and `prisma/practice-exercises.test.ts` pin seed invariants (76 challenges / 100 exercises, unique slugs, order, format) — seed content changes must keep them green.
 - `src/features/curriculum/queries/get-user-stats.ts.bak` is a dead leftover; the live query is `src/features/progress/queries/get-user-stats.ts`.
 

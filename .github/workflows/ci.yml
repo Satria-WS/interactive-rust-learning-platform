@@ -57,5 +57,7 @@ jobs:
       - run: npm ci
       - run: npx prisma generate
       - run: npx prisma migrate deploy
+      - run: npm run db:seed
+      - run: npm run db:seed:badges
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
