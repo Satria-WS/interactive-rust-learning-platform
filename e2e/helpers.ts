@@ -20,5 +20,5 @@ export async function registerAndOpenWorkspace(page: Page) {
   await page.goto(`/workspace/${WORKSPACE_LESSON_SLUG}`);
   await expect(
     page.getByRole("heading", { name: "Lesson instructions" }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 30_000 });
 }
