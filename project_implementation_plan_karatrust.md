@@ -357,7 +357,8 @@ export type ActionResponse<T = null> = {
 *Skip this section during local development. Execute only when Track A is complete and ready to deploy to Vercel + Neon PostgreSQL.*
 
 #### [PHASE 5] Neon PostgreSQL Migration & Vercel Deployment
-- [ ] **Step 5.1 (Database Switch):** Change `provider = "sqlite"` to `provider = "postgresql"` in `prisma/schema.prisma`.
-- [ ] **Step 5.2 (Neon Push & Seed):** Create a Neon project, copy the pooled connection string, then run `DATABASE_URL="postgresql://..." npx prisma db push` and `DATABASE_URL="postgresql://..." npx tsx prisma/seed.ts`.
+- [X] **Step 5.1 (PostgreSQL schema):** Keep SQLite for local development and CI; add a separate PostgreSQL Prisma schema and provider-specific migration history for production.
+- [X] **Step 5.2 (Migration baseline):** Generate the initial PostgreSQL migration from the current Prisma schema. Production changes must use `prisma migrate deploy`; do not use `prisma db push`.
 - [ ] **Step 5.3 (Serverless Timeout):** Add `export const maxDuration = 30;` to `src/app/(dashboard)/workspace/[lessonSlug]/page.tsx` so Vercel does not time out while awaiting Rust Playground API compilation.
-- [ ] **Step 5.4 (Deploy Vercel):** Push code to GitHub, import into Vercel, configure all production Environment Variables (`DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` set to Vercel domain, `RUST_RUNNER_URL`), and deploy.
+- [X] **Step 5.4 (CI/CD workflow):** Deploy to Vercel from GitHub Actions after CI/E2E passes on `main`; apply PostgreSQL migrations before deploying.
+- [ ] **Step 5.5 (Neon/Vercel setup and first deploy):** Configure pooled `DATABASE_URL` and direct `DIRECT_URL` in Vercel; configure `PRODUCTION_DATABASE_URL` (direct), Vercel credentials, and required app environment variables in GitHub/Vercel. Run the initial migrations, seed Neon once, and verify the production deployment.

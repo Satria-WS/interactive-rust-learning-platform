@@ -14,9 +14,13 @@
     "test:e2e": "playwright test",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
+    "db:migrate:postgres": "prisma migrate dev --schema prisma/postgres/schema.prisma",
+    "db:deploy:postgres": "prisma migrate deploy --schema prisma/postgres/schema.prisma",
     "db:seed": "tsx prisma/seed.ts",
     "db:seed:sync": "tsx prisma/seed.ts --sync",
     "db:seed:badges": "tsx prisma/seed-badges.ts",
+    "db:seed:postgres": "prisma generate --schema prisma/postgres/schema.prisma && tsx prisma/seed.ts && tsx prisma/seed-badges.ts",
+    "build:vercel": "prisma generate --schema prisma/postgres/schema.prisma && next build",
     "check": "npm run typecheck && npm run lint && npm run test:run"
   },
   "dependencies": {

@@ -59,6 +59,10 @@ npm run test:e2e
 
 GitHub Actions runs typecheck, lint, unit tests, production build, and Playwright smoke coverage for pushes and pull requests.
 
+After those checks pass on `main`, GitHub Actions deploys the production build to Vercel, applies pending PostgreSQL migrations, and additively seeds missing curriculum and badges. Configure these GitHub Actions secrets before merging to `main`: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, and `PRODUCTION_DATABASE_URL` (the direct/unpooled PostgreSQL connection string). Configure `DATABASE_URL` (the pooled Neon URL), `DIRECT_URL` (the direct Neon URL), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `RUST_RUNNER_URL`, and `RUST_RUNNER_WS_URL` in the Vercel project settings. The `production` GitHub environment can be configured with deployment protection rules or environment-scoped secrets. `vercel.json` disables Vercel's automatic Git deployment for `main` to prevent duplicate production deployments; Git-based deployments for other branches remain enabled.
+
+Local development and CI keep using `prisma/schema.prisma` with SQLite. Production uses `prisma/postgres/schema.prisma` and its separate PostgreSQL migration history; use `npm run db:migrate:postgres` to create PostgreSQL migrations and `npm run db:seed:postgres` to seed Neon manually when needed. The deploy workflow runs the additive seed automatically.
+
 ## Key commands
 
 - `npm run dev` - start the development server
