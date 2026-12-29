@@ -9,6 +9,26 @@ test("public landing page loads", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("landing lesson preview simulates a passing run and resets", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  const status = page.getByRole("main").getByRole("status");
+  await expect(status).toHaveText("Ready when you are");
+  await expect(page.getByRole("button", { name: "Run tests" })).toBeEnabled();
+
+  await page.getByRole("button", { name: "Run tests" }).click();
+  await expect(page.getByRole("button", { name: "Running…" })).toBeDisabled();
+  await expect(status).toHaveText("2 / 2 tests passed");
+  await expect(page.getByText("Hello, Rust!", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Run again" })).toBeEnabled();
+
+  await page.getByRole("button", { name: "Reset preview" }).click();
+  await expect(status).toHaveText("Ready when you are");
+  await expect(page.getByRole("button", { name: "Run tests" })).toBeEnabled();
+});
+
 test("public reference tabs keep the shared header mounted", async ({ page }) => {
   await page.goto("/");
 
