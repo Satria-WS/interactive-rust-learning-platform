@@ -5,6 +5,11 @@ import Typography from "@mui/material/Typography";
 import { alpha, type Theme } from "@mui/material/styles";
 import { CheckCircle2, Copy, Loader2, MinusCircle, XCircle } from "lucide-react";
 
+import {
+  LEARN_DISPLAY_FONT,
+  learnMix,
+  learnToken,
+} from "@/components/learn/learn-styles";
 import RustErrorExplainer from "@/components/rust-error-explainer";
 import { Button } from "@/components/ui/button";
 import { countTestResults, didAllTestsPass } from "@/lib/cargo-test";
@@ -12,17 +17,40 @@ import type {
   RustExecutionResult,
   RustTestStatus,
 } from "@/types/rust-execution";
+import {
+  workspaceClayButton,
+  workspaceClayInset,
+  workspaceClaySurface,
+} from "@/features/workspace/components/workspace-styles";
 
 type PendingStatus = "idle" | "run" | "submit";
 type TestTone = "success" | "danger" | "warning";
 
-function statusLabel(status: RustTestStatus): string {
+const headingSx = {
+  fontFamily: LEARN_DISPLAY_FONT,
+  fontSize: "1.05rem",
+  lineHeight: 1.2,
+  fontWeight: 700,
+  letterSpacing: "-0.01em",
+  color: learnToken("ink"),
+} as const;
+
+const paneSx = {
+  display: "flex",
+  height: "100%",
+  minHeight: 0,
+  flexDirection: "column",
+  gap: 1.25,
+  p: { xs: 1.25, md: 1 },
+} as const;
+
+function statusLabel(status: RustTestStatus) {
   if (status === "passed") return "passed";
   if (status === "ignored") return "ignored";
   return "failed";
 }
 
-function formatTestName(name: string): string {
+function formatTestName(name: string) {
   const lastSegment = name.split("::").at(-1) ?? name;
   return lastSegment
     .replace(/_/g, " ")
@@ -35,10 +63,10 @@ function toneColor(theme: Theme, tone: TestTone) {
   return theme.palette.warning.main;
 }
 
-function toneSoftBackground(theme: Theme, tone: TestTone) {
-  if (tone === "success") return theme.palette.successSoft;
-  if (tone === "danger") return theme.palette.dangerSoft;
-  return theme.palette.warningSoft;
+function toneSurface(tone: TestTone) {
+  if (tone === "success") return "mint" as const;
+  if (tone === "danger") return "coral" as const;
+  return "butter" as const;
 }
 
 function errorHeading(stderr: string) {
@@ -90,42 +118,31 @@ export default function TerminalOutputPane({
   if (status !== "idle") {
     return (
       <Box
-        sx={{
-          display: "flex",
-          height: "100%",
-          minHeight: 0,
-          flexDirection: "column",
-          p: 1.5,
-        }}
+        sx={paneSx}
         aria-busy="true"
         aria-live="polite"
       >
-        <Typography
-          component="h2"
-          sx={{ mb: 1.5, fontSize: "0.875rem", lineHeight: "1.25rem", fontWeight: 700 }}
-        >
+        <Typography component="h2" sx={{ ...headingSx, px: 0.5 }}>
           Output
         </Typography>
         <Box
           sx={{
+            ...workspaceClaySurface("surface"),
             display: "flex",
             alignItems: "center",
             gap: 1,
-            borderRadius: "0.5rem",
-            border: "1px solid",
-            borderColor: "divider",
-            bgcolor: "surfaceMuted",
-            p: 1.5,
+            borderRadius: "18px",
+            p: 1.75,
             fontSize: "0.875rem",
             lineHeight: "1.25rem",
-            color: "text.secondary",
+            color: learnToken("ink-soft"),
           }}
         >
           <Box
             component="span"
             sx={{
               display: "inline-flex",
-              color: "primary.main",
+              color: learnToken("tangerine"),
               animation: "spin 1s linear infinite",
             }}
           >
@@ -139,27 +156,36 @@ export default function TerminalOutputPane({
 
   if (!result) {
     return (
-      <Box
-        sx={{
-          display: "flex",
-          height: "100%",
-          minHeight: 0,
-          flexDirection: "column",
-          p: 1.5,
-        }}
-      >
-        <Typography
-          component="h2"
-          sx={{ mb: 1.5, fontSize: "0.875rem", lineHeight: "1.25rem", fontWeight: 700 }}
-        >
+      <Box sx={paneSx}>
+        <Typography component="h2" sx={{ ...headingSx, px: 0.5 }}>
           Output
         </Typography>
-        <Typography
-          component="p"
-          sx={{ fontSize: "0.875rem", lineHeight: "1.25rem", color: "text.secondary" }}
+        <Box
+          sx={{
+            ...workspaceClaySurface("surface"),
+            display: "flex",
+            minHeight: 120,
+            flex: 1,
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: "22px",
+            p: 2,
+            textAlign: "center",
+          }}
         >
-          Run your code to see output here.
-        </Typography>
+          <Typography
+            component="p"
+            sx={{
+              maxWidth: "16rem",
+              fontSize: "0.875rem",
+              lineHeight: 1.6,
+              fontWeight: 500,
+              color: learnToken("ink-soft"),
+            }}
+          >
+            Run your code to see output here.
+          </Typography>
+        </Box>
       </Box>
     );
   }
@@ -194,11 +220,7 @@ export default function TerminalOutputPane({
   return (
     <Box
       sx={{
-        display: "flex",
-        height: "100%",
-        minHeight: 0,
-        flexDirection: "column",
-        p: 1.5,
+        ...paneSx,
         animation:
           outcome === "passed"
             ? "result-pop 450ms ease-out"
@@ -210,22 +232,31 @@ export default function TerminalOutputPane({
     >
       <Box
         sx={{
-          mb: 1.5,
           display: "flex",
           flexWrap: "wrap",
           alignItems: "center",
           justifyContent: "space-between",
           gap: 1,
+          px: 0.5,
         }}
       >
-        <Typography
-          component="h2"
-          sx={{ fontSize: "0.875rem", lineHeight: "1.25rem", fontWeight: 700 }}
-        >
+        <Typography component="h2" sx={headingSx}>
           Output
         </Typography>
         {hasOutput ? (
-          <Button type="button" size="sm" variant="ghost" onClick={() => void copyOutput()}>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={() => void copyOutput()}
+            sx={{
+              ...workspaceClayButton({ secondary: true }),
+              minHeight: 30,
+              px: 1.25,
+              py: 0.5,
+              fontSize: "0.75rem",
+            }}
+          >
             <Copy size={16} aria-hidden="true" />
             Copy
           </Button>
@@ -235,16 +266,14 @@ export default function TerminalOutputPane({
         <Box
           component="section"
           aria-label="Test results"
-          sx={{ mb: 1.5, display: "flex", flexDirection: "column", gap: 1.5 }}
+          sx={{ display: "flex", flexDirection: "column", gap: 1.25 }}
         >
           <Box
-            sx={(theme) => ({
-              borderRadius: "0.5rem",
-              border: "1px solid",
-              borderColor: alpha(toneColor(theme, testTone), 0.3),
-              bgcolor: toneSoftBackground(theme, testTone),
-              p: 2,
-            })}
+            sx={{
+              ...workspaceClaySurface(toneSurface(testTone)),
+              borderRadius: "20px",
+              p: 1.75,
+            }}
           >
             <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.5 }}>
               <Box
@@ -267,7 +296,10 @@ export default function TerminalOutputPane({
               <Box sx={{ minWidth: 0, flex: 1 }}>
                 <Typography
                   component="p"
-                  sx={(theme) => ({ fontWeight: 600, color: toneColor(theme, testTone) })}
+                  sx={(theme) => ({
+                    fontWeight: 700,
+                    color: toneColor(theme, testTone),
+                  })}
                 >
                   {testSummary}
                 </Typography>
@@ -277,7 +309,7 @@ export default function TerminalOutputPane({
                     mt: 0.5,
                     fontSize: "0.875rem",
                     lineHeight: "1.25rem",
-                    color: "text.secondary",
+                    color: learnToken("ink-soft"),
                   }}
                 >
                   {testCounts.passed}/{result.tests.length} test cases passed
@@ -291,7 +323,8 @@ export default function TerminalOutputPane({
                   flexShrink: 0,
                   fontSize: "0.75rem",
                   lineHeight: "1rem",
-                  color: "text.secondary",
+                  fontWeight: 600,
+                  color: learnToken("ink-soft"),
                 }}
               >
                 {result.executionTimeMs} ms
@@ -307,10 +340,11 @@ export default function TerminalOutputPane({
               sx={{
                 mt: 1.5,
                 display: "flex",
-                height: 8,
+                height: 10,
                 overflow: "hidden",
                 borderRadius: "9999px",
-                bgcolor: "surfaceMuted",
+                border: `2px solid ${learnMix("surface", 55)}`,
+                bgcolor: learnMix("surface", 72),
               }}
             >
               {testCounts.passed > 0 ? (
@@ -346,14 +380,11 @@ export default function TerminalOutputPane({
           <Box
             component="ul"
             sx={{
+              ...workspaceClayInset,
               m: 0,
               p: 0,
               listStyle: "none",
               overflow: "hidden",
-              borderRadius: "0.5rem",
-              border: "1px solid",
-              borderColor: "divider",
-              bgcolor: "background.paper",
             }}
           >
             {result.tests.map((test, index) => (
@@ -364,10 +395,9 @@ export default function TerminalOutputPane({
                   display: "flex",
                   alignItems: "center",
                   gap: 1.5,
-                  borderBottom: "1px solid",
-                  borderColor: "divider",
+                  borderBottom: `1px solid ${learnMix("outline", 62)}`,
                   px: 1.5,
-                  py: 1.5,
+                  py: 1.25,
                   "&:last-child": { borderBottom: 0 },
                 }}
                 style={{
@@ -382,8 +412,8 @@ export default function TerminalOutputPane({
                     sx={{
                       fontSize: "0.875rem",
                       lineHeight: "1.25rem",
-                      fontWeight: 500,
-                      color: "text.primary",
+                      fontWeight: 700,
+                      color: learnToken("ink"),
                     }}
                   >
                     Test Case {index + 1}
@@ -397,7 +427,7 @@ export default function TerminalOutputPane({
                       whiteSpace: "nowrap",
                       fontSize: "0.75rem",
                       lineHeight: "1rem",
-                      color: "text.secondary",
+                      color: learnToken("ink-soft"),
                     }}
                   >
                     {formatTestName(test.name)}
@@ -408,11 +438,13 @@ export default function TerminalOutputPane({
                   sx={(theme) => ({
                     flexShrink: 0,
                     borderRadius: "9999px",
-                    px: 1,
-                    py: 0.5,
+                    px: 1.25,
+                    py: 0.4,
                     fontSize: "0.75rem",
                     lineHeight: "1rem",
-                    fontWeight: 600,
+                    fontWeight: 700,
+                    border: "2px solid color-mix(in srgb, currentColor 22%, transparent)",
+                    boxShadow: `inset 1px 1px 2px ${learnMix("surface", 70)}`,
                     ...(test.status === "passed"
                       ? { bgcolor: theme.palette.successSoft, color: theme.palette.success.main }
                       : test.status === "ignored"
@@ -429,34 +461,41 @@ export default function TerminalOutputPane({
       ) : (
         <Box
           sx={{
-            mb: 1.5,
+            ...workspaceClaySurface("surface"),
             display: "flex",
             flexWrap: "wrap",
             alignItems: "center",
             justifyContent: "space-between",
             gap: 1,
+            borderRadius: "16px",
+            px: 1.75,
+            py: 1.25,
             fontSize: "0.875rem",
             lineHeight: "1.25rem",
+            fontWeight: 600,
+            color: learnToken("ink"),
           }}
         >
           <span>Execution: {result.success ? "Passed" : "Failed"}</span>
-          <Box component="span" sx={{ color: "text.secondary" }}>
+          <Box component="span" sx={{ color: learnToken("ink-soft"), fontWeight: 500 }}>
             {result.executionTimeMs} ms
           </Box>
         </Box>
       )}
 
       <Box
-        sx={{
+        sx={(theme) => ({
           position: "relative",
           minHeight: 0,
           flex: 1,
           width: "100%",
           overflow: "auto",
-          borderRadius: "0.5rem",
+          borderRadius: "18px",
+          border: `2px solid ${learnMix("ink", 22)}`,
           bgcolor: "terminal.background",
           p: 2,
-        }}
+          boxShadow: `inset 0 4px 12px ${alpha(theme.palette.common.black, 0.35)}`,
+        })}
       >
         {result.stderr ? (
           <Box sx={{ mb: 1.5 }}>

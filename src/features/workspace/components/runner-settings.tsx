@@ -5,6 +5,13 @@ import OutlinedInput from "@mui/material/OutlinedInput";
 import Typography from "@mui/material/Typography";
 import { Settings2 } from "lucide-react";
 
+import {
+  learnFieldLabelSx,
+  learnFieldSx,
+  learnMix,
+  learnSelectFieldSx,
+  learnToken,
+} from "@/components/learn/learn-styles";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -17,6 +24,10 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import {
+  workspaceClayButton,
+  workspaceClaySurface,
+} from "@/features/workspace/components/workspace-styles";
 
 import type {
   RustRunnerChannel,
@@ -53,17 +64,15 @@ function cratesError(crates: string): string | undefined {
 }
 
 const fieldLabelSx = {
-  display: "block",
-  fontSize: "0.875rem",
-  lineHeight: "1.25rem",
-  fontWeight: 500,
+  ...learnFieldLabelSx,
+  mb: 0,
 } as const;
 
 const helpTextSx = {
-  mt: 0.5,
+  mt: 0.75,
   fontSize: "0.75rem",
-  lineHeight: "1rem",
-  color: "text.secondary",
+  lineHeight: 1.4,
+  color: learnToken("ink-soft"),
 } as const;
 
 export default function RunnerSettings({
@@ -92,6 +101,7 @@ export default function RunnerSettings({
           variant="outline"
           aria-label={`Runner settings: ${value.channel}, edition ${value.edition}, ${value.mode}`}
           title={`${value.channel} · ${value.edition} · ${value.mode}`}
+          sx={workspaceClayButton({ secondary: true })}
         >
           <Settings2 size={16} aria-hidden="true" />
           <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
@@ -105,7 +115,7 @@ export default function RunnerSettings({
                 width: 6,
                 height: 6,
                 borderRadius: "9999px",
-                bgcolor: "primary.main",
+                bgcolor: learnToken("tangerine"),
               }}
               aria-hidden="true"
             />
@@ -114,9 +124,11 @@ export default function RunnerSettings({
       </DialogTrigger>
       <DialogContent
         sx={{
+          ...workspaceClaySurface("surface"),
           maxHeight: "90vh",
           maxWidth: "36rem",
           overflowY: "auto",
+          borderRadius: "28px",
         }}
       >
         <DialogHeader>
@@ -143,6 +155,7 @@ export default function RunnerSettings({
               onChange={(event) =>
                 update("edition", event.target.value as RustRunnerEdition)
               }
+              sx={learnSelectFieldSx}
             >
               <option value="2015">2015</option>
               <option value="2018">2018</option>
@@ -160,6 +173,7 @@ export default function RunnerSettings({
               onChange={(event) =>
                 update("channel", event.target.value as RustRunnerChannel)
               }
+              sx={learnSelectFieldSx}
             >
               <option value="stable">stable</option>
               <option value="beta">beta</option>
@@ -176,6 +190,7 @@ export default function RunnerSettings({
               onChange={(event) =>
                 update("mode", event.target.value as RustRunnerMode)
               }
+              sx={learnSelectFieldSx}
             >
               <option value="debug">debug</option>
               <option value="release">release</option>
@@ -196,11 +211,17 @@ export default function RunnerSettings({
             aria-describedby="runner-stdin-help"
             placeholder="Text passed to std::io::stdin()"
             sx={{
+              ...learnFieldSx,
               mt: 0.5,
               width: "100%",
+              borderRadius: "16px",
               fontFamily: (theme) => theme.fontFamilyMono,
               fontSize: "0.875rem",
-              bgcolor: "background.paper",
+              "& .MuiOutlinedInput-notchedOutline": {
+                borderRadius: "16px",
+                borderColor: learnMix("outline", 95),
+                borderWidth: 2,
+              },
             }}
           />
           <Typography component="p" id="runner-stdin-help" sx={helpTextSx}>
@@ -221,7 +242,7 @@ export default function RunnerSettings({
             aria-invalid={Boolean(error)}
             error={error}
             placeholder="rand, serde, regex"
-            sx={{ mt: 0.5 }}
+            sx={{ ...learnFieldSx, mt: 0.5 }}
           />
           <Typography component="p" id="runner-crates-help" sx={helpTextSx}>
             Comma-separated crate names available in the Playground (maximum 10).
@@ -249,8 +270,7 @@ export default function RunnerSettings({
             alignItems: "center",
             justifyContent: "space-between",
             gap: 1.5,
-            borderTop: "1px solid",
-            borderColor: "divider",
+            borderTop: `2px solid ${learnMix("outline", 68)}`,
             pt: 2,
           }}
         >
@@ -259,11 +279,12 @@ export default function RunnerSettings({
             size="sm"
             variant="ghost"
             onClick={() => onChange(defaultRunnerForm)}
+            sx={workspaceClayButton({ secondary: true })}
           >
             Reset to defaults
           </Button>
           <DialogClose asChild>
-            <Button type="button" size="sm">
+            <Button type="button" size="sm" sx={workspaceClayButton()}>
               Done
             </Button>
           </DialogClose>

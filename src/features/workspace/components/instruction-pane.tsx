@@ -2,25 +2,32 @@
 
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import { alpha } from "@mui/material/styles";
 
 import NextLink from "@/components/layout/mui-link";
+import {
+  LEARN_DISPLAY_FONT,
+  learnMix,
+  learnToken,
+} from "@/components/learn/learn-styles";
 import MarkdownContent from "@/components/markdown-content";
 import HintDrawer from "@/features/workspace/components/hint-drawer";
 import LessonGuideSteps from "@/features/workspace/components/lesson-guide-steps";
+import { workspaceFocusSx, workspaceClaySurface } from "@/features/workspace/components/workspace-styles";
 import { parseLessonGuide } from "@/features/workspace/lib/parse-lesson-guide";
 
 const referenceLinkSx = {
-  fontWeight: 500,
-  color: "primary.main",
-  textUnderlineOffset: 4,
+  fontWeight: 600,
+  color: learnToken("tangerine-dark"),
+  textUnderlineOffset: 3,
   "&:hover": { textDecoration: "underline" },
-  "&:focus-visible": {
-    outline: "2px solid",
-    outlineColor: "primary.main",
-    outlineOffset: 2,
-  },
+  ...workspaceFocusSx,
 } as const;
+
+const guideSectionShadow = [
+  `inset 3px 3px 6px ${learnMix("surface", 72)}`,
+  `inset -3px -3px 6px ${learnMix("tangerine-dark", 8)}`,
+  `4px 5px 0 ${learnMix("ink", 7)}`,
+].join(", ");
 
 export default function InstructionPane({
   contentMarkdown,
@@ -42,8 +49,8 @@ export default function InstructionPane({
         height: "100%",
         minHeight: 0,
         flexDirection: "column",
-        gap: 1.5,
-        p: 1.5,
+        gap: 1.25,
+        p: { xs: 1.25, md: 1 },
       }}
     >
       <Box
@@ -52,11 +59,19 @@ export default function InstructionPane({
           alignItems: "center",
           justifyContent: "space-between",
           gap: 1.5,
+          px: 0.5,
         }}
       >
         <Typography
           component="h2"
-          sx={{ fontSize: "0.875rem", lineHeight: "1.25rem", fontWeight: 700 }}
+          sx={{
+            fontFamily: LEARN_DISPLAY_FONT,
+            fontSize: "1.05rem",
+            lineHeight: 1.2,
+            fontWeight: 700,
+            letterSpacing: "-0.01em",
+            color: learnToken("ink"),
+          }}
         >
           Lesson instructions
         </Typography>
@@ -67,32 +82,31 @@ export default function InstructionPane({
       <LessonGuideSteps checkCompleted={hasRunResult === true} />
       <Box
         sx={{
+          ...workspaceClaySurface("surface"),
           display: "flex",
           minHeight: 0,
           flex: 1,
           flexDirection: "column",
           overflow: "hidden",
-          borderRadius: "0.75rem",
-          border: "1px solid",
-          borderColor: "divider",
-          bgcolor: "background.paper",
+          borderRadius: "24px",
         }}
       >
         <Box
           sx={{
-            borderBottom: "1px solid",
-            borderColor: "divider",
+            borderBottom: `2px solid ${learnMix("outline", 62)}`,
+            backgroundColor: learnMix("butter", 20),
             px: 2,
-            py: 1.5,
+            py: 1.25,
           }}
         >
           <Typography
             component="h3"
             sx={{
-              fontSize: "0.875rem",
-              lineHeight: "1.25rem",
-              fontWeight: 600,
-              color: "text.primary",
+              fontFamily: LEARN_DISPLAY_FONT,
+              fontSize: "0.95rem",
+              lineHeight: 1.25,
+              fontWeight: 700,
+              color: learnToken("ink"),
             }}
           >
             {guide.recognized ? guide.title : "Read and complete"}
@@ -113,24 +127,25 @@ export default function InstructionPane({
                 <Box
                   component="section"
                   aria-label="Your task"
-                  sx={(theme) => ({
-                    borderRadius: "0.5rem",
-                    border: "1px solid",
-                    borderColor: alpha(theme.palette.primary.main, 0.3),
-                    bgcolor: "brandSoft",
-                    px: 1.5,
+                  sx={{
+                    borderRadius: "18px",
+                    border: `2px solid ${learnMix("butter", 52)}`,
+                    backgroundColor: learnMix("butter", 26),
+                    boxShadow: guideSectionShadow,
+                    px: 1.75,
                     py: 1.5,
-                  })}
+                  }}
                 >
                   <Typography
                     component="h4"
                     sx={{
+                      fontFamily: LEARN_DISPLAY_FONT,
                       fontSize: "0.75rem",
                       lineHeight: "1rem",
                       fontWeight: 700,
                       textTransform: "uppercase",
-                      letterSpacing: "0.025em",
-                      color: "primary.main",
+                      letterSpacing: "0.08em",
+                      color: learnToken("tangerine-dark"),
                     }}
                   >
                     Your task
@@ -140,7 +155,7 @@ export default function InstructionPane({
                       mt: 1,
                       "& .markdown-content p": {
                         fontWeight: 500,
-                        color: "text.primary",
+                        color: learnToken("ink"),
                       },
                     }}
                   >
@@ -151,23 +166,24 @@ export default function InstructionPane({
                   component="section"
                   aria-label="Starter code"
                   sx={{
-                    borderRadius: "0.5rem",
-                    border: "1px solid",
-                    borderColor: "divider",
-                    bgcolor: "surfaceMuted",
-                    px: 1.5,
+                    borderRadius: "18px",
+                    border: `2px solid ${learnMix("sky", 42)}`,
+                    backgroundColor: learnMix("sky", 16),
+                    boxShadow: guideSectionShadow,
+                    px: 1.75,
                     py: 1.5,
                   }}
                 >
                   <Typography
                     component="h4"
                     sx={{
+                      fontFamily: LEARN_DISPLAY_FONT,
                       fontSize: "0.75rem",
                       lineHeight: "1rem",
                       fontWeight: 700,
                       textTransform: "uppercase",
-                      letterSpacing: "0.025em",
-                      color: "text.secondary",
+                      letterSpacing: "0.08em",
+                      color: learnToken("ink-soft"),
                     }}
                   >
                     Starter code
@@ -183,7 +199,7 @@ export default function InstructionPane({
                       mt: 1,
                       fontSize: "0.75rem",
                       lineHeight: "1rem",
-                      color: "text.secondary",
+                      color: learnToken("ink-soft"),
                     }}
                   >
                     Write or edit your solution in the workspace editor.
@@ -203,10 +219,11 @@ export default function InstructionPane({
           alignItems: "center",
           columnGap: 1.5,
           rowGap: 0.5,
+          px: 0.5,
           fontSize: "0.75rem",
         }}
       >
-        <Box component="span" sx={{ fontWeight: 600, color: "text.secondary" }}>
+        <Box component="span" sx={{ fontWeight: 700, color: learnToken("ink-soft") }}>
           Rust reference
         </Box>
         <Box component={NextLink} href="/cheatsheet" sx={referenceLinkSx}>

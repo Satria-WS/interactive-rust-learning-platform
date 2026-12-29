@@ -9,9 +9,14 @@ import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
 
+import { learnMix, learnToken } from "@/components/learn/learn-styles";
 import { Button } from "@/components/ui/button";
 import InstructionPane from "@/features/workspace/components/instruction-pane";
 import TerminalOutputPane from "@/features/workspace/components/terminal-output-pane";
+import {
+  workspaceClayButton,
+  workspaceClaySurface,
+} from "@/features/workspace/components/workspace-styles";
 import type { SaveStatus } from "@/features/workspace/hooks/use-auto-save-code";
 import type { RunnerFormState } from "@/features/workspace/components/runner-settings";
 import type { RustExecutionResult } from "@/types/rust-execution";
@@ -87,6 +92,7 @@ class DynamicPanelBoundary extends Component<
             size="sm"
             variant="outline"
             onClick={() => this.setState({ failed: false })}
+            sx={workspaceClayButton({ secondary: true })}
           >
             Try again
           </Button>
@@ -156,7 +162,7 @@ export default function MobileWorkspaceTabs({
       return (
         <Typography
           component="p"
-          sx={{ fontSize: "0.75rem", lineHeight: "1rem", color: "warning.main" }}
+          sx={{ fontSize: "0.75rem", lineHeight: "1rem", fontWeight: 600, color: "warning.main" }}
         >
           Preview mode — Run and Submit are disabled.
         </Typography>
@@ -170,7 +176,7 @@ export default function MobileWorkspaceTabs({
           gap: 1.5,
           fontSize: "0.75rem",
           lineHeight: "1rem",
-          color: "text.secondary",
+          color: learnToken("ink-soft"),
         }}
       >
         <span aria-live="polite">
@@ -189,15 +195,16 @@ export default function MobileWorkspaceTabs({
           component="span"
           sx={{
             display: { xs: "none", sm: "inline" },
-            borderRadius: "0.25rem",
-            border: "1px solid",
-            borderColor: "divider",
-            bgcolor: "surfaceMuted",
-            px: 1,
+            borderRadius: "999px",
+            border: `2px solid ${learnMix("outline", 68)}`,
+            backgroundColor: learnMix("surface", 86),
+            px: 1.25,
             py: 0.25,
             fontFamily: (theme) => theme.fontFamilyMono,
             fontSize: "11px",
-            color: "text.secondary",
+            fontWeight: 600,
+            color: learnToken("ink-soft"),
+            boxShadow: `inset 1px 1px 2px ${learnMix("surface", 95)}`,
           }}
         >
           {runner.channel} · {runner.edition} · {runner.mode}
@@ -210,9 +217,7 @@ export default function MobileWorkspaceTabs({
     <Box sx={{ display: "flex", minHeight: 0, flex: 1, flexDirection: "column" }}>
       <Box
         sx={{
-          borderBottom: "1px solid",
-          borderColor: "divider",
-          bgcolor: "background.paper",
+          backgroundColor: learnToken("canvas"),
           px: 1,
           py: 1,
         }}
@@ -221,35 +226,114 @@ export default function MobileWorkspaceTabs({
           value={activeTab}
           onChange={(_event, value: string) => handleValueChange(value)}
           variant="fullWidth"
-          sx={(theme) => ({
+          sx={{
             width: "100%",
-            minHeight: 40,
+            minHeight: 44,
             p: 0.5,
-            borderRadius: 2,
-            bgcolor: theme.palette.surfaceMuted,
-            color: theme.palette.text.secondary,
-          })}
+            borderRadius: "999px",
+            border: `2px solid ${learnMix("outline", 68)}`,
+            backgroundColor: learnMix("surface", 78),
+            color: learnToken("ink-soft"),
+            boxShadow: [
+              `inset 2px 2px 5px ${learnMix("surface", 95)}`,
+              `inset -2px -2px 5px ${learnMix("tangerine-dark", 8)}`,
+              `4px 5px 0 ${learnMix("ink", 6)}`,
+            ].join(", "),
+            "& .MuiTabs-indicator": { display: "none" },
+          }}
         >
           <Tab
             value="instructions"
             id="trigger-instructions"
             aria-controls="panel-instructions"
             label="Instructions"
-            sx={{ flex: 1 }}
+            sx={{
+              flex: 1,
+              minHeight: 36,
+              borderRadius: "999px",
+              fontWeight: 700,
+              fontSize: "0.8rem",
+              textTransform: "none",
+              color: learnToken("ink-soft"),
+              transition:
+                "background-color 150ms, color 150ms, box-shadow 150ms",
+              "&.Mui-selected": {
+                color: learnToken("ink"),
+                backgroundColor: learnToken("surface"),
+                boxShadow: [
+                  `inset 0 2px 0 ${learnMix("surface", 95)}`,
+                  `inset 0 -3px 0 ${learnMix("tangerine-dark", 8)}`,
+                  `0 3px 0 ${learnMix("outline", 95)}`,
+                  `0 6px 10px -8px ${learnMix("ink", 35)}`,
+                ].join(", "),
+              },
+              "&:focus-visible": {
+                outline: `3px solid ${learnToken("tangerine-dark")}`,
+                outlineOffset: 2,
+              },
+            }}
           />
           <Tab
             value="code"
             id="trigger-code"
             aria-controls="panel-code"
             label="Code"
-            sx={{ flex: 1 }}
+            sx={{
+              flex: 1,
+              minHeight: 36,
+              borderRadius: "999px",
+              fontWeight: 700,
+              fontSize: "0.8rem",
+              textTransform: "none",
+              color: learnToken("ink-soft"),
+              transition:
+                "background-color 150ms, color 150ms, box-shadow 150ms",
+              "&.Mui-selected": {
+                color: learnToken("ink"),
+                backgroundColor: learnToken("surface"),
+                boxShadow: [
+                  `inset 0 2px 0 ${learnMix("surface", 95)}`,
+                  `inset 0 -3px 0 ${learnMix("tangerine-dark", 8)}`,
+                  `0 3px 0 ${learnMix("outline", 95)}`,
+                  `0 6px 10px -8px ${learnMix("ink", 35)}`,
+                ].join(", "),
+              },
+              "&:focus-visible": {
+                outline: `3px solid ${learnToken("tangerine-dark")}`,
+                outlineOffset: 2,
+              },
+            }}
           />
           <Tab
             value="output"
             id="trigger-output"
             aria-controls="panel-output"
             label="Output"
-            sx={{ flex: 1 }}
+            sx={{
+              flex: 1,
+              minHeight: 36,
+              borderRadius: "999px",
+              fontWeight: 700,
+              fontSize: "0.8rem",
+              textTransform: "none",
+              color: learnToken("ink-soft"),
+              transition:
+                "background-color 150ms, color 150ms, box-shadow 150ms",
+              "&.Mui-selected": {
+                color: learnToken("ink"),
+                backgroundColor: learnToken("surface"),
+                boxShadow: [
+                  `inset 0 2px 0 ${learnMix("surface", 95)}`,
+                  `inset 0 -3px 0 ${learnMix("tangerine-dark", 8)}`,
+                  `0 3px 0 ${learnMix("outline", 95)}`,
+                  `0 6px 10px -8px ${learnMix("ink", 35)}`,
+                ].join(", "),
+              },
+              "&:focus-visible": {
+                outline: `3px solid ${learnToken("tangerine-dark")}`,
+                outlineOffset: 2,
+              },
+            }}
           />
         </Tabs>
       </Box>
@@ -258,7 +342,13 @@ export default function MobileWorkspaceTabs({
           role="tabpanel"
           id="panel-instructions"
           aria-labelledby="trigger-instructions"
-          sx={{ mt: 0, minHeight: 0, flex: 1, overflow: "hidden" }}
+          sx={{
+            mt: 0,
+            minHeight: 0,
+            flex: 1,
+            overflow: "hidden",
+            backgroundColor: learnToken("canvas"),
+          }}
         >
           <InstructionPane
             contentMarkdown={contentMarkdown}
@@ -273,23 +363,32 @@ export default function MobileWorkspaceTabs({
           role="tabpanel"
           id="panel-code"
           aria-labelledby="trigger-code"
-          sx={{ mt: 0, minHeight: 0, flex: 1, overflow: "hidden" }}
+          sx={{
+            mt: 0,
+            minHeight: 0,
+            flex: 1,
+            overflow: "hidden",
+            backgroundColor: learnToken("canvas"),
+            p: 1,
+          }}
         >
           <Box
             sx={{
+              ...workspaceClaySurface("surface"),
               display: "flex",
               height: "100%",
               minHeight: 0,
               flexDirection: "column",
-              bgcolor: "background.paper",
+              overflow: "hidden",
+              borderRadius: "22px",
             }}
           >
             <Box
               sx={{
-                borderBottom: "1px solid",
-                borderColor: "divider",
+                borderBottom: `2px solid ${learnMix("outline", 62)}`,
+                backgroundColor: learnMix("butter", 16),
                 px: 1.5,
-                py: 1,
+                py: 1.25,
               }}
             >
               {renderSaveStatus()}
@@ -312,7 +411,13 @@ export default function MobileWorkspaceTabs({
           role="tabpanel"
           id="panel-output"
           aria-labelledby="trigger-output"
-          sx={{ mt: 0, minHeight: 0, flex: 1, overflow: "hidden" }}
+          sx={{
+            mt: 0,
+            minHeight: 0,
+            flex: 1,
+            overflow: "hidden",
+            backgroundColor: learnToken("canvas"),
+          }}
         >
           <TerminalOutputPane
             result={output}

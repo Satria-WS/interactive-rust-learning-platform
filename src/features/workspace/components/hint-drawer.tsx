@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import Box from "@mui/material/Box";
 
+import { learnMix, learnToken } from "@/components/learn/learn-styles";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,6 +14,10 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { recordHintView } from "@/features/workspace/actions/record-hint-view";
+import {
+  workspaceClayButton,
+  workspaceClaySurface,
+} from "@/features/workspace/components/workspace-styles";
 import type { HintsJson } from "@/features/workspace/types/workspace.types";
 
 export default function HintDrawer({
@@ -42,11 +47,22 @@ export default function HintDrawer({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button type="button" variant="outline" size="sm">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          sx={workspaceClayButton({ secondary: true })}
+        >
           Show hints
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent
+        sx={{
+          ...workspaceClaySurface("surface"),
+          borderRadius: "28px",
+          p: 3,
+        }}
+      >
         <DialogHeader>
           <DialogTitle>Hints</DialogTitle>
           <DialogDescription>
@@ -69,11 +85,11 @@ export default function HintDrawer({
               listStyle: "none",
               display: "flex",
               flexDirection: "column",
-              gap: 1,
+              gap: 1.25,
               pr: 1,
               fontSize: "0.875rem",
-              lineHeight: "1.25rem",
-              color: "text.secondary",
+              lineHeight: 1.6,
+              color: learnToken("ink"),
             }}
           >
             {hints.map((hint, index) => (
@@ -81,9 +97,14 @@ export default function HintDrawer({
                 component="li"
                 key={index}
                 sx={{
-                  borderRadius: "0.5rem",
-                  bgcolor: "surfaceMuted",
-                  p: 1.5,
+                  borderRadius: "16px",
+                  border: `2px solid ${learnMix("butter", 45)}`,
+                  backgroundColor: learnMix("butter", 24),
+                  boxShadow: [
+                    `inset 2px 2px 4px ${learnMix("surface", 70)}`,
+                    `3px 4px 0 ${learnMix("ink", 6)}`,
+                  ].join(", "),
+                  p: 1.75,
                 }}
               >
                 {hint}
