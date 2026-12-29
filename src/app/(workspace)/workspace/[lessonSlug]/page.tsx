@@ -3,6 +3,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { Eye } from "lucide-react";
 
+import { learnMix, learnToken } from "@/components/learn/learn-styles";
 import { requireCurrentSession } from "@/lib/get-current-session";
 import { getLessonBySlug } from "@/features/curriculum/queries/get-lesson-by-slug";
 import { getLessonNavigation } from "@/features/curriculum/queries/get-lesson-navigation";
@@ -63,15 +64,14 @@ export default async function WorkspacePage({
         display: "flex",
         alignItems: "center",
         gap: 1,
-        borderBottom: "1px solid",
-        borderColor:
-          "color-mix(in srgb, var(--mui-palette-warning-main) 20%, transparent)",
-        bgcolor: "warningSoft",
+        borderBottom: `2px solid ${learnMix("outline", 75)}`,
+        bgcolor: learnMix("butter", 32),
         px: { xs: 2, sm: 3 },
         py: 1,
         fontSize: "0.875rem",
         lineHeight: "1.25rem",
-        color: "warning.main",
+        color: learnToken("ink"),
+        boxShadow: `inset 0 -3px 0 ${learnMix("surface", 55)}`,
       }}
     >
       <Eye size={16} aria-hidden="true" />

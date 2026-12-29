@@ -1,5 +1,7 @@
 import Box from "@mui/material/Box";
 
+import { fredoka } from "@/components/landing/landing-font";
+import { learnToken } from "@/components/learn/learn-styles";
 import { SkipLink } from "@/components/layout/skip-link";
 import { requireCurrentSession } from "@/lib/get-current-session";
 
@@ -12,12 +14,14 @@ export default async function WorkspaceLayout({
 
   return (
     <Box
+      className={fredoka.variable}
       sx={{
         display: "flex",
         height: "100dvh",
         flexDirection: "column",
         overflow: "hidden",
-        backgroundColor: "background.default",
+        backgroundColor: learnToken("canvas"),
+        color: learnToken("ink"),
       }}
     >
       <SkipLink />
