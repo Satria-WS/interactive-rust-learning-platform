@@ -11,6 +11,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { completeArticleLesson } from "@/features/workspace/actions/complete-article-lesson";
+import { workspaceClayButton } from "@/features/workspace/components/workspace-styles";
 
 export default function CompleteArticleButton({
   lessonSlug,
@@ -50,7 +51,12 @@ export default function CompleteArticleButton({
     >
       <input type="hidden" name="lessonSlug" value={lessonSlug} />
       <Box>
-        <Button type="submit" disabled={pending} aria-busy={pending}>
+        <Button
+          type="submit"
+          disabled={pending}
+          aria-busy={pending}
+          sx={workspaceClayButton()}
+        >
           {pending ? (
             <Box
               component="span"
@@ -72,6 +78,7 @@ export default function CompleteArticleButton({
           sx={{
             fontSize: "0.875rem",
             lineHeight: "1.25rem",
+            fontWeight: 600,
             color: "error.main",
           }}
         >

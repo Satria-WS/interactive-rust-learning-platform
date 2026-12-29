@@ -8,6 +8,11 @@ import Radio from "@mui/material/Radio";
 import Typography from "@mui/material/Typography";
 import { CheckCircle2, Loader2, RotateCcw, XCircle } from "lucide-react";
 
+import {
+  learnClaySurface,
+  learnMix,
+  learnToken,
+} from "@/components/learn/learn-styles";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { LessonTypeBadge } from "@/components/ui/lesson-type-badge";
@@ -17,6 +22,7 @@ import { submitQuizAttempt } from "@/features/workspace/actions/submit-quiz-atte
 import HintDrawer from "@/features/workspace/components/hint-drawer";
 import LessonNavigation from "@/features/workspace/components/lesson-navigation";
 import LessonPageHeader from "@/features/workspace/components/lesson-page-header";
+import { workspaceClayButton } from "@/features/workspace/components/workspace-styles";
 import type { LessonNavigation as LessonNavigationData } from "@/types/lesson-navigation";
 import type { QuizQuestionView } from "@/types/quiz";
 import type {
@@ -140,17 +146,26 @@ export default function QuizLesson({
         title={lesson.title}
         navigation={navigation}
       />
-      <Box sx={{ minHeight: 0, flex: 1, overflowY: "auto" }}>
+      <Box
+        sx={{
+          minHeight: 0,
+          flex: 1,
+          overflowY: "auto",
+          backgroundColor: learnToken("canvas"),
+          backgroundImage: [
+            `radial-gradient(circle at 94% 4%, ${learnMix("sky", 18)} 0, transparent 26%)`,
+            `radial-gradient(circle at 4% 42%, ${learnMix("butter", 20)} 0, transparent 22%)`,
+            `radial-gradient(circle at 92% 88%, ${learnMix("coral", 18)} 0, transparent 26%)`,
+          ].join(", "),
+        }}
+      >
         <Box sx={{ mx: "auto", width: "100%", maxWidth: "48rem", px: { xs: 2, sm: 3 }, py: 4 }}>
           <Box
             component="section"
             sx={{
-              borderRadius: "0.75rem",
-              border: "1px solid",
-              borderColor: "divider",
-              bgcolor: "background.paper",
+              ...learnClaySurface("surface"),
+              borderRadius: { xs: "24px", sm: "32px" },
               p: { xs: 3, sm: 4 },
-              boxShadow: 1,
               boxSizing: "border-box",
             }}
           >
@@ -168,9 +183,22 @@ export default function QuizLesson({
               <Typography
                 component="span"
                 sx={{
-                  fontSize: "0.875rem",
-                  lineHeight: "1.25rem",
-                  color: "text.secondary",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  borderRadius: "999px",
+                  border: `2px solid ${learnMix("outline", 78)}`,
+                  backgroundColor: learnToken("surface"),
+                  px: 1.5,
+                  py: 0.6,
+                  fontSize: "0.8rem",
+                  lineHeight: 1.2,
+                  fontWeight: 700,
+                  color: learnToken("ink-soft"),
+                  boxShadow: [
+                    `inset 2px 2px 4px ${learnMix("surface", 95)}`,
+                    `inset -2px -2px 4px ${learnMix("tangerine-dark", 8)}`,
+                    `2px 3px 0 ${learnMix("ink", 7)}`,
+                  ].join(", "),
                 }}
               >
                 {questions.length} questions · {lesson.estimatedMinutes} min ·{" "}
@@ -212,7 +240,8 @@ export default function QuizLesson({
                   mt: 2,
                   fontSize: "0.75rem",
                   lineHeight: "1rem",
-                  color: "text.secondary",
+                  fontWeight: 600,
+                  color: learnToken("ink-soft"),
                 }}
               >
                 {lesson.attemptsCount} previous attempt
@@ -242,20 +271,29 @@ export default function QuizLesson({
                       key={question.id}
                       sx={{
                         m: 0,
-                        borderRadius: "0.75rem",
-                        border: "1px solid",
-                        borderColor: "divider",
-                        p: 2,
+                        borderRadius: "20px",
+                        border: `2px solid ${learnMix("outline", 68)}`,
+                        backgroundColor: learnToken("surface"),
+                        boxShadow: [
+                          `inset 2px 2px 5px ${learnMix("surface", 92)}`,
+                          `inset -2px -2px 5px ${learnMix("tangerine-dark", 6)}`,
+                          `4px 5px 0 ${learnMix("ink", 6)}`,
+                        ].join(", "),
+                        p: { xs: 2, sm: 2.5 },
                       }}
                     >
                       <Box
                         component="legend"
                         sx={{
-                          px: 0.5,
-                          fontSize: "0.875rem",
-                          lineHeight: "1.25rem",
-                          fontWeight: 600,
-                          color: "text.primary",
+                          px: 1.25,
+                          py: 0.35,
+                          borderRadius: "999px",
+                          border: `2px solid ${learnMix("outline", 70)}`,
+                          backgroundColor: learnToken("surface"),
+                          fontSize: "0.95rem",
+                          lineHeight: 1.4,
+                          fontWeight: 700,
+                          color: learnToken("ink"),
                         }}
                       >
                         {questionIndex + 1}. {question.prompt}
@@ -279,18 +317,26 @@ export default function QuizLesson({
                                 cursor: "pointer",
                                 alignItems: "flex-start",
                                 gap: 1.5,
-                                borderRadius: "0.5rem",
-                                border: "1px solid",
-                                borderColor: "divider",
+                                borderRadius: "14px",
+                                border: `2px solid ${learnMix("outline", 65)}`,
+                                backgroundColor: learnToken("surface"),
                                 px: 1.5,
-                                py: 1,
+                                py: 1.1,
                                 fontSize: "0.875rem",
-                                lineHeight: "1.25rem",
-                                transition: "background-color 150ms",
-                                "&:hover": { bgcolor: "surfaceMuted" },
+                                lineHeight: 1.4,
+                                color: learnToken("ink"),
+                                transition:
+                                  "background-color 150ms, border-color 150ms",
+                                "&:hover": {
+                                  backgroundColor: learnMix("butter", 20),
+                                  borderColor: learnMix("orange", 45),
+                                },
+                                "&:has(input:checked)": {
+                                  backgroundColor: learnMix("butter", 24),
+                                  borderColor: learnMix("orange", 55),
+                                },
                                 "&:focus-within": {
-                                  outline: "2px solid",
-                                  outlineColor: "primary.main",
+                                  outline: `3px solid ${learnToken("tangerine-dark")}`,
                                   outlineOffset: 2,
                                 },
                               }}
@@ -342,7 +388,7 @@ export default function QuizLesson({
                             mt: 1,
                             fontSize: "0.75rem",
                             lineHeight: "1rem",
-                            color: "text.secondary",
+                            color: learnToken("ink-soft"),
                           }}
                         >
                           Select all correct answers.
@@ -354,13 +400,18 @@ export default function QuizLesson({
                           role="status"
                           sx={{
                             mt: 1.5,
-                            borderRadius: "0.5rem",
+                            borderRadius: "16px",
                             p: 1.5,
                             fontSize: "0.875rem",
-                            lineHeight: "1.25rem",
-                            ...(questionResult.correct
-                              ? { bgcolor: "successSoft", color: "success.main" }
-                              : { bgcolor: "dangerSoft", color: "error.main" }),
+                            lineHeight: 1.45,
+                            color: learnToken("ink"),
+                            ...learnClaySurface(
+                              questionResult.correct ? "mint" : "coral",
+                            ),
+                            borderColor: learnMix(
+                              questionResult.correct ? "mint" : "coral",
+                              55,
+                            ),
                           }}
                         >
                           <Typography
@@ -369,7 +420,10 @@ export default function QuizLesson({
                               display: "flex",
                               alignItems: "center",
                               gap: 1,
-                              fontWeight: 600,
+                              fontWeight: 700,
+                              color: questionResult.correct
+                                ? "success.main"
+                                : "error.main",
                             }}
                           >
                             {questionResult.correct ? (
@@ -393,7 +447,10 @@ export default function QuizLesson({
                             </Typography>
                           ) : null}
                           {questionResult.explanation ? (
-                            <Typography component="p" sx={{ mt: 0.5 }}>
+                            <Typography
+                              component="p"
+                              sx={{ mt: 0.5, color: learnToken("ink-soft") }}
+                            >
                               {questionResult.explanation}
                             </Typography>
                           ) : null}
@@ -408,20 +465,34 @@ export default function QuizLesson({
                     role="status"
                     aria-live="polite"
                     sx={{
-                      borderRadius: "0.75rem",
-                      p: 2,
-                      ...(result.passed
-                        ? { bgcolor: "successSoft", color: "success.main" }
-                        : { bgcolor: "warningSoft", color: "warning.main" }),
+                      borderRadius: "20px",
+                      p: 2.25,
+                      color: learnToken("ink"),
+                      ...learnClaySurface(result.passed ? "mint" : "butter"),
+                      borderColor: learnMix(
+                        result.passed ? "mint" : "butter",
+                        55,
+                      ),
                     }}
                   >
-                    <Typography component="p" sx={{ fontWeight: 600 }}>
+                    <Typography
+                      component="p"
+                      sx={{
+                        fontWeight: 700,
+                        color: result.passed ? "success.main" : "warning.main",
+                      }}
+                    >
                       {result.passed ? "Quiz passed" : "Keep practicing"} —{" "}
                       {result.score}/{result.total} ({result.percentage}%)
                     </Typography>
                     <Typography
                       component="p"
-                      sx={{ mt: 0.5, fontSize: "0.875rem", lineHeight: "1.25rem" }}
+                      sx={{
+                        mt: 0.5,
+                        fontSize: "0.875rem",
+                        lineHeight: "1.25rem",
+                        color: learnToken("ink-soft"),
+                      }}
                     >
                       {message}
                     </Typography>
@@ -432,7 +503,8 @@ export default function QuizLesson({
                           mt: 1,
                           fontSize: "0.75rem",
                           lineHeight: "1rem",
-                          fontWeight: 500,
+                          fontWeight: 600,
+                          color: learnToken("ink-soft"),
                         }}
                       >
                         Answers changed — submit again to update your score.
@@ -448,6 +520,7 @@ export default function QuizLesson({
                     sx={{
                       fontSize: "0.875rem",
                       lineHeight: "1.25rem",
+                      fontWeight: 600,
                       color: "error.main",
                     }}
                   >
@@ -467,6 +540,7 @@ export default function QuizLesson({
                     type="submit"
                     disabled={pending || !allAnswered || previewMode}
                     aria-busy={pending}
+                    sx={workspaceClayButton()}
                   >
                     {pending ? (
                       <SpinnerIcon />
@@ -481,14 +555,20 @@ export default function QuizLesson({
                       sx={{
                         fontSize: "0.875rem",
                         lineHeight: "1.25rem",
-                        color: "text.secondary",
+                        fontWeight: 600,
+                        color: learnToken("ink-soft"),
                       }}
                     >
                       Answered {answeredCount}/{questions.length}
                     </Box>
                   ) : null}
                   {result && !previewMode ? (
-                    <Button type="button" variant="outline" onClick={reset}>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={reset}
+                      sx={workspaceClayButton({ secondary: true })}
+                    >
                       <RotateCcw size={16} aria-hidden="true" />
                       Try again
                     </Button>
@@ -505,8 +585,7 @@ export default function QuizLesson({
                 alignItems: "center",
                 justifyContent: "space-between",
                 gap: 1.5,
-                borderTop: "1px solid",
-                borderColor: "divider",
+                borderTop: `2px solid ${learnMix("outline", 62)}`,
                 pt: 2.5,
               }}
             >
@@ -515,7 +594,8 @@ export default function QuizLesson({
                 sx={{
                   fontSize: "0.875rem",
                   lineHeight: "1.25rem",
-                  color: "text.secondary",
+                  fontWeight: 600,
+                  color: learnToken("ink-soft"),
                 }}
               >
                 {completed

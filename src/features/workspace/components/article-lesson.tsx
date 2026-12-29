@@ -1,6 +1,12 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 
+import {
+  learnClayBadge,
+  learnClaySurface,
+  learnMix,
+  learnToken,
+} from "@/components/learn/learn-styles";
 import { Badge } from "@/components/ui/badge";
 import { Alert } from "@/components/ui/alert";
 import { LessonTypeBadge } from "@/components/ui/lesson-type-badge";
@@ -40,17 +46,26 @@ export default function ArticleLesson({
         title={lesson.title}
         navigation={navigation}
       />
-      <Box sx={{ minHeight: 0, flex: 1, overflowY: "auto" }}>
+      <Box
+        sx={{
+          minHeight: 0,
+          flex: 1,
+          overflowY: "auto",
+          backgroundColor: learnToken("canvas"),
+          backgroundImage: [
+            `radial-gradient(circle at 94% 4%, ${learnMix("mint", 20)} 0, transparent 26%)`,
+            `radial-gradient(circle at 4% 42%, ${learnMix("coral", 16)} 0, transparent 22%)`,
+            `radial-gradient(circle at 92% 88%, ${learnMix("butter", 22)} 0, transparent 26%)`,
+          ].join(", "),
+        }}
+      >
         <Box sx={{ mx: "auto", width: "100%", maxWidth: "48rem", px: { xs: 2, sm: 3 }, py: 4 }}>
           <Box
             component="article"
             sx={{
-              borderRadius: "0.75rem",
-              border: "1px solid",
-              borderColor: "divider",
-              bgcolor: "background.paper",
+              ...learnClaySurface("surface"),
+              borderRadius: { xs: "24px", sm: "32px" },
               p: { xs: 3, sm: 4 },
-              boxShadow: 1,
             }}
           >
             <Box
@@ -67,9 +82,22 @@ export default function ArticleLesson({
               <Typography
                 component="span"
                 sx={{
-                  fontSize: "0.875rem",
-                  lineHeight: "1.25rem",
-                  color: "text.secondary",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  borderRadius: "999px",
+                  border: `2px solid ${learnMix("outline", 78)}`,
+                  backgroundColor: learnToken("surface"),
+                  px: 1.5,
+                  py: 0.6,
+                  fontSize: "0.8rem",
+                  lineHeight: 1.2,
+                  fontWeight: 700,
+                  color: learnToken("ink-soft"),
+                  boxShadow: [
+                    `inset 2px 2px 4px ${learnMix("surface", 95)}`,
+                    `inset -2px -2px 4px ${learnMix("tangerine-dark", 8)}`,
+                    `2px 3px 0 ${learnMix("ink", 7)}`,
+                  ].join(", "),
                 }}
               >
                 {completed
@@ -82,8 +110,7 @@ export default function ArticleLesson({
               <Box
                 sx={{
                   mt: 4,
-                  borderTop: "1px solid",
-                  borderColor: "divider",
+                  borderTop: `2px solid ${learnMix("outline", 62)}`,
                   pt: 2.5,
                 }}
               >
@@ -93,8 +120,7 @@ export default function ArticleLesson({
             <Box
               sx={{
                 mt: 4,
-                borderTop: "1px solid",
-                borderColor: "divider",
+                borderTop: `2px solid ${learnMix("outline", 62)}`,
                 pt: 2.5,
               }}
             >
@@ -119,7 +145,7 @@ export default function ArticleLesson({
                 gap: 1.5,
               }}
             >
-              <Badge variant="outline">
+              <Badge variant="outline" sx={learnClayBadge}>
                 {completed ? "Lesson complete" : "Read at your own pace"}
               </Badge>
               <LessonNavigation navigation={navigation} />
