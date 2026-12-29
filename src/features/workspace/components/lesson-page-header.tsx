@@ -2,8 +2,14 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { ArrowLeft } from "lucide-react";
 
+import {
+  LEARN_DISPLAY_FONT,
+  learnMix,
+  learnToken,
+} from "@/components/learn/learn-styles";
 import { ButtonLink } from "@/components/ui/button";
 import LessonNavigation from "@/features/workspace/components/lesson-navigation";
+import { workspaceClayButton } from "@/features/workspace/components/workspace-styles";
 import type { LessonNavigation as LessonNavigationData } from "@/types/lesson-navigation";
 
 const truncate = {
@@ -29,15 +35,17 @@ export default function LessonPageHeader({
     <Box
       component="header"
       sx={{
+        position: "relative",
+        zIndex: 5,
         display: "flex",
         flexShrink: 0,
         flexWrap: "wrap",
         alignItems: "center",
         justifyContent: "space-between",
         gap: 1.5,
-        borderBottom: "1px solid",
-        borderColor: "divider",
-        bgcolor: "background.paper",
+        borderBottom: `2px solid ${learnMix("outline", 78)}`,
+        backgroundColor: learnToken("surface"),
+        boxShadow: `0 5px 0 ${learnMix("ink", 6)}`,
         px: { xs: 2, sm: 3 },
         py: 1.5,
       }}
@@ -56,7 +64,7 @@ export default function LessonPageHeader({
             href={backHref}
             variant="outline"
             size="sm"
-            sx={{ gap: 0.75 }}
+            sx={{ ...workspaceClayButton({ secondary: true }), gap: 0.75 }}
           >
             <ArrowLeft size={16} aria-hidden="true" />
             Back to course
@@ -67,12 +75,23 @@ export default function LessonPageHeader({
             component="nav"
             aria-label="Lesson context"
             sx={{
-              display: "flex",
+              display: "inline-flex",
+              maxWidth: "100%",
               flexWrap: "wrap",
               alignItems: "center",
               gap: 0.75,
-              fontSize: "0.75rem",
-              color: "text.secondary",
+              borderRadius: "999px",
+              border: `2px solid ${learnMix("outline", 68)}`,
+              backgroundColor: learnMix("surface", 82),
+              px: 1.25,
+              py: 0.5,
+              fontSize: "0.72rem",
+              fontWeight: 600,
+              color: learnToken("ink-soft"),
+              boxShadow: [
+                `inset 2px 2px 4px ${learnMix("surface", 95)}`,
+                `2px 3px 0 ${learnMix("ink", 6)}`,
+              ].join(", "),
             }}
           >
             <Box component="span" sx={truncate}>
@@ -99,11 +118,13 @@ export default function LessonPageHeader({
             component="h1"
             sx={{
               ...truncate,
-              fontSize: "1.125rem",
-              lineHeight: "1.75rem",
+              mt: 1,
+              fontFamily: LEARN_DISPLAY_FONT,
+              fontSize: { xs: "1.35rem", sm: "1.6rem" },
+              lineHeight: 1.15,
               fontWeight: 700,
-              letterSpacing: "-0.025em",
-              color: "text.primary",
+              letterSpacing: "-0.02em",
+              color: learnToken("ink"),
             }}
           >
             {title}
@@ -119,7 +140,12 @@ export default function LessonPageHeader({
         }}
       >
         <LessonNavigation navigation={navigation} />
-        <ButtonLink href="/learn" variant="outline" size="sm">
+        <ButtonLink
+          href="/learn"
+          variant="outline"
+          size="sm"
+          sx={workspaceClayButton({ secondary: true })}
+        >
           Exit
         </ButtonLink>
       </Box>

@@ -1,19 +1,25 @@
 "use client";
 
 import Box from "@mui/material/Box";
-import { alpha } from "@mui/material/styles";
 import { CheckCircle2 } from "lucide-react";
 
+import { learnMix, learnToken } from "@/components/learn/learn-styles";
+
 const chipSx = {
-  borderRadius: "0.25rem",
-  border: "1px solid",
-  borderColor: "divider",
-  bgcolor: "surfaceMuted",
-  px: 0.75,
-  py: 0.25,
-  fontSize: "0.75rem",
+  borderRadius: "999px",
+  border: `2px solid ${learnMix("outline", 68)}`,
+  backgroundColor: learnMix("surface", 86),
+  px: 1.1,
+  py: 0.4,
+  fontSize: "0.72rem",
   lineHeight: "1rem",
-  color: "text.secondary",
+  fontWeight: 700,
+  color: learnToken("ink-soft"),
+  boxShadow: [
+    `inset 2px 2px 4px ${learnMix("surface", 95)}`,
+    `inset -2px -2px 4px ${learnMix("tangerine-dark", 7)}`,
+    `2px 3px 0 ${learnMix("ink", 7)}`,
+  ].join(", "),
 } as const;
 
 const visuallyHidden = {
@@ -48,6 +54,7 @@ export default function LessonGuideSteps({
         flexWrap: "wrap",
         alignItems: "center",
         gap: 0.75,
+        px: 0.5,
       }}
       aria-label="Lesson guide sequence: understand, code, check"
     >
@@ -57,7 +64,7 @@ export default function LessonGuideSteps({
       <Box
         component="span"
         aria-hidden="true"
-        sx={{ fontSize: "0.75rem", color: "text.disabled" }}
+        sx={{ fontSize: "0.75rem", color: learnToken("ink-soft"), opacity: 0.6 }}
       >
         →
       </Box>
@@ -67,28 +74,31 @@ export default function LessonGuideSteps({
       <Box
         component="span"
         aria-hidden="true"
-        sx={{ fontSize: "0.75rem", color: "text.disabled" }}
+        sx={{ fontSize: "0.75rem", color: learnToken("ink-soft"), opacity: 0.6 }}
       >
         →
       </Box>
       {checkCompleted ? (
         <Box
           component="span"
-          sx={(theme) => ({
+          sx={{
             display: "inline-flex",
             alignItems: "center",
             gap: 0.5,
-            borderRadius: "0.25rem",
-            border: "1px solid",
-            borderColor: alpha(theme.palette.success.main, 0.3),
-            bgcolor: "successSoft",
-            px: 0.75,
-            py: 0.25,
-            fontSize: "0.75rem",
+            borderRadius: "999px",
+            border: `2px solid ${learnMix("mint", 50)}`,
+            backgroundColor: learnMix("mint", 26),
+            px: 1.1,
+            py: 0.4,
+            fontSize: "0.72rem",
             lineHeight: "1rem",
-            fontWeight: 600,
+            fontWeight: 700,
             color: "success.main",
-          })}
+            boxShadow: [
+              `inset 2px 2px 4px ${learnMix("surface", 75)}`,
+              `2px 3px 0 ${learnMix("ink", 7)}`,
+            ].join(", "),
+          }}
         >
           <CheckCircle2 size={14} aria-hidden="true" />
           Check

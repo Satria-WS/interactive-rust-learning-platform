@@ -21,6 +21,7 @@ import {
   PanelResizeHandle,
 } from "react-resizable-panels";
 
+import { learnMix, learnToken } from "@/components/learn/learn-styles";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import {
@@ -50,6 +51,11 @@ import RunnerSettings, {
   type RunnerFormState,
 } from "@/features/workspace/components/runner-settings";
 import TerminalOutputPane from "@/features/workspace/components/terminal-output-pane";
+import {
+  workspaceClayBadge,
+  workspaceClayButton,
+  workspaceClaySurface,
+} from "@/features/workspace/components/workspace-styles";
 import { getCodingBackHref } from "@/features/workspace/lib/workspace-navigation";
 import type { AchievementAward } from "@/lib/gamification";
 import type { LessonNavigation as LessonNavigationData } from "@/types/lesson-navigation";
@@ -63,21 +69,36 @@ const StyledPanelGroup = styled(PanelGroup)({
   flex: 1,
 });
 
-const StyledResizeHandle = styled(PanelResizeHandle)(({ theme }) => ({
+const StyledResizeHandle = styled(PanelResizeHandle)({
+  position: "relative",
   zIndex: 10,
   height: "100%",
-  width: 8,
-  backgroundColor: theme.palette.divider,
-  transition: "background-color 150ms",
-  "&:hover": {
-    backgroundColor: theme.palette.primary.main,
+  width: 14,
+  backgroundColor: "transparent",
+  "&::before": {
+    content: '""',
+    position: "absolute",
+    top: "50%",
+    left: "50%",
+    width: 5,
+    height: "min(56px, 30%)",
+    transform: "translate(-50%, -50%)",
+    borderRadius: 999,
+    backgroundColor: "var(--landing-outline)",
+    boxShadow:
+      "2px 2px 0 color-mix(in srgb, var(--landing-ink) 8%, transparent)",
+    transition: "background-color 150ms",
+  },
+  "&:hover::before": {
+    backgroundColor: "var(--landing-orange)",
   },
   "&:focus-visible": {
     outline: "2px solid",
-    outlineColor: theme.palette.primary.main,
-    outlineOffset: 2,
+    outlineColor: "var(--landing-tangerine-dark)",
+    outlineOffset: -3,
+    borderRadius: 999,
   },
-}));
+});
 
 const visuallyHidden = {
   border: 0,
@@ -346,6 +367,7 @@ export default function WorkspaceShell({
           variant="outline"
           disabled={pendingAction !== null}
           onClick={() => setResetOpen(true)}
+          sx={workspaceClayButton({ secondary: true })}
         >
           {pendingAction === "reset" ? (
             <SpinnerIcon />
@@ -362,6 +384,7 @@ export default function WorkspaceShell({
           onClick={handleRun}
           aria-keyshortcuts="Control+Enter"
           title="Run code (Ctrl+Enter)"
+          sx={workspaceClayButton({ secondary: true })}
         >
           {pendingAction === "run" ? (
             <SpinnerIcon />
@@ -377,6 +400,7 @@ export default function WorkspaceShell({
           onClick={handleSubmit}
           aria-keyshortcuts="Control+Shift+Enter"
           title="Submit solution (Ctrl+Shift+Enter)"
+          sx={workspaceClayButton()}
         >
           {pendingAction === "submit" ? (
             <SpinnerIcon />
@@ -394,7 +418,7 @@ export default function WorkspaceShell({
       return (
         <Typography
           component="p"
-          sx={{ fontSize: "0.75rem", lineHeight: "1rem", color: "warning.main" }}
+          sx={{ fontSize: "0.75rem", lineHeight: "1rem", fontWeight: 600, color: "warning.main" }}
         >
           Preview mode — Run and Submit are disabled.
         </Typography>
@@ -408,7 +432,7 @@ export default function WorkspaceShell({
           gap: 1.5,
           fontSize: "0.75rem",
           lineHeight: "1rem",
-          color: "text.secondary",
+          color: learnToken("ink-soft"),
         }}
       >
         <span aria-live="polite">
@@ -427,15 +451,16 @@ export default function WorkspaceShell({
           component="span"
           sx={{
             display: { xs: "none", sm: "inline" },
-            borderRadius: "0.25rem",
-            border: "1px solid",
-            borderColor: "divider",
-            bgcolor: "surfaceMuted",
-            px: 1,
+            borderRadius: "999px",
+            border: `2px solid ${learnMix("outline", 68)}`,
+            backgroundColor: learnMix("surface", 86),
+            px: 1.25,
             py: 0.25,
             fontFamily: (theme) => theme.fontFamilyMono,
             fontSize: "11px",
-            color: "text.secondary",
+            fontWeight: 600,
+            color: learnToken("ink-soft"),
+            boxShadow: `inset 1px 1px 2px ${learnMix("surface", 95)}`,
           }}
         >
           {runner.channel} · {runner.edition} · {runner.mode}
@@ -452,125 +477,149 @@ export default function WorkspaceShell({
           height: "100%",
           minHeight: 0,
           flexDirection: "column",
-          bgcolor: "background.paper",
+          p: { md: 1 },
         }}
       >
         <Box
           sx={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 1,
-            borderBottom: "1px solid",
-            borderColor: "divider",
-            px: 1.5,
-            py: 1,
-          }}
-        >
-          {renderSaveStatus()}
-          <Box sx={{ display: { xs: "none", lg: "flex" } }}>{renderActionBar()}</Box>
-        </Box>
-        <Box
-          sx={{
+            ...workspaceClaySurface("surface"),
             display: "flex",
             minHeight: 0,
             flex: 1,
             flexDirection: "column",
-            bgcolor: "terminal.background",
-            px: 1.5,
-            py: 1,
-            fontSize: "0.875rem",
-            lineHeight: "1.25rem",
-            color: "terminal.border",
+            overflow: "hidden",
+            borderRadius: "24px",
           }}
         >
           <Box
             sx={{
               display: "flex",
+              flexWrap: "wrap",
               alignItems: "center",
               justifyContent: "space-between",
-              pb: 1,
-              fontSize: "0.75rem",
-              lineHeight: "1rem",
+              gap: 1,
+              borderBottom: `2px solid ${learnMix("outline", 62)}`,
+              backgroundColor: learnMix("butter", 16),
+              px: 1.5,
+              py: 1.25,
             }}
           >
-            <Box
-              component="span"
-              sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}
-            >
-              <Code2 size={14} aria-hidden="true" />
-              main.rs
-            </Box>
-            <Box
-              component="span"
-              sx={{
-                display: { xs: "none", sm: "inline" },
-                color: "grey.600",
-              }}
-            >
-              <Kbd>Ctrl</Kbd> + <Kbd>Enter</Kbd>
-            </Box>
+            {renderSaveStatus()}
+            <Box sx={{ display: { xs: "none", lg: "flex" } }}>{renderActionBar()}</Box>
           </Box>
-          <Box sx={{ minHeight: 0, flex: 1 }}>
-            <RustMonacoEditor
-              code={code}
-              onChange={setCode}
-              path={`karatrust/workspace/${lesson.slug}.rs`}
-              readOnly={previewMode}
-            />
-          </Box>
-        </Box>
-        <Box
-          sx={{
-            display: "flex",
-            minHeight: 44,
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 1.5,
-            borderTop: "1px solid",
-            borderColor: "divider",
-            px: 1.5,
-            py: 1,
-          }}
-        >
-          <Typography
-            component="p"
-            role="status"
-            sx={{
-              fontSize: "0.875rem",
-              lineHeight: "1.25rem",
-              color: "text.primary",
-            }}
-            aria-live="polite"
-          >
-            {previewMode
-              ? "Preview mode — publish the course to enable Run and Submit."
-              : message ||
-                (completed
-                  ? "Lesson completed"
-                  : `Complete the tests to earn ${lesson.xpReward} XP`)}
-          </Typography>
           <Box
             sx={{
               display: "flex",
-              flexShrink: 0,
-              alignItems: "center",
-              gap: 1,
+              minHeight: 0,
+              flex: 1,
+              flexDirection: "column",
+              bgcolor: "terminal.background",
+              px: 1.5,
+              py: 1,
+              fontSize: "0.875rem",
+              lineHeight: "1.25rem",
+              color: "terminal.border",
             }}
           >
-            {completed ? (
-              <Badge variant="success">
-                <CheckCircle2 size={14} aria-hidden="true" />
-                Completed
-              </Badge>
-            ) : null}
-            {completed && navigation.next ? (
-              <ButtonLink size="sm" href={`/workspace/${navigation.next.slug}`}>
-                Next lesson →
-              </ButtonLink>
-            ) : null}
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                pb: 1,
+                fontSize: "0.75rem",
+                lineHeight: "1rem",
+              }}
+            >
+              <Box
+                component="span"
+                sx={{ display: "inline-flex", alignItems: "center", gap: 0.75, fontWeight: 600 }}
+              >
+                <Code2 size={14} aria-hidden="true" />
+                main.rs
+              </Box>
+              <Box
+                component="span"
+                sx={{
+                  display: { xs: "none", sm: "inline" },
+                  color: "grey.600",
+                }}
+              >
+                <Kbd>Ctrl</Kbd> + <Kbd>Enter</Kbd>
+              </Box>
+            </Box>
+            <Box sx={{ minHeight: 0, flex: 1 }}>
+              <RustMonacoEditor
+                code={code}
+                onChange={setCode}
+                path={`karatrust/workspace/${lesson.slug}.rs`}
+                readOnly={previewMode}
+              />
+            </Box>
+          </Box>
+          <Box
+            sx={{
+              display: "flex",
+              minHeight: 48,
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 1.5,
+              borderTop: `2px solid ${learnMix("outline", 62)}`,
+              backgroundColor: learnToken("surface"),
+              px: 1.5,
+              py: 1.25,
+            }}
+          >
+            <Typography
+              component="p"
+              role="status"
+              sx={{
+                fontSize: "0.875rem",
+                lineHeight: "1.25rem",
+                fontWeight: 500,
+                color: learnToken("ink"),
+              }}
+              aria-live="polite"
+            >
+              {previewMode
+                ? "Preview mode — publish the course to enable Run and Submit."
+                : message ||
+                  (completed
+                    ? "Lesson completed"
+                    : `Complete the tests to earn ${lesson.xpReward} XP`)}
+            </Typography>
+            <Box
+              sx={{
+                display: "flex",
+                flexShrink: 0,
+                alignItems: "center",
+                gap: 1,
+              }}
+            >
+              {completed ? (
+                <Badge
+                  variant="success"
+                  sx={{
+                    ...workspaceClayBadge("mint"),
+                    color: "success.main",
+                    borderColor: learnMix("mint", 55),
+                  }}
+                >
+                  <CheckCircle2 size={14} aria-hidden="true" />
+                  Completed
+                </Badge>
+              ) : null}
+              {completed && navigation.next ? (
+                <ButtonLink
+                  size="sm"
+                  href={`/workspace/${navigation.next.slug}`}
+                  sx={workspaceClayButton()}
+                >
+                  Next lesson →
+                </ButtonLink>
+              ) : null}
+            </Box>
           </Box>
         </Box>
       </Box>
@@ -650,9 +699,9 @@ export default function WorkspaceShell({
         <Box
           sx={{
             flexShrink: 0,
-            borderTop: "1px solid",
-            borderColor: "divider",
-            bgcolor: "background.paper",
+            borderTop: `2px solid ${learnMix("outline", 72)}`,
+            backgroundColor: learnToken("surface"),
+            boxShadow: `0 -4px 0 ${learnMix("ink", 5)}`,
             p: 1.5,
           }}
         >
@@ -671,7 +720,8 @@ export default function WorkspaceShell({
               sx={{
                 fontSize: "0.75rem",
                 lineHeight: "1rem",
-                color: "text.secondary",
+                fontWeight: 600,
+                color: learnToken("ink-soft"),
               }}
               aria-live="polite"
             >
@@ -681,7 +731,14 @@ export default function WorkspaceShell({
                   (completed ? "Lesson completed" : `Earn ${lesson.xpReward} XP`)}
             </Typography>
             {completed && !previewMode ? (
-              <Badge variant="success">
+              <Badge
+                variant="success"
+                sx={{
+                  ...workspaceClayBadge("mint"),
+                  color: "success.main",
+                  borderColor: learnMix("mint", 55),
+                }}
+              >
                 <CheckCircle2 size={14} aria-hidden="true" />
                 Completed
               </Badge>
@@ -700,7 +757,8 @@ export default function WorkspaceShell({
         height: "100%",
         minHeight: 0,
         flexDirection: "column",
-        bgcolor: "background.default",
+        backgroundColor: learnToken("canvas"),
+        color: learnToken("ink"),
       }}
     >
       <WorkspaceHeader
@@ -780,7 +838,14 @@ export default function WorkspaceShell({
       />
 
       <Dialog open={completionOpen && !previewMode} onOpenChange={setCompletionOpen}>
-        <DialogContent>
+        <DialogContent
+          sx={{
+            ...workspaceClaySurface("surface"),
+            maxWidth: "32rem",
+            borderRadius: "28px",
+            p: 3,
+          }}
+        >
           <DialogHeader>
             <DialogTitle>Lesson complete</DialogTitle>
             <DialogDescription>
@@ -789,8 +854,8 @@ export default function WorkspaceShell({
           </DialogHeader>
           <Box
             sx={{
-              borderRadius: "0.5rem",
-              bgcolor: "successSoft",
+              ...workspaceClaySurface("mint"),
+              borderRadius: "18px",
               p: 2,
               color: "success.main",
             }}
@@ -832,15 +897,21 @@ export default function WorkspaceShell({
               type="button"
               variant="outline"
               onClick={() => setCompletionOpen(false)}
+              sx={workspaceClayButton({ secondary: true })}
             >
               Stay here
             </Button>
             {navigation.next ? (
-              <ButtonLink href={`/workspace/${navigation.next.slug}`}>
+              <ButtonLink
+                href={`/workspace/${navigation.next.slug}`}
+                sx={workspaceClayButton()}
+              >
                 Next lesson →
               </ButtonLink>
             ) : (
-              <ButtonLink href="/learn">Back to Learn</ButtonLink>
+              <ButtonLink href="/learn" sx={workspaceClayButton()}>
+                Back to Learn
+              </ButtonLink>
             )}
           </DialogFooter>
         </DialogContent>

@@ -5,31 +5,43 @@ import Box from "@mui/material/Box";
 import { Flame, Menu, Settings, Sparkles, UserRound } from "lucide-react";
 
 import NextLink from "@/components/layout/mui-link";
+import {
+  LEARN_DISPLAY_FONT,
+  learnMix,
+  learnSelectFieldSx,
+  learnToken,
+} from "@/components/learn/learn-styles";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Sheet } from "@/components/ui/sheet";
 import { calculateLevel } from "@/lib/gamification";
 import type { LessonNavigationItem } from "@/types/lesson-navigation";
+import {
+  workspaceClayButton,
+  workspaceFocusSx,
+} from "@/features/workspace/components/workspace-styles";
 
-const focusRing = {
-  "&:focus-visible": {
-    outline: "2px solid",
-    outlineColor: "primary.main",
-    outlineOffset: 2,
-  },
-} as const;
+const focusRing = workspaceFocusSx;
 
 const menuItemSx = {
   display: "flex",
   alignItems: "center",
   gap: 1,
-  borderRadius: "0.5rem",
+  borderRadius: "14px",
+  border: `2px solid ${learnMix("outline", 72)}`,
+  backgroundColor: learnToken("surface"),
   px: 1.5,
   py: 1.25,
   fontSize: "0.875rem",
-  fontWeight: 500,
-  color: "text.primary",
-  "&:hover": { bgcolor: "surfaceMuted" },
+  fontWeight: 600,
+  color: learnToken("ink"),
+  boxShadow: `inset 2px 2px 4px ${learnMix("surface", 95)}, 3px 4px 0 ${learnMix("ink", 6)}`,
+  transition: "background-color 150ms, transform 150ms",
+  "&:hover": {
+    backgroundColor: learnMix("butter", 24),
+    transform: "translateY(-1px)",
+  },
+  ...workspaceFocusSx,
 } as const;
 
 const truncate = {
@@ -80,17 +92,19 @@ export default function WorkspaceHeader({
     <Box
       component="header"
       sx={{
+        position: "relative",
+        zIndex: 5,
         display: "flex",
         flexShrink: 0,
         flexWrap: "wrap",
         alignItems: "center",
         justifyContent: "space-between",
         gap: 1,
-        borderBottom: "1px solid",
-        borderColor: "divider",
-        bgcolor: "background.paper",
+        borderBottom: `2px solid ${learnMix("outline", 78)}`,
+        backgroundColor: learnToken("surface"),
+        boxShadow: `0 5px 0 ${learnMix("ink", 6)}`,
         px: { xs: 1.5, sm: 2 },
-        py: 1,
+        py: 1.25,
       }}
     >
       <Box
@@ -101,10 +115,10 @@ export default function WorkspaceHeader({
           display: "flex",
           alignItems: "center",
           gap: 1,
-          borderRadius: 1.5,
-          fontWeight: 900,
-          letterSpacing: "-0.025em",
-          color: "primary.main",
+          borderRadius: "14px",
+          fontWeight: 700,
+          letterSpacing: "-0.02em",
+          color: learnToken("tangerine-dark"),
           ...focusRing,
         }}
       >
@@ -112,14 +126,23 @@ export default function WorkspaceHeader({
           component="span"
           sx={{
             display: "flex",
-            width: 28,
-            height: 28,
+            width: 32,
+            height: 32,
             alignItems: "center",
             justifyContent: "center",
-            borderRadius: "0.5rem",
-            bgcolor: "primary.main",
-            color: "primary.contrastText",
-            fontSize: "0.75rem",
+            borderRadius: "12px",
+            backgroundColor: learnToken("tangerine"),
+            color: learnToken("surface"),
+            fontFamily: LEARN_DISPLAY_FONT,
+            fontWeight: 700,
+            fontSize: "0.8rem",
+            letterSpacing: "0.02em",
+            boxShadow: [
+              `inset 0 2px 0 ${learnMix("surface", 35)}`,
+              `inset 0 -3px 0 ${learnMix("ink", 20)}`,
+              `0 4px 0 ${learnMix("tangerine-dark", 72)}`,
+              `0 8px 12px -8px ${learnMix("ink", 45)}`,
+            ].join(", "),
           }}
         >
           KR
@@ -136,8 +159,17 @@ export default function WorkspaceHeader({
           flexWrap: "wrap",
           alignItems: "center",
           gap: 0.75,
+          borderRadius: "18px",
+          border: `2px solid ${learnMix("outline", 68)}`,
+          backgroundColor: learnMix("surface", 82),
+          px: 1.25,
+          py: 0.75,
           fontSize: "0.75rem",
-          color: "text.secondary",
+          color: learnToken("ink-soft"),
+          boxShadow: [
+            `inset 2px 2px 4px ${learnMix("surface", 95)}`,
+            `3px 4px 0 ${learnMix("ink", 6)}`,
+          ].join(", "),
         }}
       >
         {courseHref ? (
@@ -148,9 +180,10 @@ export default function WorkspaceHeader({
             sx={{
               maxWidth: "10rem",
               ...truncate,
-              fontWeight: 500,
+              fontWeight: 600,
+              color: learnToken("ink-soft"),
               transition: "color 150ms",
-              "&:hover": { color: "text.primary" },
+              "&:hover": { color: learnToken("tangerine-dark") },
               ...focusRing,
             }}
           >
@@ -159,7 +192,12 @@ export default function WorkspaceHeader({
         ) : (
           <Box
             component="span"
-            sx={{ maxWidth: "10rem", ...truncate, fontWeight: 500 }}
+            sx={{
+              maxWidth: "10rem",
+              ...truncate,
+              fontWeight: 600,
+              color: learnToken("ink-soft"),
+            }}
           >
             {courseTitle}
           </Box>
@@ -186,11 +224,22 @@ export default function WorkspaceHeader({
             defaultValue={lessonSlug}
             onChange={(event) => onLessonSelect(event.target.value)}
             sx={{
-              height: 28,
+              ...learnSelectFieldSx,
+              height: 30,
               maxWidth: { xs: "11rem", sm: "13rem" },
-              borderRadius: 1.5,
               fontSize: "0.75rem",
-              "& .MuiSelect-select": { py: 0.5, pl: 1, pr: 3 },
+              "& .MuiNativeSelect-select": {
+                py: 0.5,
+                pl: 1.25,
+                pr: 3.25,
+                fontSize: "0.75rem",
+                fontWeight: 600,
+                color: learnToken("ink"),
+              },
+              "& .MuiNativeSelect-icon": {
+                right: 8,
+                color: learnToken("ink-soft"),
+              },
             }}
           >
             {(lessons ?? []).map((lesson) => (
@@ -205,8 +254,8 @@ export default function WorkspaceHeader({
             sx={{
               maxWidth: "10rem",
               ...truncate,
-              fontWeight: 600,
-              color: "text.primary",
+              fontWeight: 700,
+              color: learnToken("ink"),
             }}
           >
             {lessonTitle}
@@ -223,30 +272,47 @@ export default function WorkspaceHeader({
             display: { xs: "none", sm: "inline-flex" },
             alignItems: "center",
             gap: 1,
-            borderRadius: 9999,
-            border: "1px solid",
-            borderColor: "divider",
-            bgcolor: "background.paper",
+            borderRadius: "999px",
+            border: `2px solid ${learnMix("outline", 78)}`,
+            backgroundColor: learnToken("surface"),
             px: 1.25,
-            py: 0.5,
+            py: 0.75,
             fontSize: "0.75rem",
-            fontWeight: 600,
-            color: "text.primary",
-            transition: "background-color 150ms",
-            "&:hover": { bgcolor: "surfaceMuted" },
+            fontWeight: 700,
+            color: learnToken("ink"),
+            boxShadow: [
+              `inset 2px 2px 4px ${learnMix("surface", 95)}`,
+              `inset -2px -2px 4px ${learnMix("tangerine-dark", 8)}`,
+              `3px 4px 0 ${learnMix("ink", 7)}`,
+            ].join(", "),
+            transition: "background-color 150ms, transform 150ms",
+            "&:hover": {
+              backgroundColor: learnMix("butter", 24),
+              transform: "translateY(-1px)",
+            },
             ...focusRing,
           }}
         >
           <Box
             component="span"
-            sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, color: "primary.main" }}
+            sx={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 0.5,
+              color: learnToken("tangerine-dark"),
+            }}
           >
             <Sparkles size={14} aria-hidden="true" />
             Level {level}
           </Box>
           <Box
             component="span"
-            sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, color: "warning.main" }}
+            sx={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 0.5,
+              color: learnToken("tangerine"),
+            }}
           >
             <Flame size={14} aria-hidden="true" />
             {stats.currentStreak}
@@ -260,14 +326,14 @@ export default function WorkspaceHeader({
             display: { xs: "none", md: "flex" },
             alignItems: "center",
             gap: 0.75,
-            borderRadius: "0.5rem",
-            px: 1,
+            borderRadius: "999px",
+            px: 1.25,
             py: 0.75,
-            fontSize: "0.875rem",
-            fontWeight: 500,
-            color: "text.primary",
+            fontSize: "0.85rem",
+            fontWeight: 600,
+            color: learnToken("ink"),
             transition: "background-color 150ms",
-            "&:hover": { bgcolor: "surfaceMuted" },
+            "&:hover": { backgroundColor: learnMix("butter", 24) },
             ...focusRing,
           }}
         >
@@ -281,7 +347,10 @@ export default function WorkspaceHeader({
           href="/learn"
           variant="outline"
           size="sm"
-          sx={{ display: { xs: "none", md: "inline-flex" } }}
+          sx={{
+            ...workspaceClayButton({ secondary: true }),
+            display: { xs: "none", md: "inline-flex" },
+          }}
         >
           Exit
         </ButtonLink>
@@ -290,7 +359,10 @@ export default function WorkspaceHeader({
           type="button"
           variant="ghost"
           size="icon"
-          sx={{ display: { xs: "inline-flex", md: "none" } }}
+          sx={{
+            ...workspaceClayButton({ secondary: true, icon: true }),
+            display: { xs: "inline-flex", md: "none" },
+          }}
           aria-label="Open workspace menu"
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen(true)}
@@ -309,7 +381,7 @@ export default function WorkspaceHeader({
         <Box
           component="nav"
           aria-label="Workspace menu"
-          sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}
+          sx={{ display: "flex", flexDirection: "column", gap: 1.25 }}
         >
           <Box component={NextLink} href="/learn" onClick={closeMenu} sx={menuItemSx}>
             Exit
