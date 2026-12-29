@@ -10,6 +10,12 @@ const socialProviders: {
   google?: { clientId: string; clientSecret: string };
 } = {};
 
+const databaseUrl = process.env.DATABASE_URL ?? "";
+const databaseProvider =
+  databaseUrl.startsWith("postgresql://") || databaseUrl.startsWith("postgres://")
+    ? "postgresql"
+    : "sqlite";
+
 if (process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET) {
   socialProviders.github = {
     clientId: process.env.GITHUB_CLIENT_ID,
@@ -26,7 +32,7 @@ if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
 
 export const auth = betterAuth({
   database: prismaAdapter(db, {
-    provider: "sqlite",
+    provider: databaseProvider,
   }),
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
