@@ -76,6 +76,23 @@ describe("mui-theme palette token parity with globals.css", () => {
       accentSoft: "#fed7aa",
     });
   });
+
+  it.each([
+    ["--landing-canvas", palette.landing.canvas],
+    ["--landing-surface", palette.landing.surface],
+    ["--landing-ink", palette.landing.ink],
+    ["--landing-ink-soft", palette.landing.inkSoft],
+    ["--landing-tangerine", palette.landing.tangerine],
+    ["--landing-tangerine-dark", palette.landing.tangerineDark],
+    ["--landing-orange", palette.landing.orange],
+    ["--landing-butter", palette.landing.butter],
+    ["--landing-mint", palette.landing.mint],
+    ["--landing-sky", palette.landing.sky],
+    ["--landing-coral", palette.landing.coral],
+    ["--landing-outline", palette.landing.outline],
+  ])("%s matches the landing palette", (token, value) => {
+    expect(tokens[token]).toBe(value);
+  });
 });
 
 describe("mui-theme typography", () => {

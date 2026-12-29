@@ -27,6 +27,20 @@ declare module "@mui/material/styles" {
       accent: string;
       accentSoft: string;
     };
+    landing: {
+      canvas: string;
+      surface: string;
+      ink: string;
+      inkSoft: string;
+      tangerine: string;
+      tangerineDark: string;
+      orange: string;
+      butter: string;
+      mint: string;
+      sky: string;
+      coral: string;
+      outline: string;
+    };
   }
   interface Theme {
     fontFamilyMono: string;
@@ -54,6 +68,20 @@ declare module "@mui/material/styles" {
       border?: string;
       accent?: string;
       accentSoft?: string;
+    };
+    landing?: {
+      canvas?: string;
+      surface?: string;
+      ink?: string;
+      inkSoft?: string;
+      tangerine?: string;
+      tangerineDark?: string;
+      orange?: string;
+      butter?: string;
+      mint?: string;
+      sky?: string;
+      coral?: string;
+      outline?: string;
     };
   }
 }
@@ -98,6 +126,20 @@ const theme = createTheme({
       border: "#27272a",
       accent: "#fdba74",
       accentSoft: "#fed7aa",
+    },
+    landing: {
+      canvas: "#fff7ed",
+      surface: "#fffcf7",
+      ink: "#3b241c",
+      inkSoft: "#6d4a3b",
+      tangerine: "#c2410c",
+      tangerineDark: "#9a3412",
+      orange: "#fb923c",
+      butter: "#fbbf24",
+      mint: "#6ee7b7",
+      sky: "#7dd3fc",
+      coral: "#fb7185",
+      outline: "#edd6c5",
     },
   },
   shape: { borderRadius: 12 },

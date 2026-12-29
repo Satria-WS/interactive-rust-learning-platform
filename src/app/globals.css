@@ -186,6 +186,20 @@
 
   --ring: #c2410c;
   --radius: 0.75rem;
+
+  /* Landing-page clay palette (scoped to the homepage via theme.palette.landing) */
+  --landing-canvas: #fff7ed;
+  --landing-surface: #fffcf7;
+  --landing-ink: #3b241c;
+  --landing-ink-soft: #6d4a3b;
+  --landing-tangerine: #c2410c;
+  --landing-tangerine-dark: #9a3412;
+  --landing-orange: #fb923c;
+  --landing-butter: #fbbf24;
+  --landing-mint: #6ee7b7;
+  --landing-sky: #7dd3fc;
+  --landing-coral: #fb7185;
+  --landing-outline: #edd6c5;
 }
 
 /* Page layout */
