@@ -23,7 +23,19 @@ function splitMigrationStatements(sql: string): string[] {
     .filter(Boolean);
 }
 
+async function resetDatabase(client: PrismaClient) {
+  const tables = await client.$queryRawUnsafe<{ name: string }[]>(
+    "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
+  );
+  await client.$executeRawUnsafe("PRAGMA foreign_keys=OFF");
+  for (const { name } of tables) {
+    const quoted = `"${name.replaceAll('"', '""')}"`;
+    await client.$executeRawUnsafe(`DROP TABLE IF EXISTS ${quoted}`);
+  }
+}
+
 async function applyMigrations(client: PrismaClient) {
+  await resetDatabase(client);
   const migrationsDirectory = path.join(process.cwd(), "prisma", "migrations");
   const migrations = (await readdir(migrationsDirectory, { withFileTypes: true }))
     .filter((entry) => entry.isDirectory())
