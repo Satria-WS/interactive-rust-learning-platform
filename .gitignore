@@ -48,3 +48,5 @@ prisma/ci.db
 *.tsbuildinfo
 next-env.d.ts
 /.opencode
+.vercel
+.env*
