@@ -104,8 +104,7 @@ jobs:
         run: npm run db:seed:postgres
       - name: Install Vercel CLI
         run: npm install --global vercel@latest
-      - name: Build and deploy to Vercel
+      - name: Deploy to Vercel (remote build)
         run: |
           vercel pull --yes --environment=production
-          vercel build --prod
-          vercel deploy --prebuilt --prod
+          vercel deploy --prod --yes
