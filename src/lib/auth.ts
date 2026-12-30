@@ -2,6 +2,7 @@ import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 
+import { resolveBaseUrl } from "@/lib/base-url";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 
@@ -34,7 +35,7 @@ export const auth = betterAuth({
   database: prismaAdapter(db, {
     provider: databaseProvider,
   }),
-  baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:3000',
+  baseURL: resolveBaseUrl().origin,
   secret: process.env.BETTER_AUTH_SECRET,
   session: {
     // Keep learners signed in for 30 days. This value also sets the

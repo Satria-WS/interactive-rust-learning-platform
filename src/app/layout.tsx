@@ -17,23 +17,10 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-function resolveMetadataBase(): URL {
-  const raw = process.env.BETTER_AUTH_URL?.trim().replace(/^["']|["']$/g, "");
-  if (raw) {
-    try {
-      return new URL(raw);
-    } catch {
-      // Fall through to a safe default when the env value is malformed.
-    }
-  }
-  if (process.env.VERCEL_URL) {
-    return new URL(`https://${process.env.VERCEL_URL}`);
-  }
-  return new URL("http://localhost:3000");
-}
+import { resolveBaseUrl } from "@/lib/base-url";
 
 export const metadata: Metadata = {
-  metadataBase: resolveMetadataBase(),
+  metadataBase: resolveBaseUrl(),
   title: {
     default: "KaratRust — Learn Rust by writing real code",
     template: "%s · KaratRust",
