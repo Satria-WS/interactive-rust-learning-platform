@@ -34,7 +34,7 @@ export const auth = betterAuth({
   database: prismaAdapter(db, {
     provider: databaseProvider,
   }),
-  baseURL: process.env.BETTER_AUTH_URL,
+  baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:3000',
   secret: process.env.BETTER_AUTH_SECRET,
   session: {
     // Keep learners signed in for 30 days. This value also sets the
