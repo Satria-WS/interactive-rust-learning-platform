@@ -40,6 +40,7 @@ prisma/ci.db
 # test artifacts
 /playwright-report/
 /test-results/
+/.playwright-mcp/
 
 # vercel
 .vercel
@@ -48,5 +49,3 @@ prisma/ci.db
 *.tsbuildinfo
 next-env.d.ts
 /.opencode
-.vercel
-.env*
