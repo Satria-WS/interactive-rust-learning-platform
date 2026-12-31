@@ -61,7 +61,6 @@ Single-repo Next.js 16.5.1 (App Router) full-stack app: structured lessons, in-b
 - Disclosure/collapsible components (e.g. `CourseAccordion`) use native `<details>`/`<summary>` — assert collapsed state via the absence of the `open` attribute, never `aria-expanded`; anchor ordering assertions to `</summary>`, not `</button>`.
 - `prisma/challenge-specs.test.ts`, `prisma/practice-exercises.test.ts`, `prisma/concept-lessons.test.ts`, and `prisma/learning-paths.test.ts` pin seed invariants (76 challenges / 100 exercises / 10 articles / 5 quizzes / 1 path, unique slugs, order, format) — seed content changes must keep them green.
 - `e2e/account.spec.ts` asserts account state through `e2e/db.ts` and removes its test users after each test. Run it with the same `DATABASE_URL` as the dev server; the local fallback is `prisma/dev.db`. Email-verification and OAuth flows are intentionally outside this core account suite.
-- `src/features/curriculum/queries/get-user-stats.ts.bak` is a dead leftover; the live query is `src/features/progress/queries/get-user-stats.ts`.
 
 ## Database & seeding
 
