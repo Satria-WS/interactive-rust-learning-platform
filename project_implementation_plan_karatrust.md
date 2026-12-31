@@ -1,5 +1,7 @@
 # Project Implementation Plan: KaratRust (Interactive Rust Learning Platform)
 
+> **Historical planning document.** This blueprint predates the expanded curriculum, account tests, admin learning-path management, and Neon local-development workflow. Its checkboxes are not a reliable source of current status. Use [AGENTS.md](AGENTS.md) and [README.md](README.md) for current commands and architecture; retained for project history.
+
 > **AI Agent Execution Directive:** Follow this blueprint strictly from top to bottom. Do not deviate from the folder boundaries, coding rules, or phased execution roadmap. Complete **Track A (Local Development)** end-to-end before touching **Track B (Production Deployment)**.
 >
 > **Progress Tracking Rule:** Every time you finish implementing and verifying a feature or step in Section 7, you **MUST** immediately update its checkbox in this file from `- [ ]` to `- [X]` before proceeding to the next task.

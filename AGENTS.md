@@ -86,7 +86,8 @@ Single-repo Next.js 16.5.1 (App Router) full-stack app: structured lessons, in-b
 
 ## Docs & plans
 
-- `project_implementation_plan_karatrust.md` and `add_feature.md` are roadmap docs — update checkboxes as work is completed. New/updated implementation plans must include a technical section a coding agent can follow (likely files, data flow, ordered bounded steps, tests, validation commands, out-of-scope boundaries) and must not claim a change is implemented merely because it appears in the plan.
+- `project_implementation_plan_karatrust.md` and `add_feature.md` are historical roadmap documents. Their checkboxes predate the current curriculum, Neon local workflow, and account tests; treat them as context, not as a status source. `AGENTS.md` and `README.md` are the current operational sources.
+- New implementation plans must include a technical section a coding agent can follow (likely files, data flow, ordered bounded steps, tests, validation commands, out-of-scope boundaries) and must not claim a change is implemented merely because it appears in the plan.
 - `design/` holds implemented plans; `100_rust_practice_exercises_english_pseudocode_format.txt` is the raw exercise source doc.
 
 ## Reference

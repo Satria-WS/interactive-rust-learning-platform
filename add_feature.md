@@ -1,5 +1,7 @@
 # KaratRust — Step-by-Step Build Plan
 
+> **Historical planning document.** This build plan predates the expanded curriculum, account tests, admin learning-path management, and Neon local-development workflow. Use [AGENTS.md](AGENTS.md) and [README.md](README.md) for current commands and architecture; retained for project history.
+
 Dokumen ini adalah **checklist eksekusi**. Kerjakan dari atas ke bawah, jangan lompat step yang punya dependency.
 
 **Cara pakai:** setiap kali satu step selesai dan sudah diverifikasi, ubah `- [ ]` menjadi `- [X]`. Jangan tandai `[X]` kalau `npx tsc --noEmit` atau `npm run lint` masih error.
