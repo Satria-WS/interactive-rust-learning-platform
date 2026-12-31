@@ -43,7 +43,6 @@ export async function getQuizByLessonSlug(
           prompt: true,
           type: true,
           optionsJson: true,
-          explanation: true,
         },
       },
       quizAttempts: {
@@ -65,7 +64,6 @@ export async function getQuizByLessonSlug(
           (option): option is string => typeof option === "string",
         )
       : [],
-    explanation: question.explanation,
   }));
 
   return {

@@ -3,5 +3,4 @@ export type QuizQuestionView = {
   prompt: string;
   type: "SINGLE" | "MULTIPLE";
   options: string[];
-  explanation: string | null;
 };

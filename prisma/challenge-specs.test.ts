@@ -14,6 +14,7 @@ const FORBIDDEN_FIELDS = [
   "testHarnessCode",
   "correctJson",
   "expectedOutput",
+  "explanation",
 ];
 
 function sourceOf(relativePath: string): string {
