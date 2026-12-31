@@ -12,6 +12,9 @@
     "test": "vitest",
     "test:run": "vitest run",
     "test:e2e": "playwright test",
+    "db:generate:sqlite": "prisma generate",
+    "db:generate:postgres": "prisma generate --schema prisma/postgres/schema.prisma",
+    "dev:neon": "npm run db:generate:postgres && next dev",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:migrate:postgres": "prisma migrate dev --schema prisma/postgres/schema.prisma",
@@ -22,7 +25,8 @@
     "db:seed:badges": "tsx prisma/seed-badges.ts",
     "db:seed:postgres": "prisma generate --schema prisma/postgres/schema.prisma && tsx prisma/seed.ts && tsx prisma/seed-badges.ts",
     "build:vercel": "prisma generate --schema prisma/postgres/schema.prisma && next build",
-    "check": "npm run typecheck && npm run lint && npm run test:run"
+    "check": "npm run typecheck && npm run lint && npm run test:run",
+    "check:sqlite": "node scripts/check-sqlite.mjs"
   },
   "dependencies": {
     "@better-auth/prisma-adapter": "^1.7.30",
