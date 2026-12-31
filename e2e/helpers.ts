@@ -1,18 +1,42 @@
 import { expect, type Page } from "@playwright/test";
 
 export const WORKSPACE_LESSON_SLUG = "rust-fundamentals-printing-hello-world-01";
+export const DEFAULT_TEST_PASSWORD = "Testing123";
 
-export async function registerAndOpenLearn(page: Page) {
+export function createTestEmail(prefix = "e2e") {
   const suffix = `${Date.now()}-${Math.floor(Math.random() * 1_000_000)}`;
-  const email = `e2e-${suffix}@example.com`;
+  return `${prefix}-${suffix}@example.com`;
+}
+
+export async function registerAccount(
+  page: Page,
+  overrides: Partial<{
+    name: string;
+    email: string;
+    password: string;
+  }> = {},
+) {
+  const account = {
+    name: overrides.name ?? "E2E Learner",
+    email: overrides.email ?? createTestEmail(),
+    password: overrides.password ?? DEFAULT_TEST_PASSWORD,
+  };
 
   await page.goto("/register");
-  await page.getByLabel("Name").fill("E2E Learner");
-  await page.getByLabel("Email").fill(email);
-  await page.locator("#register-password").fill("Testing123");
+  await page.locator("#register-name").fill(account.name);
+  await page.locator("#register-email").fill(account.email);
+  await page.locator("#register-password").fill(account.password);
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/learn$/);
-  return email;
+  await expect(
+    page.getByRole("heading", { name: "Your learning dashboard" }),
+  ).toBeVisible({ timeout: 30_000 });
+  return account;
+}
+
+export async function registerAndOpenLearn(page: Page) {
+  const account = await registerAccount(page);
+  return account.email;
 }
 
 export async function registerAndOpenWorkspace(page: Page) {

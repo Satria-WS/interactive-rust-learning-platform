@@ -79,6 +79,36 @@ describe("registerSchema", () => {
 
     expect(result.success).toBe(false);
   });
+
+  it("accepts the minimum eight-character password with a letter and number", () => {
+    expect(
+      registerSchema.safeParse({
+        name: "Ferris",
+        email: "ferris@example.com",
+        password: "Testing1",
+      }).success,
+    ).toBe(true);
+  });
+
+  it("rejects a seven-character password even with a letter and number", () => {
+    expect(
+      registerSchema.safeParse({
+        name: "Ferris",
+        email: "ferris@example.com",
+        password: "Testin1",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("rejects an invalid email", () => {
+    expect(
+      registerSchema.safeParse({
+        name: "Ferris",
+        email: "not-an-email",
+        password: "rustacean1",
+      }).success,
+    ).toBe(false);
+  });
 });
 
 
