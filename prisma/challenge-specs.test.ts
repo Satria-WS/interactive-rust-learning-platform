@@ -113,13 +113,22 @@ describe("rust fundamentals challenge specs", () => {
     expect(spec.title).toBe("Printing Hello World");
     expect(spec.promptMarkdown.toLowerCase()).toContain("hello, world");
     expect(spec.promptMarkdown.toLowerCase()).toContain("println");
-    expect(spec.promptMarkdown).toContain("## Kenali `println!`");
-    expect(spec.promptMarkdown).toContain("## Tugas");
-    expect(spec.promptMarkdown).toContain("## Hasil yang diharapkan");
+    expect(spec.promptMarkdown).toContain("## Meet `println!`");
+    expect(spec.promptMarkdown).toContain("## Task");
+    expect(spec.promptMarkdown).toContain("## Expected output");
     expect(spec.solutionCode).toContain('println!("Hello, world!");');
     expect(spec.expectedOutput).toBe("Hello, world!\n");
     expect(spec.solutionCode).toMatch(/^fn main\(\)/);
     expect(spec.starterCode).toMatch(/^fn main\(\)/);
+  });
+
+  it("keeps all learner-facing challenge prose in English", () => {
+    for (const spec of ALL_CHALLENGE_SPECS) {
+      const prose = `${spec.promptMarkdown}\n${spec.hintsJson.join("\n")}`;
+      expect(prose, spec.slug).not.toMatch(
+        /\b(Tugas|Petunjuk|Kode Awal|Hasil yang diharapkan|Kenali|Saya belajar|Halo dari|Tampilkan|Gunakan|Ubah|Buat|Tulis|nilai|variabel|fungsi|baris)\b/i,
+      );
+    }
   });
 
   it("keeps only the first 12 lessons in the beginner program-output track", () => {

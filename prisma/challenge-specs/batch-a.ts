@@ -10,31 +10,31 @@ export const BATCH_A: ChallengeSpec[] = [
     "BEGINNER",
     `# Printing Hello World
 
-## Kenali \`println!\`
+## Meet \`println!\`
 
-\`println!\` adalah macro Rust untuk menampilkan tulisan di layar. Tanda \`!\` menunjukkan bahwa ini macro, bukan function. Untuk latihan ini, kamu cukup memakai perintahnya.
+\`println!\` is a Rust macro for printing text to the screen. The \`!\` marks a macro, not a function. For this exercise, you only need to use the command.
 
-## Tugas
+## Task
 
-Di dalam \`fn main()\`, tampilkan tulisan berikut menggunakan \`println!\`:
+Inside \`fn main()\`, print the following text using \`println!\`:
 
-## Hasil yang diharapkan
+## Expected output
 
 \`\`\`text
 Hello, world!
 \`\`\`
 
-Tambahkan perintah tersebut di antara kurung kurawal yang sudah disediakan, lalu jalankan program.`,
+Add that command between the braces provided, then run the program.`,
     `fn main() {
-    // Tampilkan tulisan: Hello, world!
+    // Print: Hello, world!
 }`,
     `fn main() {
     println!("Hello, world!");
 }`,
     "",
     [
-      "Tulis perintah di dalam kurung kurawal \`fn main() { ... }\`.",
-      "Bentuk perintahnya: \`println!(\"tulisan\");\`",
+      "Write the command inside the curly braces of `fn main() { ... }`.",
+      'The command looks like `println!("Hello, world!");`.',
     ],
     "Hello, world!\n",
   ),
@@ -46,27 +46,27 @@ Tambahkan perintah tersebut di antara kurung kurawal yang sudah disediakan, lalu
     "BEGINNER",
     `# Variables
 
-Variable adalah nama untuk menyimpan sebuah nilai. Buat variable bernama \`name\` yang berisi \`"Rust"\`, lalu tampilkan kalimat:
+A variable is a name for storing a value. Create a variable named \`name\` that contains \`"Rust"\`, then print this sentence:
 
 \`\`\`text
-Saya belajar Rust!
+I am learning Rust!
 \`\`\`
 
-Gunakan \`println!\` untuk menampilkan nilai variable tersebut.`,
+Use \`println!\` to print the variable's value.`,
     `fn main() {
-    // Buat variable name dengan isi "Rust"
-    // Tampilkan: Saya belajar Rust!
+    // Create a variable named name with the value "Rust"
+    // Print: I am learning Rust!
 }`,
     `fn main() {
     let name = "Rust";
-    println!("Saya belajar {}!", name);
+    println!("I am learning {}!", name);
 }`,
     "",
     [
-      "Buat variable dengan \`let name = \"Rust\";\`.",
-      "Di dalam teks \`println!\`, \`{}\` adalah tempat untuk menampilkan nilai variable.",
+      'Create the variable with `let name = "Rust";`.',
+      "Inside the `println!` text, `{}` is the placeholder where the variable's value will appear.",
     ],
-    "Saya belajar Rust!\n",
+    "I am learning Rust!\n",
   ),
   makeSpec(
     3,
@@ -76,17 +76,17 @@ Gunakan \`println!\` untuk menampilkan nilai variable tersebut.`,
     "BEGINNER",
     `# Changing a Variable
 
-Biasanya nilai variable Rust tidak berubah. Tambahkan kata \`mut\` agar nilainya boleh diubah.
+By default, Rust variable values cannot change. Add the word \`mut\` so the value is allowed to change.
 
-Buat variable \`score\` dengan nilai awal \`1\`, ubah nilainya menjadi \`2\`, lalu tampilkan:
+Create a variable \`score\` with the initial value \`1\`, change it to \`2\`, and then print:
 
 \`\`\`text
 Score: 2
 \`\`\``,
     `fn main() {
-    // Buat score yang nilainya boleh diubah
-    // Ubah nilainya menjadi 2
-    // Tampilkan nilai score
+    // Create a score variable whose value can change
+    // Change its value to 2
+    // Print the score
 }`,
     `fn main() {
     let mut score = 1;
@@ -95,8 +95,8 @@ Score: 2
 }`,
     "",
     [
-      "Tambahkan \`mut\` setelah \`let\`: \`let mut score = 1;\`.",
-      "Ubah nilai dengan menulis \`score = 2;\`.",
+      "Add `mut` after `let`: `let mut score = 1;`.",
+      "Change the value by writing `score = 2;`.",
     ],
     "Score: 2\n",
   ),
@@ -108,16 +108,16 @@ Score: 2
     "BEGINNER",
     `# Numbers
 
-Untuk saat ini, kita gunakan tipe \`u8\` untuk bilangan bulat kecil yang tidak negatif.
+For now, use the type \`u8\` for small non-negative whole numbers.
 
-Buat variable bernama \`age\` bertipe \`u8\` dengan nilai \`20\`, lalu tampilkan:
+Create a variable named \`age\` with type \`u8\` and value \`20\`, then print:
 
 \`\`\`text
 Age: 20
 \`\`\``,
     `fn main() {
-    // Buat variable age bertipe u8
-    // Tampilkan nilainya
+    // Create an age variable with type u8
+    // Print its value
 }`,
     `fn main() {
     let age: u8 = 20;
@@ -125,8 +125,8 @@ Age: 20
 }`,
     "",
     [
-      "Tulis tipe setelah nama variable: \`let age: u8 = 20;\`.",
-      "Gunakan \`{}\` di dalam \`println!\` untuk menampilkan nilai variable.",
+      "Write the type after the variable name: `let age: u8 = 20;`.",
+      "Use `{}` inside `println!` to print the variable's value.",
     ],
     "Age: 20\n",
   ),
@@ -138,14 +138,14 @@ Age: 20
     "BEGINNER",
     `# Constants
 
-Constant adalah nilai tetap yang tidak diubah saat program berjalan. Buat constant bernama \`DAYS_IN_WEEK\` dengan nilai \`7\`, lalu tampilkan:
+A constant is a fixed value that does not change while the program runs. Create a constant named \`DAYS_IN_WEEK\` with value \`7\`, then print:
 
 \`\`\`text
 Days in a week: 7
 \`\`\``,
     `fn main() {
-    // Buat constant DAYS_IN_WEEK
-    // Tampilkan nilainya
+    // Create the constant DAYS_IN_WEEK
+    // Print its value
 }`,
     `fn main() {
     const DAYS_IN_WEEK: u8 = 7;
@@ -153,8 +153,8 @@ Days in a week: 7
 }`,
     "",
     [
-      "Constant memakai kata \`const\` dan harus memiliki tipe, contohnya \`const COUNT: u8 = 7;\`.",
-      "Tipe \`u8\` sudah dikenalkan pada soal sebelumnya.",
+      "Constants use the keyword `const` and must have a type, for example `const COUNT: u8 = 7;`.",
+      "The `u8` type was introduced in the previous exercise.",
     ],
     "Days in a week: 7\n",
   ),
@@ -166,9 +166,9 @@ Days in a week: 7
     "BEGINNER",
     `# Adding Numbers
 
-Operator \`+\` digunakan untuk menjumlahkan bilangan.
+The \`+\` operator is used to add numbers.
 
-Buat dua variable bernilai \`8\` dan \`4\`. Jumlahkan keduanya dan tampilkan:
+Create two variables with values \`8\` and \`4\`. Add them together and print:
 
 \`\`\`text
 12
@@ -176,7 +176,7 @@ Buat dua variable bernilai \`8\` dan \`4\`. Jumlahkan keduanya dan tampilkan:
     `fn main() {
     let first = 8;
     let second = 4;
-    // Tampilkan hasil penjumlahan first dan second
+    // Print the sum of first and second
 }`,
     `fn main() {
     let first = 8;
@@ -185,8 +185,8 @@ Buat dua variable bernilai \`8\` dan \`4\`. Jumlahkan keduanya dan tampilkan:
 }`,
     "",
     [
-      "Tanda tambah ditulis \`+\`.",
-      "Masukkan \`first + second\` ke dalam kurung \`println!\`.",
+      "The addition sign is written `+`.",
+      "Put `first + second` inside `println!`.",
     ],
     "12\n",
   ),
@@ -198,14 +198,14 @@ Buat dua variable bernilai \`8\` dan \`4\`. Jumlahkan keduanya dan tampilkan:
     "BEGINNER",
     `# Whole Numbers and Decimal Numbers
 
-Variable \`whole_number\` menyimpan bilangan bulat. Ubah nilainya menjadi bilangan desimal dengan \`as f64\`, tambahkan \`0.5\`, lalu tampilkan hasilnya:
+The variable \`whole_number\` stores a whole number. Convert its value to a decimal number with \`as f64\`, add \`0.5\`, and then print the result:
 
 \`\`\`text
 5.5
 \`\`\``,
     `fn main() {
     let whole_number = 5;
-    // Ubah ke f64, tambahkan 0.5, lalu tampilkan
+    // Convert it to f64, add 0.5, and print the result
 }`,
     `fn main() {
     let whole_number = 5;
@@ -214,8 +214,8 @@ Variable \`whole_number\` menyimpan bilangan bulat. Ubah nilainya menjadi bilang
 }`,
     "",
     [
-      "Gunakan \`whole_number as f64\` untuk mengubah bilangan bulat menjadi desimal.",
-      "Simpan hasil perubahan ke variable baru, lalu tambahkan \`0.5\`.",
+      "Use `whole_number as f64` to convert the whole number to a decimal number.",
+      "Store the converted value in a new variable, then add `0.5`.",
     ],
     "5.5\n",
   ),
@@ -227,16 +227,16 @@ Variable \`whole_number\` menyimpan bilangan bulat. Ubah nilainya menjadi bilang
     "BEGINNER",
     `# Calling a Function
 
-Function adalah kumpulan perintah yang bisa dipanggil. Lengkapi program agar function \`say_hello\` menampilkan \`Halo dari function!\`, lalu panggil function itu dari \`main\`.`,
+A function is a group of statements that can be called. Complete the program so the function \`say_hello\` prints \`Hello from a function!\`, then call it from \`main\`.`,
     `fn say_hello() {
-    // Tampilkan: Halo dari function!
+    // Print: Hello from a function!
 }
 
 fn main() {
-    // Panggil say_hello
+    // Call say_hello
 }`,
     `fn say_hello() {
-    println!("Halo dari function!");
+    println!("Hello from a function!");
 }
 
 fn main() {
@@ -244,10 +244,10 @@ fn main() {
 }`,
     "",
     [
-      "Perintah di dalam function ditulis di antara \`{\` dan \`}\`.",
-      "Panggil function dengan menulis namanya diikuti kurung: \`say_hello();\`.",
+      "Statements inside a function go between the opening \`{\` and closing \`}\`.",
+      "Call the function by writing its name followed by parentheses: `say_hello();`.",
     ],
-    "Halo dari function!\n",
+    "Hello from a function!\n",
   ),
   makeSpec(
     9,
@@ -257,14 +257,14 @@ fn main() {
     "BEGINNER",
     `# Making a Choice
 
-Program bisa memilih tindakan dengan \`if\` dan \`else\`.
+A program can choose what to do with \`if\` and \`else\`.
 
-Jika \`age\` bernilai \`18\` atau lebih, tampilkan \`Adult\`. Jika kurang dari \`18\`, tampilkan \`Not an adult yet\`. Untuk contoh ini, \`age\` bernilai \`16\`.`,
+If \`age\` is \`18\` or greater, print \`Adult\`. If it is less than \`18\`, print \`Not an adult yet\`. For this example, \`age\` is \`16\`.`,
     `fn main() {
     let age = 16;
 
-    // Jika age >= 18, tampilkan "Adult"
-    // Jika tidak, tampilkan "Not an adult yet"
+    // If age >= 18, print "Adult"
+    // Otherwise, print "Not an adult yet"
 }`,
     `fn main() {
     let age = 16;
@@ -277,8 +277,8 @@ Jika \`age\` bernilai \`18\` atau lebih, tampilkan \`Adult\`. Jika kurang dari \
 }`,
     "",
     [
-      "Kondisi ditulis setelah \`if\`, contohnya \`if age >= 18 {\`.",
-      "Tulis pilihan lainnya di dalam blok \`else { ... }\`.",
+      "Write the condition after `if`, for example `if age >= 18 {`.",
+      "Write the other choice inside an `else { ... }` block.",
     ],
     "Not an adult yet\n",
   ),
@@ -290,10 +290,10 @@ Jika \`age\` bernilai \`18\` atau lebih, tampilkan \`Adult\`. Jika kurang dari \
     "BEGINNER",
     `# Repeating Instructions
 
-Loop mengulang perintah. Gunakan \`for\` untuk menampilkan angka \`1\`, \`2\`, lalu \`3\`, masing-masing pada baris baru. Range \`1..=3\` berarti mulai dari 1 sampai dan termasuk 3.`,
+A loop repeats instructions. Use \`for\` to print the numbers \`1\`, \`2\`, and \`3\`, each on its own line. The range \`1..=3\` starts at 1 and includes 3.`,
     `fn main() {
-    // Ulangi perintah untuk angka 1 sampai 3
-    // Tampilkan setiap angka
+    // Repeat the instructions for numbers 1 through 3
+    // Print each number
 }`,
     `fn main() {
     for number in 1..=3 {
@@ -302,8 +302,8 @@ Loop mengulang perintah. Gunakan \`for\` untuk menampilkan angka \`1\`, \`2\`, l
 }`,
     "",
     [
-      "Bentuk sederhananya: \`for number in 1..=3 {\`.",
-      "Letakkan \`println!(\"{}\", number);\` di dalam loop.",
+      "The basic form is: `for number in 1..=3 {`.",
+      'Put `println!("{}", number);` inside the loop.',
     ],
     "1\n2\n3\n",
   ),
@@ -315,12 +315,12 @@ Loop mengulang perintah. Gunakan \`for\` untuk menampilkan angka \`1\`, \`2\`, l
     "BEGINNER",
     `# Arrays
 
-Array menyimpan beberapa nilai dengan tipe yang sama. Pada contoh ini, angka pertama berada di posisi \`0\` dan angka kedua di posisi \`1\`.
+An array stores several values of the same type. In this example, the first number is at position \`0\` and the second number is at position \`1\`.
 
-Buat array berisi \`10\`, \`20\`, dan \`30\`, lalu tampilkan angka kedua.`,
+Create an array containing \`10\`, \`20\`, and \`30\`, then print the second number.`,
     `fn main() {
-    // Buat array berisi 10, 20, 30
-    // Tampilkan angka kedua
+    // Create an array containing 10, 20, and 30
+    // Print the second number
 }`,
     `fn main() {
     let numbers = [10, 20, 30];
@@ -328,8 +328,8 @@ Buat array berisi \`10\`, \`20\`, dan \`30\`, lalu tampilkan angka kedua.`,
 }`,
     "",
     [
-      "Tulis array dengan kurung siku: \`[10, 20, 30]\`.",
-      "Posisi kedua bernomor \`1\`, jadi gunakan \`numbers[1]\`.",
+      "Write an array with square brackets: `[10, 20, 30]`.",
+      "The second item has index `1`, so use `numbers[1]`.",
     ],
     "20\n",
   ),
@@ -341,16 +341,16 @@ Buat array berisi \`10\`, \`20\`, dan \`30\`, lalu tampilkan angka kedua.`,
     "BEGINNER",
     `# Tuples
 
-Tuple mengelompokkan beberapa nilai. Buat tuple yang berisi nama \`Budi\` dan umur \`12\`. Tampilkan:
+A tuple groups several values. Create a tuple containing the name \`Budi\` and age \`12\`. Print:
 
 \`\`\`text
 Budi is 12 years old.
 \`\`\`
 
-Nilai pertama diakses dengan \`.0\`, dan nilai kedua dengan \`.1\`.`,
+The first value is accessed with \`.0\`, and the second with \`.1\`.`,
     `fn main() {
-    // Buat tuple berisi "Budi" dan 12
-    // Tampilkan nama dan umur
+    // Create a tuple containing "Budi" and 12
+    // Print the name and age
 }`,
     `fn main() {
     let student = ("Budi", 12);
@@ -358,8 +358,8 @@ Nilai pertama diakses dengan \`.0\`, dan nilai kedua dengan \`.1\`.`,
 }`,
     "",
     [
-      "Buat tuple seperti ini: \`(\"Budi\", 12)\`.",
-      "Gunakan \`student.0\` untuk nama dan \`student.1\` untuk umur.",
+      'Create the tuple like this: `("Budi", 12)`.',
+      "Use `student.0` for the name and `student.1` for the age.",
     ],
     "Budi is 12 years old.\n",
   ),
