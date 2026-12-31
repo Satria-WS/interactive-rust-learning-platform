@@ -9,10 +9,11 @@ import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { deleteCourse } from "@/features/admin-studio/actions/delete-course";
+import { deleteLearningPath } from "@/features/admin-studio/actions/delete-learning-path";
 import { deleteModule } from "@/features/admin-studio/actions/delete-module";
 import type { ActionResponse } from "@/types/action-response";
 
-type Kind = "course" | "module";
+type Kind = "course" | "module" | "path";
 
 export function AdminDeleteControl({
   kind,
@@ -31,7 +32,12 @@ export function AdminDeleteControl({
     const formData = new FormData();
     formData.set("id", id);
     startTransition(async () => {
-      const action = kind === "course" ? deleteCourse : deleteModule;
+      const action =
+        kind === "course"
+          ? deleteCourse
+          : kind === "module"
+            ? deleteModule
+            : deleteLearningPath;
       const result: ActionResponse = await action(null, formData);
       if (result.success) {
         toast.success(result.message);
@@ -78,7 +84,9 @@ export function AdminDeleteControl({
         description={
           kind === "course"
             ? "This deletes the course, every module, every lesson, and all learner progress, submissions, and quiz attempts attached to those lessons. This cannot be undone."
-            : "This deletes the module, every lesson inside it, and all learner progress and submissions for those lessons. This cannot be undone."
+            : kind === "module"
+              ? "This deletes the module, every lesson inside it, and all learner progress and submissions for those lessons. This cannot be undone."
+              : "This removes the learning path. Its courses, lessons, and learner progress remain available. This cannot be undone."
         }
         confirmLabel={`Delete ${kind}`}
         destructive

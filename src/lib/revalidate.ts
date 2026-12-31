@@ -26,6 +26,7 @@ export function revalidateLearnerSurfaces(lessonSlug?: string, userId?: string) 
 
 export function revalidateAdminSurfaces() {
   revalidatePath("/admin/courses");
+  revalidatePath("/admin/paths");
   invalidateCurriculumCaches();
   revalidateLearnerSurfaces();
 }

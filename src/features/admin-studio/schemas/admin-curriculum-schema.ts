@@ -111,3 +111,34 @@ export const adminQuizQuestionsSchema = z
   .array(adminQuizQuestionSchema)
   .min(1)
   .max(50);
+
+const learningPathFieldsSchema = z.object({
+  slug: z.string().trim().min(1),
+  title: z.string().trim().min(1),
+  description: z.string().trim().min(1),
+  difficulty: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED"]),
+  orderIndex: z.number().int().min(1),
+  isPublished: z.boolean(),
+  courseIds: z.array(z.string().min(1)).min(1).max(100),
+});
+
+function validateUniqueCourseIds(
+  path: { courseIds: string[] },
+  ctx: z.RefinementCtx,
+) {
+  if (new Set(path.courseIds).size !== path.courseIds.length) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["courseIds"],
+      message: "A learning path cannot contain the same course twice.",
+    });
+  }
+}
+
+export const createLearningPathSchema = learningPathFieldsSchema.superRefine(
+  validateUniqueCourseIds,
+);
+
+export const updateLearningPathSchema = learningPathFieldsSchema
+  .extend({ id: z.string().min(1) })
+  .superRefine(validateUniqueCourseIds);

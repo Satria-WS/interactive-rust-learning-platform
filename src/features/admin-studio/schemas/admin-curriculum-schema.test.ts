@@ -4,8 +4,10 @@ import {
   adminCourseSchema,
   adminLessonSchema,
   adminQuizQuestionsSchema,
+  createLearningPathSchema,
   deleteLessonSchema,
   updateCourseSchema,
+  updateLearningPathSchema,
   updateModuleSchema,
 } from "./admin-curriculum-schema";
 
@@ -257,5 +259,53 @@ describe("adminQuizQuestionsSchema", () => {
 
   it("requires at least one question", () => {
     expect(adminQuizQuestionsSchema.safeParse([]).success).toBe(false);
+  });
+});
+
+const validLearningPath = {
+  slug: "rust-road",
+  title: "Rust Road",
+  description: "A guided route.",
+  difficulty: "INTERMEDIATE" as const,
+  orderIndex: 1,
+  isPublished: true,
+  courseIds: ["course-1", "course-2"],
+};
+
+describe("learning path schemas", () => {
+  it("accepts a valid path with ordered courses", () => {
+    expect(createLearningPathSchema.safeParse(validLearningPath).success).toBe(
+      true,
+    );
+    expect(
+      updateLearningPathSchema.safeParse({
+        ...validLearningPath,
+        id: "path-1",
+      }).success,
+    ).toBe(true);
+  });
+
+  it("requires at least one course", () => {
+    expect(
+      createLearningPathSchema.safeParse({
+        ...validLearningPath,
+        courseIds: [],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("rejects duplicate courses in a path", () => {
+    expect(
+      createLearningPathSchema.safeParse({
+        ...validLearningPath,
+        courseIds: ["course-1", "course-1"],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("requires an id when updating", () => {
+    expect(
+      updateLearningPathSchema.safeParse(validLearningPath).success,
+    ).toBe(false);
   });
 });

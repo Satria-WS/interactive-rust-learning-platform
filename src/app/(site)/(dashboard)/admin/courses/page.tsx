@@ -59,9 +59,14 @@ export default async function AdminCoursesPage() {
         title="Admin studio"
         description="Create courses and modules, then author lessons and their private test harnesses. New courses start as drafts."
         actions={
-          <ButtonLink href="/courses" variant="outline">
-            View learner catalog
-          </ButtonLink>
+          <>
+            <ButtonLink href="/admin/paths" variant="outline">
+              Manage learning paths
+            </ButtonLink>
+            <ButtonLink href="/courses" variant="outline">
+              View learner catalog
+            </ButtonLink>
+          </>
         }
       />
 
