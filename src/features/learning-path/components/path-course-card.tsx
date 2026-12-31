@@ -67,7 +67,6 @@ export function PathCourseCard({ course }: { course: PathCourseProgress }) {
               {course.description}
             </Box>
             <Box
-              component="p"
               sx={{
                 m: 0,
                 mt: 1,
