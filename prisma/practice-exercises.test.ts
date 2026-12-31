@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PRACTICE_EXERCISES } from "./practice-exercises";
+import { PRACTICE_MODULES } from "./practice-exercises/modules";
 
 describe("Rust practice exercises", () => {
   it("contains the first one hundred exercises in order with unique slugs", () => {
@@ -214,5 +215,41 @@ describe("Rust practice exercises", () => {
       expect(exercise.promptMarkdown).not.toMatch(/\[(Soal|Question)\s+\d+\]|Tugas:|Petunjuk:|Kode Awal:/);
       expect(exercise.hintsJson.join("\n")).not.toMatch(/\b(Tulis|Gunakan|Cetak|Buat|Tambahkan|di dalam|lalu)\b/i);
     }
+  });
+});
+
+describe("Rust practice module layout", () => {
+  it("splits the hundred exercises into eight contiguous themed modules", () => {
+    expect(PRACTICE_MODULES).toHaveLength(8);
+    expect(new Set(PRACTICE_MODULES.map((module) => module.id)).size).toBe(8);
+    expect(PRACTICE_MODULES[0]?.start).toBe(1);
+    expect(PRACTICE_MODULES.at(-1)?.end).toBe(PRACTICE_EXERCISES.length);
+
+    for (const [index, module] of PRACTICE_MODULES.entries()) {
+      expect(module.title.trim()).not.toBe("");
+      expect(module.description.trim()).not.toBe("");
+      expect(module.end).toBeGreaterThanOrEqual(module.start);
+      if (index > 0) {
+        expect(module.start).toBe((PRACTICE_MODULES[index - 1]?.end ?? 0) + 1);
+      }
+      if (index < PRACTICE_MODULES.length - 1) {
+        expect(module.end).toBeLessThan(PRACTICE_EXERCISES.length);
+      }
+    }
+  });
+
+  it("assigns every exercise to exactly one module", () => {
+    const covered = PRACTICE_MODULES.flatMap((module) =>
+      Array.from(
+        { length: module.end - module.start + 1 },
+        (_, index) => module.start + index,
+      ),
+    );
+
+    expect(covered).toHaveLength(PRACTICE_EXERCISES.length);
+    expect(new Set(covered).size).toBe(PRACTICE_EXERCISES.length);
+    expect(covered).toEqual(
+      Array.from({ length: PRACTICE_EXERCISES.length }, (_, index) => index + 1),
+    );
   });
 });
