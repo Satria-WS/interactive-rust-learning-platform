@@ -64,12 +64,14 @@ test("public reference tabs keep the shared header mounted", async ({ page }) =>
   }
 });
 
-test("health endpoint reports database availability", async ({ request }) => {
+test("health endpoint reports generic availability without internal details", async ({
+  request,
+}) => {
   const response = await request.get("/api/health");
 
   expect(response.ok()).toBe(true);
-  await expect(response.json()).resolves.toMatchObject({
-    status: "ok",
-    database: "ok",
-  });
+  expect(response.headers()["cache-control"]).toContain("no-store");
+  const body = await response.json();
+  expect(body).toEqual({ status: "ok" });
+  expect(JSON.stringify(body)).not.toContain("database");
 });
