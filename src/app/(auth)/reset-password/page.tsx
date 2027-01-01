@@ -1,21 +1,13 @@
+import { Suspense } from "react";
 import Typography from "@mui/material/Typography";
 
-import { ResetPasswordForm } from "@/features/auth/components/reset-password-form";
-
-export const instant = false;
+import { ResetPasswordContent } from "@/features/auth/components/reset-password-content";
 
 export const metadata = {
   title: "Choose a new password",
 };
 
-export default async function ResetPasswordPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ token?: string | string[] }>;
-}) {
-  const { token } = await searchParams;
-  const value = typeof token === "string" ? token : "";
-
+export default function ResetPasswordPage() {
   return (
     <>
       <Typography
@@ -30,21 +22,9 @@ export default async function ResetPasswordPage({
       >
         Choose a new password
       </Typography>
-      <Typography
-        component="p"
-        sx={{
-          mb: 3,
-          mt: 1,
-          fontSize: "0.875rem",
-          lineHeight: "1.25rem",
-          color: "text.secondary",
-        }}
-      >
-        {value
-          ? "Enter and confirm your new password."
-          : "This reset link is missing a token. Request a new link."}
-      </Typography>
-      <ResetPasswordForm token={value} />
+      <Suspense fallback={null}>
+        <ResetPasswordContent />
+      </Suspense>
     </>
   );
 }
